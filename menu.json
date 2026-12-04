@@ -1,0 +1,856 @@
+[
+ {
+  "name": "招牌烤雞",
+  "category": "主菜",
+  "price": 680,
+  "description": "整隻烤雞，約 3 到 4 人份",
+  "tags": ""
+ },
+ {
+  "name": "三杯雞",
+  "category": "熱炒",
+  "price": 380,
+  "description": "九層塔、薑、麻油",
+  "tags": ""
+ },
+ {
+  "name": "宮保蝦球",
+  "category": "熱炒",
+  "price": 420,
+  "description": "微辣",
+  "tags": "辣"
+ },
+ {
+  "name": "塔香茄子",
+  "category": "熱炒",
+  "price": 260,
+  "description": "九層塔炒茄子",
+  "tags": "素食"
+ },
+ {
+  "name": "蒜炒時蔬",
+  "category": "青菜",
+  "price": 220,
+  "description": "當季蔬菜",
+  "tags": "素食"
+ },
+ {
+  "name": "椒鹽排骨",
+  "category": "炸物",
+  "price": 360,
+  "description": "",
+  "tags": ""
+ },
+ {
+  "name": "酥炸杏鮑菇",
+  "category": "炸物",
+  "price": 240,
+  "description": "",
+  "tags": "素食"
+ },
+ {
+  "name": "麻油雞湯",
+  "category": "湯品",
+  "price": 480,
+  "description": "約 4 人份",
+  "tags": ""
+ },
+ {
+  "name": "酸菜白肉鍋",
+  "category": "鍋物",
+  "price": 880,
+  "description": "約 4 到 6 人份",
+  "tags": ""
+ },
+ {
+  "name": "蝦仁炒飯",
+  "category": "主食",
+  "price": 180,
+  "description": "",
+  "tags": ""
+ },
+ {
+  "name": "芒果冰",
+  "category": "甜點",
+  "price": 160,
+  "description": "",
+  "tags": "素食"
+ },
+ {
+  "name": "生啤酒",
+  "category": "飲料",
+  "price": 120,
+  "description": "一杯",
+  "tags": ""
+ },
+ {
+  "name": "涼拌小黃瓜",
+  "category": "涼菜",
+  "price": 100,
+  "description": "蒜香醃漬，冰鎮後上桌",
+  "tags": "素食"
+ },
+ {
+  "name": "皮蛋豆腐",
+  "category": "涼菜",
+  "price": 120,
+  "description": "嫩豆腐配皮蛋與柴魚",
+  "tags": ""
+ },
+ {
+  "name": "涼拌海蜇皮",
+  "category": "涼菜",
+  "price": 180,
+  "description": "脆口，麻油香",
+  "tags": ""
+ },
+ {
+  "name": "蒜泥白肉",
+  "category": "涼菜",
+  "price": 220,
+  "description": "溫體豬後腿肉切片",
+  "tags": ""
+ },
+ {
+  "name": "泡菜豆腐",
+  "category": "涼菜",
+  "price": 110,
+  "description": "自製泡菜，微辣",
+  "tags": "辣"
+ },
+ {
+  "name": "醉雞",
+  "category": "涼菜",
+  "price": 280,
+  "description": "紹興酒醃製，冷盤",
+  "tags": ""
+ },
+ {
+  "name": "麻辣毛豆",
+  "category": "涼菜",
+  "price": 90,
+  "description": "",
+  "tags": "辣"
+ },
+ {
+  "name": "涼拌木耳",
+  "category": "涼菜",
+  "price": 110,
+  "description": "黑木耳拌香菜",
+  "tags": "素食"
+ },
+ {
+  "name": "煙燻鯊魚煙",
+  "category": "涼菜",
+  "price": 240,
+  "description": "附薑絲與醬油膏",
+  "tags": ""
+ },
+ {
+  "name": "滷味拼盤",
+  "category": "涼菜",
+  "price": 260,
+  "description": "豆干、海帶、米血，三樣",
+  "tags": ""
+ },
+ {
+  "name": "客家小炒",
+  "category": "熱炒",
+  "price": 320,
+  "description": "豆干、魷魚、芹菜",
+  "tags": ""
+ },
+ {
+  "name": "蒼蠅頭",
+  "category": "熱炒",
+  "price": 280,
+  "description": "韭菜花炒豆豉絞肉",
+  "tags": "辣"
+ },
+ {
+  "name": "薑絲大腸",
+  "category": "熱炒",
+  "price": 300,
+  "description": "酸度較高",
+  "tags": ""
+ },
+ {
+  "name": "蒜苗臘肉",
+  "category": "熱炒",
+  "price": 340,
+  "description": "自製臘肉",
+  "tags": ""
+ },
+ {
+  "name": "打拋豬",
+  "category": "熱炒",
+  "price": 300,
+  "description": "附白飯一碗",
+  "tags": "辣"
+ },
+ {
+  "name": "樹子蒸魚",
+  "category": "熱炒",
+  "price": 480,
+  "description": "整尾鱸魚，約 25 分鐘",
+  "tags": ""
+ },
+ {
+  "name": "破布子炒水蓮",
+  "category": "熱炒",
+  "price": 260,
+  "description": "",
+  "tags": "素食"
+ },
+ {
+  "name": "金沙杏鮑菇",
+  "category": "熱炒",
+  "price": 280,
+  "description": "鹹蛋黃炒",
+  "tags": "素食"
+ },
+ {
+  "name": "豆豉鮮蚵",
+  "category": "熱炒",
+  "price": 320,
+  "description": "",
+  "tags": ""
+ },
+ {
+  "name": "蔥爆羊肉",
+  "category": "熱炒",
+  "price": 400,
+  "description": "",
+  "tags": ""
+ },
+ {
+  "name": "宮保雞丁",
+  "category": "熱炒",
+  "price": 340,
+  "description": "乾辣椒、花生",
+  "tags": "辣"
+ },
+ {
+  "name": "螞蟻上樹",
+  "category": "熱炒",
+  "price": 260,
+  "description": "冬粉炒絞肉",
+  "tags": "辣"
+ },
+ {
+  "name": "魚香烘蛋",
+  "category": "熱炒",
+  "price": 240,
+  "description": "",
+  "tags": ""
+ },
+ {
+  "name": "塔香蛤蜊",
+  "category": "熱炒",
+  "price": 320,
+  "description": "",
+  "tags": ""
+ },
+ {
+  "name": "麻婆豆腐",
+  "category": "熱炒",
+  "price": 240,
+  "description": "可調整辣度",
+  "tags": "辣"
+ },
+ {
+  "name": "乾煸四季豆",
+  "category": "熱炒",
+  "price": 260,
+  "description": "含少量絞肉",
+  "tags": ""
+ },
+ {
+  "name": "蝦醬空心菜",
+  "category": "熱炒",
+  "price": 240,
+  "description": "",
+  "tags": ""
+ },
+ {
+  "name": "三杯杏鮑菇",
+  "category": "熱炒",
+  "price": 280,
+  "description": "素食版三杯",
+  "tags": "素食"
+ },
+ {
+  "name": "椒麻雞",
+  "category": "熱炒",
+  "price": 360,
+  "description": "附高麗菜絲",
+  "tags": "辣"
+ },
+ {
+  "name": "豆乾炒肉絲",
+  "category": "熱炒",
+  "price": 260,
+  "description": "",
+  "tags": ""
+ },
+ {
+  "name": "韭黃炒鱔魚",
+  "category": "熱炒",
+  "price": 420,
+  "description": "",
+  "tags": ""
+ },
+ {
+  "name": "脆皮燒肉",
+  "category": "主菜",
+  "price": 420,
+  "description": "半斤，皮脆",
+  "tags": ""
+ },
+ {
+  "name": "蜜汁叉燒",
+  "category": "主菜",
+  "price": 380,
+  "description": "",
+  "tags": ""
+ },
+ {
+  "name": "豉汁排骨",
+  "category": "主菜",
+  "price": 360,
+  "description": "",
+  "tags": ""
+ },
+ {
+  "name": "油雞半隻",
+  "category": "主菜",
+  "price": 420,
+  "description": "",
+  "tags": ""
+ },
+ {
+  "name": "紅燒獅子頭",
+  "category": "主菜",
+  "price": 320,
+  "description": "兩顆，附白菜",
+  "tags": ""
+ },
+ {
+  "name": "東坡肉",
+  "category": "主菜",
+  "price": 380,
+  "description": "需 40 分鐘，建議先點",
+  "tags": ""
+ },
+ {
+  "name": "糖醋里肌",
+  "category": "主菜",
+  "price": 320,
+  "description": "",
+  "tags": ""
+ },
+ {
+  "name": "鳳梨蝦球",
+  "category": "主菜",
+  "price": 420,
+  "description": "",
+  "tags": ""
+ },
+ {
+  "name": "京醬肉絲",
+  "category": "主菜",
+  "price": 300,
+  "description": "附豆皮",
+  "tags": ""
+ },
+ {
+  "name": "清蒸鱸魚",
+  "category": "海鮮",
+  "price": 580,
+  "description": "整尾，約 30 分鐘",
+  "tags": ""
+ },
+ {
+  "name": "蒜蓉蒸扇貝",
+  "category": "海鮮",
+  "price": 380,
+  "description": "六顆",
+  "tags": ""
+ },
+ {
+  "name": "三杯中卷",
+  "category": "海鮮",
+  "price": 400,
+  "description": "",
+  "tags": ""
+ },
+ {
+  "name": "鹽烤台灣鯛",
+  "category": "海鮮",
+  "price": 420,
+  "description": "",
+  "tags": ""
+ },
+ {
+  "name": "白灼蝦",
+  "category": "海鮮",
+  "price": 420,
+  "description": "十尾",
+  "tags": ""
+ },
+ {
+  "name": "避風塘炒蟹",
+  "category": "海鮮",
+  "price": 680,
+  "description": "時價，以當日為準",
+  "tags": "辣"
+ },
+ {
+  "name": "乾煎虱目魚肚",
+  "category": "海鮮",
+  "price": 320,
+  "description": "",
+  "tags": ""
+ },
+ {
+  "name": "蔥燒海參",
+  "category": "海鮮",
+  "price": 580,
+  "description": "",
+  "tags": ""
+ },
+ {
+  "name": "砂鍋魚頭",
+  "category": "海鮮",
+  "price": 880,
+  "description": "約 4 到 6 人份",
+  "tags": ""
+ },
+ {
+  "name": "蒜香奶油蝦",
+  "category": "海鮮",
+  "price": 460,
+  "description": "",
+  "tags": ""
+ },
+ {
+  "name": "炒地瓜葉",
+  "category": "青菜",
+  "price": 180,
+  "description": "",
+  "tags": "素食"
+ },
+ {
+  "name": "開陽白菜",
+  "category": "青菜",
+  "price": 220,
+  "description": "含蝦米",
+  "tags": ""
+ },
+ {
+  "name": "蒜炒高麗菜",
+  "category": "青菜",
+  "price": 180,
+  "description": "",
+  "tags": "素食"
+ },
+ {
+  "name": "炒水蓮",
+  "category": "青菜",
+  "price": 240,
+  "description": "",
+  "tags": "素食"
+ },
+ {
+  "name": "皮蛋地瓜葉",
+  "category": "青菜",
+  "price": 220,
+  "description": "",
+  "tags": ""
+ },
+ {
+  "name": "白灼芥藍",
+  "category": "青菜",
+  "price": 200,
+  "description": "附蠔油",
+  "tags": "素食"
+ },
+ {
+  "name": "清炒山蘇",
+  "category": "青菜",
+  "price": 260,
+  "description": "季節限定",
+  "tags": "素食"
+ },
+ {
+  "name": "鹹酥雞",
+  "category": "炸物",
+  "price": 260,
+  "description": "附九層塔",
+  "tags": ""
+ },
+ {
+  "name": "炸銀絲卷",
+  "category": "炸物",
+  "price": 160,
+  "description": "附煉乳",
+  "tags": "素食"
+ },
+ {
+  "name": "鹽酥小卷",
+  "category": "炸物",
+  "price": 300,
+  "description": "",
+  "tags": ""
+ },
+ {
+  "name": "炸豆腐",
+  "category": "炸物",
+  "price": 180,
+  "description": "",
+  "tags": "素食"
+ },
+ {
+  "name": "月亮蝦餅",
+  "category": "炸物",
+  "price": 320,
+  "description": "切八片",
+  "tags": ""
+ },
+ {
+  "name": "椒鹽皮蛋",
+  "category": "炸物",
+  "price": 220,
+  "description": "",
+  "tags": ""
+ },
+ {
+  "name": "炸芋丸",
+  "category": "炸物",
+  "price": 200,
+  "description": "",
+  "tags": "素食"
+ },
+ {
+  "name": "酥炸花枝丸",
+  "category": "炸物",
+  "price": 240,
+  "description": "",
+  "tags": ""
+ },
+ {
+  "name": "酸辣湯",
+  "category": "湯品",
+  "price": 180,
+  "description": "",
+  "tags": "辣"
+ },
+ {
+  "name": "蛤蜊絲瓜湯",
+  "category": "湯品",
+  "price": 260,
+  "description": "",
+  "tags": ""
+ },
+ {
+  "name": "四物雞湯",
+  "category": "湯品",
+  "price": 420,
+  "description": "約 4 人份，含酒",
+  "tags": ""
+ },
+ {
+  "name": "玉米排骨湯",
+  "category": "湯品",
+  "price": 320,
+  "description": "",
+  "tags": ""
+ },
+ {
+  "name": "味噌豆腐湯",
+  "category": "湯品",
+  "price": 160,
+  "description": "",
+  "tags": "素食"
+ },
+ {
+  "name": "冬瓜蛤蜊湯",
+  "category": "湯品",
+  "price": 240,
+  "description": "",
+  "tags": ""
+ },
+ {
+  "name": "竹笙雞湯",
+  "category": "湯品",
+  "price": 460,
+  "description": "約 4 人份",
+  "tags": ""
+ },
+ {
+  "name": "薑母鴨",
+  "category": "鍋物",
+  "price": 1080,
+  "description": "約 4 人份，含酒",
+  "tags": ""
+ },
+ {
+  "name": "麻辣鴛鴦鍋",
+  "category": "鍋物",
+  "price": 980,
+  "description": "約 4 人份，附菜盤",
+  "tags": "辣"
+ },
+ {
+  "name": "薑絲魚片鍋",
+  "category": "鍋物",
+  "price": 780,
+  "description": "約 3 到 4 人份",
+  "tags": ""
+ },
+ {
+  "name": "藥燉排骨鍋",
+  "category": "鍋物",
+  "price": 780,
+  "description": "約 3 到 4 人份",
+  "tags": ""
+ },
+ {
+  "name": "泡菜豆腐鍋",
+  "category": "鍋物",
+  "price": 680,
+  "description": "約 3 人份",
+  "tags": "辣"
+ },
+ {
+  "name": "蛋炒飯",
+  "category": "主食",
+  "price": 140,
+  "description": "",
+  "tags": "素食"
+ },
+ {
+  "name": "鹹魚雞粒炒飯",
+  "category": "主食",
+  "price": 220,
+  "description": "",
+  "tags": ""
+ },
+ {
+  "name": "什錦炒飯",
+  "category": "主食",
+  "price": 200,
+  "description": "",
+  "tags": ""
+ },
+ {
+  "name": "滷肉飯",
+  "category": "主食",
+  "price": 60,
+  "description": "一碗",
+  "tags": ""
+ },
+ {
+  "name": "白飯",
+  "category": "主食",
+  "price": 20,
+  "description": "一碗",
+  "tags": "素食"
+ },
+ {
+  "name": "炒米粉",
+  "category": "主食",
+  "price": 160,
+  "description": "",
+  "tags": ""
+ },
+ {
+  "name": "乾拌麵",
+  "category": "主食",
+  "price": 120,
+  "description": "麻醬或油蔥",
+  "tags": ""
+ },
+ {
+  "name": "排骨飯",
+  "category": "主食",
+  "price": 160,
+  "description": "附滷蛋",
+  "tags": ""
+ },
+ {
+  "name": "雞肉飯",
+  "category": "主食",
+  "price": 70,
+  "description": "一碗",
+  "tags": ""
+ },
+ {
+  "name": "海鮮炒麵",
+  "category": "主食",
+  "price": 280,
+  "description": "",
+  "tags": ""
+ },
+ {
+  "name": "銀絲卷",
+  "category": "主食",
+  "price": 80,
+  "description": "兩顆，蒸的",
+  "tags": "素食"
+ },
+ {
+  "name": "豆花",
+  "category": "甜點",
+  "price": 80,
+  "description": "附花生或紅豆",
+  "tags": "素食"
+ },
+ {
+  "name": "燒仙草",
+  "category": "甜點",
+  "price": 90,
+  "description": "熱的",
+  "tags": "素食"
+ },
+ {
+  "name": "紅豆湯",
+  "category": "甜點",
+  "price": 90,
+  "description": "",
+  "tags": "素食"
+ },
+ {
+  "name": "杏仁豆腐",
+  "category": "甜點",
+  "price": 100,
+  "description": "",
+  "tags": "素食"
+ },
+ {
+  "name": "炸湯圓",
+  "category": "甜點",
+  "price": 120,
+  "description": "六顆，裹花生粉",
+  "tags": "素食"
+ },
+ {
+  "name": "愛玉檸檬",
+  "category": "甜點",
+  "price": 90,
+  "description": "",
+  "tags": "素食"
+ },
+ {
+  "name": "芋圓冰",
+  "category": "甜點",
+  "price": 110,
+  "description": "",
+  "tags": "素食"
+ },
+ {
+  "name": "冬瓜茶",
+  "category": "飲料",
+  "price": 60,
+  "description": "一杯",
+  "tags": "素食"
+ },
+ {
+  "name": "烏龍茶",
+  "category": "飲料",
+  "price": 150,
+  "description": "一壺，可續水",
+  "tags": "素食"
+ },
+ {
+  "name": "酸梅湯",
+  "category": "飲料",
+  "price": 70,
+  "description": "一杯",
+  "tags": "素食"
+ },
+ {
+  "name": "可樂",
+  "category": "飲料",
+  "price": 50,
+  "description": "一罐",
+  "tags": ""
+ },
+ {
+  "name": "鮮榨柳橙汁",
+  "category": "飲料",
+  "price": 120,
+  "description": "一杯",
+  "tags": "素食"
+ },
+ {
+  "name": "蜂蜜檸檬",
+  "category": "飲料",
+  "price": 90,
+  "description": "一杯",
+  "tags": "素食"
+ },
+ {
+  "name": "麥茶",
+  "category": "飲料",
+  "price": 50,
+  "description": "一杯，可續",
+  "tags": "素食"
+ },
+ {
+  "name": "氣泡水",
+  "category": "飲料",
+  "price": 60,
+  "description": "一瓶",
+  "tags": "素食"
+ },
+ {
+  "name": "台灣啤酒",
+  "category": "酒水",
+  "price": 120,
+  "description": "一瓶",
+  "tags": ""
+ },
+ {
+  "name": "金牌啤酒",
+  "category": "酒水",
+  "price": 130,
+  "description": "一瓶",
+  "tags": ""
+ },
+ {
+  "name": "清酒",
+  "category": "酒水",
+  "price": 380,
+  "description": "小瓶 300ml",
+  "tags": ""
+ },
+ {
+  "name": "紹興酒",
+  "category": "酒水",
+  "price": 280,
+  "description": "半斤",
+  "tags": ""
+ },
+ {
+  "name": "高粱酒",
+  "category": "酒水",
+  "price": 450,
+  "description": "小瓶 300ml",
+  "tags": ""
+ },
+ {
+  "name": "梅酒",
+  "category": "酒水",
+  "price": 280,
+  "description": "一瓶 500ml",
+  "tags": ""
+ },
+ {
+  "name": "無酒精啤酒",
+  "category": "酒水",
+  "price": 100,
+  "description": "一瓶",
+  "tags": ""
+ }
+]

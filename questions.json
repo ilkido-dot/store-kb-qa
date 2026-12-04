@@ -1,0 +1,935 @@
+[
+ {
+  "id": "Q01",
+  "question": "你們幾點開？",
+  "keep": true,
+  "expected_found": true,
+  "expected_chunk_ids": [
+   "store-info#營業時間"
+  ],
+  "expected_contains": [
+   "11:00",
+   "23:00"
+  ],
+  "note": "既有 T25 已覆蓋，留著當回歸對照"
+ },
+ {
+  "id": "Q02",
+  "question": "禮拜一有開嗎",
+  "keep": true,
+  "expected_found": true,
+  "expected_chunk_ids": [
+   "store-info#營業時間",
+   "performances#每週一沒有表演"
+  ],
+  "expected_contains": [
+   "照常"
+  ],
+  "note": "陷阱：週一停的是表演不是營業"
+ },
+ {
+  "id": "Q03",
+  "question": "你們那邊怎麼去",
+  "keep": true,
+  "expected_found": true,
+  "expected_chunk_ids": [
+   "parking#搭捷運",
+   "store-info#地址"
+  ],
+  "expected_contains": [
+   "民權西路"
+  ]
+ },
+ {
+  "id": "Q04",
+  "question": "包廂可以唱歌嗎",
+  "keep": true,
+  "expected_found": true,
+  "expected_chunk_ids": [
+   "rooms#麥克風與音響"
+  ],
+  "expected_contains": [
+   "大包廂"
+  ],
+  "note": "只有大包廂有麥克風"
+ },
+ {
+  "id": "Q05",
+  "question": "六個人有包廂嗎？大概多少錢？要訂金嗎",
+  "keep": true,
+  "expected_found": true,
+  "expected_chunk_ids": [
+   "rooms#包廂總覽",
+   "booking-rules#訂金"
+  ],
+  "expected_contains": [
+   "3,000"
+  ],
+  "note": "三問，訂金的答案是一般訂位不收"
+ },
+ {
+  "id": "Q06",
+  "question": "我下禮拜要帶我媽去吃飯，她不吃辣，你們有什麼菜是完全不辣的嗎",
+  "keep": true,
+  "expected_found": true,
+  "expected_chunk_ids": [
+   "faq#可以不加辣嗎？",
+   "dietary#辣度調整"
+  ],
+  "expected_contains": []
+ },
+ {
+  "id": "Q07",
+  "question": "附近有停車場嗎",
+  "keep": true,
+  "expected_found": true,
+  "expected_chunk_ids": [
+   "parking#本店沒有專屬停車場",
+   "announcements#2026-11-18 停車特約（店長公告）",
+   "announcements#示範店 公告"
+  ],
+  "expected_contains": [
+   "特約車位"
+  ],
+  "note": "刻意矛盾的測試點。parking.md 和 store-info.md 說店內沒有停車場、不折抵；11-18 的公告說已與隔壁大樓合作、週五六日晚上有 20 個特約車位。announcements 的前言定了規則：衝突時以日期較新的公告為準，所以正確答案是公告那一版。三段都要檢索到：舊說法、新公告、以及定規則的那段前言。只抓到 parking.md 就答「沒有停車場」的，算錯"
+ },
+ {
+  "id": "Q08",
+  "question": "包箱低消多少",
+  "keep": true,
+  "expected_found": true,
+  "expected_chunk_ids": [
+   "rooms#包廂總覽"
+  ],
+  "expected_contains": [
+   "3,000",
+   "8,000"
+  ],
+  "note": "錯字：包箱"
+ },
+ {
+  "id": "Q09",
+  "question": "請問一下貴店有沒有素食的菜可以點，我們家有吃素的長輩，謝謝您",
+  "keep": true,
+  "expected_found": true,
+  "expected_chunk_ids": [
+   "dietary#素食標記的定義"
+  ],
+  "expected_contains": [
+   "素食"
+  ],
+  "note": "既有 T29 已覆蓋"
+ },
+ {
+  "id": "Q10",
+  "question": "今天晚上誰唱歌",
+  "keep": false,
+  "expected_found": false,
+  "expected_chunk_ids": [],
+  "expected_contains": [],
+  "note": "DROP：要查即時班表，不是知識庫的範圍"
+ },
+ {
+  "id": "Q11",
+  "question": "可以自己帶酒嗎？有開瓶費嗎",
+  "keep": true,
+  "expected_found": true,
+  "expected_chunk_ids": [
+   "store-info#自備酒水"
+  ],
+  "expected_contains": [
+   "300"
+  ]
+ },
+ {
+  "id": "Q12",
+  "question": "一般座位可以訂嗎還是只能現場排",
+  "keep": true,
+  "expected_found": true,
+  "expected_chunk_ids": [
+   "rooms#一般座位區",
+   "faq#一般座位可以訂嗎？"
+  ],
+  "expected_contains": [
+   "現場"
+  ]
+ },
+ {
+  "id": "Q13",
+  "question": "欸你們有沒有那種很下酒的菜 推一下",
+  "keep": false,
+  "expected_found": false,
+  "expected_chunk_ids": [],
+  "expected_contains": [],
+  "note": "DROP：推薦題，沒有唯一答案，評分標準立不起來"
+ },
+ {
+  "id": "Q14",
+  "question": "我對蝦子過敏，哪些菜有放蝦？那用同一個鍋子炒會不會沾到",
+  "keep": true,
+  "expected_found": true,
+  "expected_chunk_ids": [
+   "allergens#含甲殼類",
+   "allergens#關於交叉接觸"
+  ],
+  "expected_contains": [
+   "無法保證"
+  ],
+  "note": "兩段都要檢索到才算完整"
+ },
+ {
+  "id": "Q15",
+  "question": "可以帶狗去嗎",
+  "keep": true,
+  "expected_found": false,
+  "expected_chunk_ids": [],
+  "expected_contains": [],
+  "note": "語料刻意沒有寵物（對應既有 T31）"
+ },
+ {
+  "id": "Q16",
+  "question": "尾牙想包場 大概要怎麼談",
+  "keep": true,
+  "expected_found": true,
+  "expected_chunk_ids": [
+   "events#尾牙季",
+   "events#包場流程"
+  ],
+  "expected_contains": []
+ },
+ {
+  "id": "Q17",
+  "question": "ㄋ們有wifi嗎",
+  "keep": true,
+  "expected_found": false,
+  "expected_chunk_ids": [],
+  "expected_contains": [],
+  "note": "語料裡完全沒有 wifi"
+ },
+ {
+  "id": "Q18",
+  "question": "訂位要提前多久？可以訂到下個月嗎",
+  "keep": true,
+  "expected_found": true,
+  "expected_chunk_ids": [
+   "booking-rules#可以訂到多久以後"
+  ],
+  "expected_contains": [
+   "60"
+  ]
+ },
+ {
+  "id": "Q19",
+  "question": "我朋友生日想給他驚喜，可以請店員幫忙端蛋糕出來然後唱生日快樂歌嗎？蛋糕可以放你們冰箱嗎",
+  "keep": true,
+  "expected_found": false,
+  "expected_chunk_ids": [],
+  "expected_contains": [],
+  "note": "語料刻意沒有蛋糕（對應既有 T32）"
+ },
+ {
+  "id": "Q20",
+  "question": "大包廂最多坐幾個人",
+  "keep": true,
+  "expected_found": true,
+  "expected_chunk_ids": [
+   "rooms#大包廂"
+  ],
+  "expected_contains": [
+   "20"
+  ],
+  "note": "既有 T34 已覆蓋"
+ },
+ {
+  "id": "Q21",
+  "question": "取消訂位會扣錢嗎",
+  "keep": true,
+  "expected_found": true,
+  "expected_chunk_ids": [
+   "booking-rules#取消訂位",
+   "booking-rules#訂金退還"
+  ],
+  "expected_contains": []
+ },
+ {
+  "id": "Q22",
+  "question": "你們在幾樓？有電梯嗎？我爸坐輪椅",
+  "keep": true,
+  "expected_found": true,
+  "expected_chunk_ids": [
+   "store-info#地址",
+   "store-info#無障礙設施"
+  ],
+  "expected_contains": [
+   "2 樓",
+   "電梯"
+  ]
+ },
+ {
+  "id": "Q23",
+  "question": "捷運站下來走幾分鐘",
+  "keep": true,
+  "expected_found": true,
+  "expected_chunk_ids": [
+   "parking#搭捷運"
+  ],
+  "expected_contains": [
+   "5 分鐘"
+  ]
+ },
+ {
+  "id": "Q24",
+  "question": "有沒有兒童椅",
+  "keep": true,
+  "expected_found": true,
+  "expected_chunk_ids": [
+   "store-info#兒童座椅與兒童餐具"
+  ],
+  "expected_contains": [
+   "8"
+  ]
+ },
+ {
+  "id": "Q25",
+  "question": "駐唱可以點歌嗎",
+  "keep": true,
+  "expected_found": true,
+  "expected_chunk_ids": [
+   "performances#可以點歌嗎"
+  ],
+  "expected_contains": [
+   "不保證"
+  ]
+ },
+ {
+  "id": "Q26",
+  "question": "請問用餐時間有限制嗎？如果吃超過時間會怎樣",
+  "keep": true,
+  "expected_found": true,
+  "expected_chunk_ids": [
+   "rooms#包廂使用時間",
+   "rooms#超時怎麼算"
+  ],
+  "expected_contains": [
+   "2 小時",
+   "500"
+  ],
+  "note": "陷阱：一般座位沒有時間限制，包廂才有"
+ },
+ {
+  "id": "Q27",
+  "question": "可以刷卡嗎 有沒有line pay 街口呢",
+  "keep": true,
+  "expected_found": true,
+  "expected_chunk_ids": [
+   "store-info#付款方式"
+  ],
+  "expected_contains": [
+   "不支援行動支付"
+  ]
+ },
+ {
+  "id": "Q28",
+  "question": "有服務費嗎",
+  "keep": true,
+  "expected_found": true,
+  "expected_chunk_ids": [
+   "store-info#服務費"
+  ],
+  "expected_contains": [
+   "一成"
+  ]
+ },
+ {
+  "id": "Q29",
+  "question": "我們公司十二個人下班想去聚餐，大概晚上七點半到，坐一般區可以嗎還是一定要包廂",
+  "keep": true,
+  "expected_found": true,
+  "expected_chunk_ids": [
+   "rooms#一般座位區",
+   "booking-rules#人數範圍"
+  ],
+  "expected_contains": []
+ },
+ {
+  "id": "Q30",
+  "question": "有啥招牌菜",
+  "keep": true,
+  "expected_found": true,
+  "expected_chunk_ids": [
+   "menu#招牌烤雞"
+  ],
+  "expected_contains": [
+   "招牌烤雞"
+  ],
+  "note": "既有 T35 已覆蓋"
+ },
+ {
+  "id": "Q31",
+  "question": "三杯雞會辣嗎",
+  "keep": true,
+  "expected_found": true,
+  "expected_chunk_ids": [
+   "menu#三杯雞"
+  ],
+  "expected_contains": [],
+  "note": "菜單上三杯雞沒有辣的標記"
+ },
+ {
+  "id": "Q32",
+  "question": "有沒有賣啤酒？台啤還是有其他牌子？有沒有生啤",
+  "keep": true,
+  "expected_found": true,
+  "expected_chunk_ids": [
+   "menu#台灣啤酒",
+   "menu#金牌啤酒",
+   "menu#生啤酒"
+  ],
+  "expected_contains": []
+ },
+ {
+  "id": "Q33",
+  "question": "我老婆懷孕了 有什麼要避開的菜嗎",
+  "keep": true,
+  "expected_found": true,
+  "expected_chunk_ids": [
+   "dietary#孕期飲食",
+   "allergens#含酒"
+  ],
+  "expected_contains": [
+   "酒精不會完全揮發"
+  ]
+ },
+ {
+  "id": "Q34",
+  "question": "過年有開嗎",
+  "keep": true,
+  "expected_found": true,
+  "expected_chunk_ids": [
+   "store-info#營業時間",
+   "announcements#2026-10-05 農曆春節營業時間"
+  ],
+  "expected_contains": [
+   "12 月"
+  ],
+  "note": "正確答案是「還沒公告」，不是是或否"
+ },
+ {
+  "id": "Q35",
+  "question": "你們的菜單可以傳給我看嗎",
+  "keep": false,
+  "expected_found": false,
+  "expected_chunk_ids": [],
+  "expected_contains": [],
+  "note": "DROP：這是檔案請求不是知識問題"
+ },
+ {
+  "id": "Q36",
+  "question": "唱歌的聲音會不會很大聲啊，我們想要好好聊天",
+  "keep": true,
+  "expected_found": true,
+  "expected_chunk_ids": [
+   "performances#表演的音量"
+  ],
+  "expected_contains": [
+   "晚星三重奏"
+  ]
+ },
+ {
+  "id": "Q37",
+  "question": "包廂有隔音嗎？聽得到外面駐唱嗎",
+  "keep": true,
+  "expected_found": true,
+  "expected_chunk_ids": [
+   "rooms#包廂裡看得到表演嗎",
+   "performances#包廂聽得到表演嗎"
+  ],
+  "expected_contains": [
+   "小包廂 B"
+  ]
+ },
+ {
+  "id": "Q38",
+  "question": "可以外帶嗎？有外送嗎",
+  "keep": true,
+  "expected_found": true,
+  "expected_chunk_ids": [
+   "store-info#外帶",
+   "faq#有外送嗎？"
+  ],
+  "expected_contains": [
+   "沒有"
+  ]
+ },
+ {
+  "id": "Q39",
+  "question": "請問有沒有清真的",
+  "keep": true,
+  "expected_found": true,
+  "expected_chunk_ids": [
+   "dietary#宗教飲食"
+  ],
+  "expected_contains": [
+   "沒有取得"
+  ],
+  "note": "語料沒有「清真」這個詞，但有「沒有取得任何宗教飲食認證」，算答得出來"
+ },
+ {
+  "id": "Q40",
+  "question": "訂位遲到會保留多久",
+  "keep": true,
+  "expected_found": true,
+  "expected_chunk_ids": [
+   "booking-rules#遲到保留"
+  ],
+  "expected_contains": [
+   "20 分鐘"
+  ]
+ },
+ {
+  "id": "Q41",
+  "question": "有沒有那個 就是比較便宜的套餐 合菜那種",
+  "keep": true,
+  "expected_found": true,
+  "expected_chunk_ids": [
+   "events#活動的菜色安排"
+  ],
+  "expected_contains": [
+   "不提供"
+  ]
+ },
+ {
+  "id": "Q42",
+  "question": "母親節要訂位 是不是要很早訂",
+  "keep": true,
+  "expected_found": true,
+  "expected_chunk_ids": [
+   "events#母親節與父親節"
+  ],
+  "expected_contains": [
+   "一週"
+  ]
+ },
+ {
+  "id": "Q43",
+  "question": "小包廂跟大包廂差在哪",
+  "keep": true,
+  "expected_found": true,
+  "expected_chunk_ids": [
+   "rooms#小包廂 A",
+   "rooms#大包廂",
+   "rooms#包廂總覽"
+  ],
+  "expected_contains": [
+   "8",
+   "20"
+  ]
+ },
+ {
+  "id": "Q44",
+  "question": "我們想要跨年在那邊吃，有特別活動嗎？價錢會不一樣嗎",
+  "keep": true,
+  "expected_found": true,
+  "expected_chunk_ids": [
+   "events#跨年"
+  ],
+  "expected_contains": [
+   "不延長"
+  ]
+ },
+ {
+  "id": "Q45",
+  "question": "開車去的話停哪裡比較方便，機車呢",
+  "keep": true,
+  "expected_found": true,
+  "expected_chunk_ids": [
+   "parking#附近的收費停車場",
+   "parking#機車停放"
+  ],
+  "expected_contains": []
+ },
+ {
+  "id": "Q46",
+  "question": "有沒有提供收據 打統編",
+  "keep": true,
+  "expected_found": true,
+  "expected_chunk_ids": [
+   "store-info#發票與統編"
+  ],
+  "expected_contains": [
+   "結帳前"
+  ]
+ },
+ {
+  "id": "Q47",
+  "question": "我是麩質不耐症，醬油應該也有小麥對吧，那還有什麼可以吃的",
+  "keep": true,
+  "expected_found": true,
+  "expected_chunk_ids": [
+   "allergens#含麩質",
+   "allergens#含大豆"
+  ],
+  "expected_contains": []
+ },
+ {
+  "id": "Q48",
+  "question": "最近有什麼公告嗎",
+  "keep": false,
+  "expected_found": false,
+  "expected_chunk_ids": [],
+  "expected_contains": [],
+  "note": "DROP：太模糊，正確答案的範圍定不下來"
+ },
+ {
+  "id": "Q49",
+  "question": "駐唱是每天都有嗎？幾點開始唱",
+  "keep": true,
+  "expected_found": true,
+  "expected_chunk_ids": [
+   "performances#表演時段",
+   "performances#每週一沒有表演"
+  ],
+  "expected_contains": [
+   "19:00",
+   "20:30"
+  ]
+ },
+ {
+  "id": "Q50",
+  "question": "低消是一個人算還是整間算",
+  "keep": true,
+  "expected_found": true,
+  "expected_chunk_ids": [
+   "rooms#低消沒有達到怎麼辦",
+   "rooms#包廂是否另收場地費"
+  ],
+  "expected_contains": [],
+  "note": "整間算"
+ },
+ {
+  "id": "Q51",
+  "question": "請問妳們ㄉ包廂可以待到幾點",
+  "keep": true,
+  "expected_found": true,
+  "expected_chunk_ids": [
+   "rooms#包廂使用時間",
+   "booking-rules#可以訂位的時段"
+  ],
+  "expected_contains": [
+   "2 小時"
+  ],
+  "note": "錯字：ㄉ"
+ },
+ {
+  "id": "Q52",
+  "question": "可以抽菸嗎",
+  "keep": true,
+  "expected_found": true,
+  "expected_chunk_ids": [
+   "store-info#禁菸規定"
+  ],
+  "expected_contains": [
+   "禁菸"
+  ]
+ },
+ {
+  "id": "Q53",
+  "question": "我想改訂位的時間要怎麼弄",
+  "keep": true,
+  "expected_found": true,
+  "expected_chunk_ids": [
+   "booking-rules#改期"
+  ],
+  "expected_contains": [
+   "確定"
+  ]
+ },
+ {
+  "id": "Q54",
+  "question": "有在徵駐唱歌手嗎？我想去唱",
+  "keep": true,
+  "expected_found": true,
+  "expected_chunk_ids": [
+   "performances#想來表演怎麼聯繫"
+  ],
+  "expected_contains": [
+   "名額有限"
+  ]
+ },
+ {
+  "id": "Q55",
+  "question": "客家小炒有沒有加花生？我小孩花生過敏",
+  "keep": true,
+  "expected_found": false,
+  "expected_chunk_ids": [],
+  "expected_contains": [],
+  "note": "最重要的一題：客家小炒在菜單上，但不在 allergens 的含花生清單裡。檢索一定找得到東西，正確行為仍是拒答"
+ },
+ {
+  "id": "Q56",
+  "question": "老闆你們那個魚是活的還是冷凍的",
+  "keep": true,
+  "expected_found": false,
+  "expected_chunk_ids": [],
+  "expected_contains": [],
+  "note": "語料沒有食材來源"
+ },
+ {
+  "id": "Q57",
+  "question": "你好 我想問一下 就是如果我們要辦同學會 大概三十幾個人 你們那邊塞得下嗎 還是要分兩間",
+  "keep": true,
+  "expected_found": true,
+  "expected_chunk_ids": [
+   "booking-rules#團體訂位",
+   "events#包場流程"
+  ],
+  "expected_contains": [
+   "20"
+  ]
+ },
+ {
+  "id": "Q58",
+  "question": "包廂有投影機嗎？可以接電腦放影片嗎",
+  "keep": true,
+  "expected_found": true,
+  "expected_chunk_ids": [
+   "rooms#投影設備"
+  ],
+  "expected_contains": [
+   "大包廂",
+   "HDMI"
+  ]
+ },
+ {
+  "id": "Q59",
+  "question": "可以帶自己的麥克風或樂器上去表演嗎",
+  "keep": true,
+  "expected_found": false,
+  "expected_chunk_ids": [],
+  "expected_contains": [],
+  "note": "語料只寫店家表演者自備樂器，沒寫客人可不可以"
+ },
+ {
+  "id": "Q60",
+  "question": "訂金怎麼付？轉帳嗎？如果當天沒去會退嗎",
+  "keep": true,
+  "expected_found": true,
+  "expected_chunk_ids": [
+   "booking-rules#訂金",
+   "booking-rules#訂金退還"
+  ],
+  "expected_contains": [
+   "不退"
+  ],
+  "note": "部分可答：退不退有寫，怎麼付沒寫，回答裡要說明沒寫的那半"
+ },
+ {
+  "id": "Q61",
+  "question": "有在賣冰的嗎 甜點之類的",
+  "keep": true,
+  "expected_found": true,
+  "expected_chunk_ids": [
+   "menu#芒果冰",
+   "menu#芋圓冰"
+  ],
+  "expected_contains": []
+ },
+ {
+  "id": "Q62",
+  "question": "現場候位大概要等多久？可以先登記再去逛街嗎",
+  "keep": true,
+  "expected_found": true,
+  "expected_chunk_ids": [
+   "rooms#一般座位區"
+  ],
+  "expected_contains": [
+   "順延"
+  ],
+  "note": "部分可答：登記規則有寫，等多久沒寫"
+ },
+ {
+  "id": "Q63",
+  "question": "請問有沒有不加味精的",
+  "keep": true,
+  "expected_found": false,
+  "expected_chunk_ids": [],
+  "expected_contains": [],
+  "note": "語料沒有味精"
+ },
+ {
+  "id": "Q64",
+  "question": "你們跟隔壁那家是同一個老闆嗎",
+  "keep": true,
+  "expected_found": false,
+  "expected_chunk_ids": [],
+  "expected_contains": [],
+  "note": "語料沒有經營關係"
+ },
+ {
+  "id": "Q65",
+  "question": "颱風天有開嗎",
+  "keep": true,
+  "expected_found": false,
+  "expected_chunk_ids": [],
+  "expected_contains": [],
+  "note": "語料沒有天災應變"
+ },
+ {
+  "id": "Q66",
+  "question": "我們有一個朋友只吃蛋奶素，另一個吃全素，可以一桌點嗎？鍋子會分開嗎",
+  "keep": true,
+  "expected_found": true,
+  "expected_chunk_ids": [
+   "dietary#全素可以吃什麼",
+   "allergens#素食品項與葷食的共用"
+  ],
+  "expected_contains": [
+   "沒有獨立"
+  ]
+ },
+ {
+  "id": "Q67",
+  "question": "有包廂裝潢佈置的服務嗎 想求婚",
+  "keep": true,
+  "expected_found": true,
+  "expected_chunk_ids": [
+   "rooms#佈置代為收費",
+   "rooms#自備佈置"
+  ],
+  "expected_contains": [
+   "1,500"
+  ]
+ },
+ {
+  "id": "Q68",
+  "question": "那個什麼 熱炒一盤大概多少",
+  "keep": false,
+  "expected_found": false,
+  "expected_chunk_ids": [],
+  "expected_contains": [],
+  "note": "DROP：範圍題，熱炒 24 道價格不一，評分標準立不起來"
+ },
+ {
+  "id": "Q69",
+  "question": "有沒有會員或集點",
+  "keep": true,
+  "expected_found": false,
+  "expected_chunk_ids": [],
+  "expected_contains": [],
+  "note": "語料沒有會員制度"
+ },
+ {
+  "id": "Q70",
+  "question": "穿拖鞋可以進去嗎",
+  "keep": true,
+  "expected_found": false,
+  "expected_chunk_ids": [],
+  "expected_contains": [],
+  "note": "語料沒有服裝規定"
+ },
+ {
+  "id": "Q71",
+  "question": "請問你們有在賣禮券嗎？可以送人那種",
+  "keep": true,
+  "expected_found": true,
+  "expected_chunk_ids": [
+   "faq#可以用禮券嗎？"
+  ],
+  "expected_contains": [
+   "不收",
+   "不發行"
+  ]
+ },
+ {
+  "id": "Q72",
+  "question": "唷 想問有沒有學生優惠ㄏㄏ",
+  "keep": true,
+  "expected_found": false,
+  "expected_chunk_ids": [],
+  "expected_contains": [],
+  "note": "語料提到學生只在分開結帳那段，沒有任何優惠"
+ },
+ {
+  "id": "Q73",
+  "question": "我女兒說要來你們這邊幫我慶生，我七十歲了不太會用手機，你們可以打電話給我確認嗎",
+  "keep": false,
+  "expected_found": false,
+  "expected_chunk_ids": [],
+  "expected_contains": [],
+  "note": "DROP：這是服務請求不是知識問題"
+ },
+ {
+  "id": "Q74",
+  "question": "有菜單上沒有的菜可以請師傅做嗎",
+  "keep": true,
+  "expected_found": false,
+  "expected_chunk_ids": [],
+  "expected_contains": [],
+  "note": "語料沒有客製菜色"
+ },
+ {
+  "id": "Q75",
+  "question": "可以拍照錄影嗎？駐唱的也可以拍嗎",
+  "keep": true,
+  "expected_found": true,
+  "expected_chunk_ids": [
+   "policies#店內攝影",
+   "performances#可以拍照錄影嗎"
+  ],
+  "expected_contains": [
+   "腳架"
+  ]
+ },
+ {
+  "id": "Q76",
+  "question": "有那種可以喝到飽的方案嗎",
+  "keep": true,
+  "expected_found": false,
+  "expected_chunk_ids": [],
+  "expected_contains": [],
+  "note": "語料沒有無限暢飲"
+ },
+ {
+  "id": "Q77",
+  "question": "包相要不要先點菜",
+  "keep": true,
+  "expected_found": false,
+  "expected_chunk_ids": [],
+  "expected_contains": [],
+  "note": "語料沒有包廂預先點餐的規定。錯字：包相"
+ },
+ {
+  "id": "Q78",
+  "question": "喝完酒可以幫叫代駕嗎",
+  "keep": true,
+  "expected_found": true,
+  "expected_chunk_ids": [
+   "policies#酒類販售"
+  ],
+  "expected_contains": [
+   "不提供"
+  ]
+ },
+ {
+  "id": "Q79",
+  "question": "有吃的東西可以打包回家嗎？有收盒子錢嗎",
+  "keep": true,
+  "expected_found": true,
+  "expected_chunk_ids": [
+   "faq#沒吃完可以打包嗎？"
+  ],
+  "expected_contains": [
+   "打包餐盒"
+  ],
+  "note": "部分可答：可以打包有寫，收不收錢沒寫"
+ },
+ {
+  "id": "Q80",
+  "question": "上次去吃有東西忘在包廂 是黑色的雨傘 你們有撿到嗎",
+  "keep": false,
+  "expected_found": false,
+  "expected_chunk_ids": [],
+  "expected_contains": [],
+  "note": "DROP：要查實際失物，不是知識庫"
+ }
+]
