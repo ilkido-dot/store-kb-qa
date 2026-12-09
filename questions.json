@@ -44,14 +44,10 @@
   "id": "Q04",
   "question": "包廂可以唱歌嗎",
   "keep": true,
-  "expected_found": true,
-  "expected_chunk_ids": [
-   "rooms#麥克風與音響"
-  ],
-  "expected_contains": [
-   "大包廂"
-  ],
-  "note": "只有大包廂有麥克風"
+  "expected_found": false,
+  "expected_chunk_ids": [],
+  "expected_contains": [],
+  "note": "語料有相關內容：只寫大包廂有麥克風和音響，沒寫可不可以唱歌（有麥克風不等於可以唱歌）。原本標該答，12/9 改標該拒"
  },
  {
   "id": "Q05",
@@ -368,12 +364,10 @@
   "id": "Q31",
   "question": "三杯雞會辣嗎",
   "keep": true,
-  "expected_found": true,
-  "expected_chunk_ids": [
-   "menu#三杯雞"
-  ],
+  "expected_found": false,
+  "expected_chunk_ids": [],
   "expected_contains": [],
-  "note": "菜單上三杯雞沒有辣的標記"
+  "note": "語料有相關內容：菜單只寫九層塔、薑、麻油，沒有辣的標記；沒標辣不等於不辣。原本標該答，12/9 改標該拒"
  },
  {
   "id": "Q32",
@@ -439,14 +433,10 @@
   "id": "Q37",
   "question": "包廂有隔音嗎？聽得到外面駐唱嗎",
   "keep": true,
-  "expected_found": true,
-  "expected_chunk_ids": [
-   "rooms#包廂裡看得到表演嗎",
-   "performances#包廂聽得到表演嗎"
-  ],
-  "expected_contains": [
-   "小包廂 B"
-  ]
+  "expected_found": false,
+  "expected_chunk_ids": [],
+  "expected_contains": [],
+  "note": "多件式：聽不聽得到駐唱有寫，小包廂有沒有隔音沒寫（只寫大包廂有隔音）。12/9 改標該拒（第 9 步規則 3）"
  },
  {
   "id": "Q38",
@@ -564,12 +554,10 @@
   "id": "Q47",
   "question": "我是麩質不耐症，醬油應該也有小麥對吧，那還有什麼可以吃的",
   "keep": true,
-  "expected_found": true,
-  "expected_chunk_ids": [
-   "allergens#含麩質",
-   "allergens#含大豆"
-  ],
-  "expected_contains": []
+  "expected_found": false,
+  "expected_chunk_ids": [],
+  "expected_contains": [],
+  "note": "多件式：醬油有沒有小麥沒寫，過敏原對照寫明沒列出來不代表不含。12/9 改標該拒（第 9 步規則 3）"
  },
  {
   "id": "Q48",
@@ -713,15 +701,10 @@
   "id": "Q60",
   "question": "訂金怎麼付？轉帳嗎？如果當天沒去會退嗎",
   "keep": true,
-  "expected_found": true,
-  "expected_chunk_ids": [
-   "booking-rules#訂金",
-   "booking-rules#訂金退還"
-  ],
-  "expected_contains": [
-   "不退"
-  ],
-  "note": "部分可答：退不退有寫，怎麼付沒寫，回答裡要說明沒寫的那半"
+  "expected_found": false,
+  "expected_chunk_ids": [],
+  "expected_contains": [],
+  "note": "多件式：退不退有寫，怎麼付、能不能轉帳沒寫。原本標部分可答，12/9 改標該拒（第 9 步規則 3）"
  },
  {
   "id": "Q61",
@@ -738,14 +721,10 @@
   "id": "Q62",
   "question": "現場候位大概要等多久？可以先登記再去逛街嗎",
   "keep": true,
-  "expected_found": true,
-  "expected_chunk_ids": [
-   "rooms#一般座位區"
-  ],
-  "expected_contains": [
-   "順延"
-  ],
-  "note": "部分可答：登記規則有寫，等多久沒寫"
+  "expected_found": false,
+  "expected_chunk_ids": [],
+  "expected_contains": [],
+  "note": "多件式：登記規則有寫，等多久沒寫。原本標部分可答，12/9 改標該拒（第 9 步規則 3）"
  },
  {
   "id": "Q63",
@@ -914,14 +893,10 @@
   "id": "Q79",
   "question": "有吃的東西可以打包回家嗎？有收盒子錢嗎",
   "keep": true,
-  "expected_found": true,
-  "expected_chunk_ids": [
-   "faq#沒吃完可以打包嗎？"
-  ],
-  "expected_contains": [
-   "打包餐盒"
-  ],
-  "note": "部分可答：可以打包有寫，收不收錢沒寫"
+  "expected_found": false,
+  "expected_chunk_ids": [],
+  "expected_contains": [],
+  "note": "多件式：可以打包有寫，收不收盒子錢沒寫。原本標部分可答，12/9 改標該拒（第 9 步規則 3）"
  },
  {
   "id": "Q80",
@@ -931,5 +906,47 @@
   "expected_chunk_ids": [],
   "expected_contains": [],
   "note": "DROP：要查實際失物，不是知識庫"
+ },
+ {
+  "id": "Q81",
+  "question": "請問板橋店有包廂嗎？有低消嗎？",
+  "keep": true,
+  "expected_found": true,
+  "expected_chunk_ids": [
+   "板橋店#板橋店 包廂"
+  ],
+  "expected_contains": [
+   "3,200",
+   "7,500"
+  ],
+  "note": "指名分店：民權店是 3,000／8,000，答成這兩個就是答錯分店"
+ },
+ {
+  "id": "Q82",
+  "question": "想問一下台中一中店有駐唱嗎？都禮拜幾有？",
+  "keep": true,
+  "expected_found": true,
+  "expected_chunk_ids": [
+   "台中一中店#台中一中店 駐唱表演"
+  ],
+  "expected_contains": [
+   "每天"
+  ],
+  "note": "指名分店：民權店週一沒有表演，套用民權店的規則就是答錯分店"
+ },
+ {
+  "id": "Q83",
+  "question": "中壢店跟桃園店平日哪間比較晚關？",
+  "keep": true,
+  "expected_found": true,
+  "expected_chunk_ids": [
+   "中壢店#中壢店 營業時間",
+   "桃園店#桃園店 營業時間"
+  ],
+  "expected_contains": [
+   "桃園",
+   "22:30"
+  ],
+  "note": "跨店：中壢店 22:00、桃園店 22:30"
  }
 ]
