@@ -1,0 +1,163 @@
+[
+ {
+  "id": "Q65",
+  "question": "颱風天有開嗎",
+  "parsed": {
+   "intent": "question",
+   "has_question": false,
+   "date_kind": "none",
+   "date_offset": null,
+   "week": null,
+   "weekday": null,
+   "year": null,
+   "month": null,
+   "day": null,
+   "hour": null,
+   "minute": null,
+   "period": null,
+   "people": null,
+   "name": null,
+   "phone": null,
+   "pick": null,
+   "topics": [
+    "hours"
+   ],
+   "room_type": null
+  },
+  "raw": "```json\n{\n  \"intent\": \"question\",\n  \"has_question\": false,\n  \"date_kind\": \"none\",\n  \"date_offset\": null,\n  \"week\": null,\n  \"weekday\": null,\n  \"year\": null,\n  \"month\": null,\n  \"day\": null,\n  \"hour\": null,\n  \"minute\": null,\n  \"period\": null,\n  \"people\": null,\n  \"name\": null,\n  \"phone\": null,\n  \"pick\": null,\n  \"topics\": [\"hours\"],\n  \"room_type\": null\n}\n```",
+  "stop_reason": "end_turn",
+  "thinking": "",
+  "input_tokens": 2425,
+  "output_tokens": 395,
+  "cost_usd": 0.00044
+ },
+ {
+  "id": "Q04",
+  "question": "包廂可以唱歌嗎",
+  "parsed": {
+   "intent": "question",
+   "has_question": false,
+   "date_kind": "none",
+   "date_offset": null,
+   "week": null,
+   "weekday": null,
+   "year": null,
+   "month": null,
+   "day": null,
+   "hour": null,
+   "minute": null,
+   "period": null,
+   "people": null,
+   "name": null,
+   "phone": null,
+   "pick": null,
+   "topics": [
+    "room"
+   ],
+   "room_type": null
+  },
+  "raw": "```json\n{\n  \"intent\": \"question\",\n  \"has_question\": false,\n  \"date_kind\": \"none\",\n  \"date_offset\": null,\n  \"week\": null,\n  \"weekday\": null,\n  \"year\": null,\n  \"month\": null,\n  \"day\": null,\n  \"hour\": null,\n  \"minute\": null,\n  \"period\": null,\n  \"people\": null,\n  \"name\": null,\n  \"phone\": null,\n  \"pick\": null,\n  \"topics\": [\"room\"],\n  \"room_type\": null\n}\n```",
+  "stop_reason": "end_turn",
+  "thinking": "",
+  "input_tokens": 2428,
+  "output_tokens": 363,
+  "cost_usd": 0.0004243
+ },
+ {
+  "id": "Q37",
+  "question": "包廂有隔音嗎？聽得到外面駐唱嗎",
+  "parsed": {
+   "intent": "question",
+   "has_question": false,
+   "date_kind": "none",
+   "date_offset": null,
+   "week": null,
+   "weekday": null,
+   "year": null,
+   "month": null,
+   "day": null,
+   "hour": null,
+   "minute": null,
+   "period": null,
+   "people": null,
+   "name": null,
+   "phone": null,
+   "pick": null,
+   "topics": [
+    "room",
+    "performance"
+   ],
+   "room_type": null
+  },
+  "raw": "```json\n{\n  \"intent\": \"question\",\n  \"has_question\": false,\n  \"date_kind\": \"none\",\n  \"date_offset\": null,\n  \"week\": null,\n  \"weekday\": null,\n  \"year\": null,\n  \"month\": null,\n  \"day\": null,\n  \"hour\": null,\n  \"minute\": null,\n  \"period\": null,\n  \"people\": null,\n  \"name\": null,\n  \"phone\": null,\n  \"pick\": null,\n  \"topics\": [\"room\", \"performance\"],\n  \"room_type\": null\n}\n```",
+  "stop_reason": "end_turn",
+  "thinking": "",
+  "input_tokens": 2440,
+  "output_tokens": 384,
+  "cost_usd": 0.000436
+ },
+ {
+  "id": "Q59",
+  "question": "可以帶自己的麥克風或樂器上去表演嗎",
+  "parsed": {
+   "intent": "question",
+   "has_question": false,
+   "date_kind": "none",
+   "date_offset": null,
+   "week": null,
+   "weekday": null,
+   "year": null,
+   "month": null,
+   "day": null,
+   "hour": null,
+   "minute": null,
+   "period": null,
+   "people": null,
+   "name": null,
+   "phone": null,
+   "pick": null,
+   "topics": [
+    "performance"
+   ],
+   "room_type": null
+  },
+  "raw": "```json\n{\n  \"intent\": \"question\",\n  \"has_question\": false,\n  \"date_kind\": \"none\",\n  \"date_offset\": null,\n  \"week\": null,\n  \"weekday\": null,\n  \"year\": null,\n  \"month\": null,\n  \"day\": null,\n  \"hour\": null,\n  \"minute\": null,\n  \"period\": null,\n  \"people\": null,\n  \"name\": null,\n  \"phone\": null,\n  \"pick\": null,\n  \"topics\": [\"performance\"],\n  \"room_type\": null\n}\n```",
+  "stop_reason": "end_turn",
+  "thinking": "",
+  "input_tokens": 2438,
+  "output_tokens": 440,
+  "cost_usd": 0.0004638
+ },
+ {
+  "id": "Q01",
+  "question": "你們幾點開？",
+  "parsed": {
+   "intent": "question",
+   "has_question": false,
+   "date_kind": "none",
+   "date_offset": null,
+   "week": null,
+   "weekday": null,
+   "year": null,
+   "month": null,
+   "day": null,
+   "hour": null,
+   "minute": null,
+   "period": null,
+   "people": null,
+   "name": null,
+   "phone": null,
+   "pick": null,
+   "topics": [
+    "hours"
+   ],
+   "room_type": null
+  },
+  "raw": "```json\n{\n  \"intent\": \"question\",\n  \"has_question\": false,\n  \"date_kind\": \"none\",\n  \"date_offset\": null,\n  \"week\": null,\n  \"weekday\": null,\n  \"year\": null,\n  \"month\": null,\n  \"day\": null,\n  \"hour\": null,\n  \"minute\": null,\n  \"period\": null,\n  \"people\": null,\n  \"name\": null,\n  \"phone\": null,\n  \"pick\": null,\n  \"topics\": [\"hours\"],\n  \"room_type\": null\n}\n```",
+  "stop_reason": "end_turn",
+  "thinking": "",
+  "input_tokens": 2423,
+  "output_tokens": 159,
+  "cost_usd": 0.0003218
+ }
+]

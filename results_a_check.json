@@ -1,0 +1,82 @@
+[
+ {
+  "id": "Q01",
+  "question": "你們幾點開？",
+  "parsed": {
+   "found": true,
+   "answer": "本店（民權店）每天 11:00 開始營業，營業到 23:00，全年無休，只有農曆春節期間會另行公告。如果想問其他分店，請告訴我店名喔。",
+   "dishes": [],
+   "performers": []
+  },
+  "raw": "{\n  \"found\": true,\n  \"answer\": \"本店（民權店）每天 11:00 開始營業，營業到 23:00，全年無休，只有農曆春節期間會另行公告。如果想問其他分店，請告訴我店名喔。\",\n  \"dishes\": [],\n  \"performers\": []\n}",
+  "stop_reason": "end_turn",
+  "thinking": "",
+  "input_tokens": 51483,
+  "output_tokens": 507,
+  "cost_usd": 0.005401800000000001
+ },
+ {
+  "id": "Q02",
+  "question": "禮拜一有開嗎",
+  "parsed": {
+   "found": true,
+   "answer": "我們民權店禮拜一有開喔，全年無休，營業到晚上 11 點。不過禮拜一沒有駐唱表演，其他時間照常。如果想問其他分店，請告訴我店名～",
+   "dishes": [],
+   "performers": []
+  },
+  "raw": "{\n  \"found\": true,\n  \"answer\": \"我們民權店禮拜一有開喔，全年無休，營業到晚上 11 點。不過禮拜一沒有駐唱表演，其他時間照常。如果想問其他分店，請告訴我店名～\",\n  \"dishes\": [],\n  \"performers\": []\n}",
+  "stop_reason": "end_turn",
+  "thinking": "",
+  "input_tokens": 51486,
+  "output_tokens": 980,
+  "cost_usd": 0.0056386000000000006
+ },
+ {
+  "id": "Q03",
+  "question": "你們那邊怎麼去",
+  "parsed": {
+   "found": true,
+   "answer": "我們民權店在台北市大同區承德路三段 88 號 2 樓。搭捷運可從民權西路站 3 號出口步行約 5 分鐘，看到金色招牌後搭電梯上 2 樓（1 樓是服飾店，不是本店入口）。也可以搭承德路沿線公車，在民權西路口一帶下車，步行約 3 分鐘。",
+   "dishes": [],
+   "performers": []
+  },
+  "raw": "```json\n{\n  \"found\": true,\n  \"answer\": \"我們民權店在台北市大同區承德路三段 88 號 2 樓。搭捷運可從民權西路站 3 號出口步行約 5 分鐘，看到金色招牌後搭電梯上 2 樓（1 樓是服飾店，不是本店入口）。也可以搭承德路沿線公車，在民權西路口一帶下車，步行約 3 分鐘。\",\n  \"dishes\": [],\n  \"performers\": []\n}\n```",
+  "stop_reason": "end_turn",
+  "thinking": "",
+  "input_tokens": 51486,
+  "output_tokens": 818,
+  "cost_usd": 0.0055576
+ },
+ {
+  "id": "Q05",
+  "question": "六個人有包廂嗎？大概多少錢？要訂金嗎",
+  "parsed": {
+   "found": true,
+   "answer": "六位可以訂民權店的小包廂喔！小包廂 A、B 最多坐 8 位，低消 NT$3,000，不另收場地費。低消以餐點飲料原價計算，不含服務費。一般訂位不用訂金，只有 12 月的包廂訂位需付 NT$2,000，可抵當日消費。",
+   "dishes": [],
+   "performers": []
+  },
+  "raw": "{\"found\": true, \"answer\": \"六位可以訂民權店的小包廂喔！小包廂 A、B 最多坐 8 位，低消 NT$3,000，不另收場地費。低消以餐點飲料原價計算，不含服務費。一般訂位不用訂金，只有 12 月的包廂訂位需付 NT$2,000，可抵當日消費。\", \"dishes\": [], \"performers\": []}",
+  "stop_reason": "end_turn",
+  "thinking": "",
+  "input_tokens": 51501,
+  "output_tokens": 917,
+  "cost_usd": 0.0056086
+ },
+ {
+  "id": "Q07",
+  "question": "附近有停車場嗎",
+  "parsed": {
+   "found": true,
+   "answer": "民權店沒有專屬停車場，附近有收費停車場。承德路沿線步行 3 到 5 分鐘內有數個民營停車場，每小時約 NT$40 到 NT$60，以各場站公告為準。平日晚上 18:30 到 20:30 和週末整晚車位較緊張，建議提早出門或搭捷運。",
+   "dishes": [],
+   "performers": []
+  },
+  "raw": "```json\n{\n  \"found\": true,\n  \"answer\": \"民權店沒有專屬停車場，附近有收費停車場。承德路沿線步行 3 到 5 分鐘內有數個民營停車場，每小時約 NT$40 到 NT$60，以各場站公告為準。平日晚上 18:30 到 20:30 和週末整晚車位較緊張，建議提早出門或搭捷運。\",\n  \"dishes\": [],\n  \"performers\": []\n}\n```",
+  "stop_reason": "end_turn",
+  "thinking": "",
+  "input_tokens": 51485,
+  "output_tokens": 514,
+  "cost_usd": 0.005405500000000001
+ }
+]

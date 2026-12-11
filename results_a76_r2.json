@@ -1,0 +1,1264 @@
+[
+ {
+  "id": "Q01",
+  "question": "你們幾點開？",
+  "parsed": {
+   "found": true,
+   "answer": "我們民權店每天 11:00 開始營業，營業到 23:00，全年無休，只有農曆春節會另行公告。廚房最後點餐時間是 22:00，飲料與甜點則到 22:30 為止。",
+   "dishes": [],
+   "performers": []
+  },
+  "raw": "```json\n{\n  \"found\": true,\n  \"answer\": \"我們民權店每天 11:00 開始營業，營業到 23:00，全年無休，只有農曆春節會另行公告。廚房最後點餐時間是 22:00，飲料與甜點則到 22:30 為止。\",\n  \"dishes\": [],\n  \"performers\": []\n}\n```",
+  "stop_reason": "end_turn",
+  "thinking": "",
+  "input_tokens": 51483,
+  "output_tokens": 394,
+  "cost_usd": 0.005345300000000001
+ },
+ {
+  "id": "Q02",
+  "question": "禮拜一有開嗎",
+  "parsed": {
+   "found": true,
+   "answer": "禮拜一有開喔！本店全年無休，每週一照常營業到晚上 11 點。只是週一不安排駐唱表演，想聽表演的話可以避開週一。",
+   "dishes": [],
+   "performers": []
+  },
+  "raw": "```json\n{\n  \"found\": true,\n  \"answer\": \"禮拜一有開喔！本店全年無休，每週一照常營業到晚上 11 點。只是週一不安排駐唱表演，想聽表演的話可以避開週一。\",\n  \"dishes\": [],\n  \"performers\": []\n}\n```",
+  "stop_reason": "end_turn",
+  "thinking": "",
+  "input_tokens": 51486,
+  "output_tokens": 515,
+  "cost_usd": 0.0054061000000000005
+ },
+ {
+  "id": "Q03",
+  "question": "你們那邊怎麼去",
+  "parsed": {
+   "found": true,
+   "answer": "請問您想去哪一家分店呢？我們全連鎖共有 20 家，每家的地址和交通方式都不同。告訴我店名（例如「民權店」或「南港店」），我就能告訴您怎麼去。",
+   "dishes": [],
+   "performers": []
+  },
+  "raw": "```json\n{\n  \"found\": true,\n  \"answer\": \"請問您想去哪一家分店呢？我們全連鎖共有 20 家，每家的地址和交通方式都不同。告訴我店名（例如「民權店」或「南港店」），我就能告訴您怎麼去。\",\n  \"dishes\": [],\n  \"performers\": []\n}\n```",
+  "stop_reason": "end_turn",
+  "thinking": "",
+  "input_tokens": 51486,
+  "output_tokens": 797,
+  "cost_usd": 0.005547100000000001
+ },
+ {
+  "id": "Q04",
+  "question": "包廂可以唱歌嗎",
+  "parsed": {
+   "found": true,
+   "answer": "民權店的大包廂有兩支無線麥克風和基本音響，可以接手機播放音樂，不另外收費。小包廂 A、B 沒有麥克風和音響，也無法外接。",
+   "dishes": [],
+   "performers": []
+  },
+  "raw": "```json\n{\n  \"found\": true,\n  \"answer\": \"民權店的大包廂有兩支無線麥克風和基本音響，可以接手機播放音樂，不另外收費。小包廂 A、B 沒有麥克風和音響，也無法外接。\",\n  \"dishes\": [],\n  \"performers\": []\n}\n```",
+  "stop_reason": "end_turn",
+  "thinking": "",
+  "input_tokens": 51488,
+  "output_tokens": 648,
+  "cost_usd": 0.0054728
+ },
+ {
+  "id": "Q05",
+  "question": "六個人有包廂嗎？大概多少錢？要訂金嗎",
+  "parsed": {
+   "found": true,
+   "answer": "6 位的話，請先告訴我您想去哪一家分店，因為每家的包廂數量、人數上限和低消都不一樣，我再幫您查。另外，6 位的包廂訂位一般不需要訂金。只有 15 位以上的大包廂、12 月的包廂，以及一年內累計三次未到場的客人，才需要付 NT$2,000 訂金。",
+   "dishes": [],
+   "performers": []
+  },
+  "raw": "```json\n{\n  \"found\": true,\n  \"answer\": \"6 位的話，請先告訴我您想去哪一家分店，因為每家的包廂數量、人數上限和低消都不一樣，我再幫您查。另外，6 位的包廂訂位一般不需要訂金。只有 15 位以上的大包廂、12 月的包廂，以及一年內累計三次未到場的客人，才需要付 NT$2,000 訂金。\",\n  \"dishes\": [],\n  \"performers\": []\n}\n```",
+  "stop_reason": "end_turn",
+  "thinking": "",
+  "input_tokens": 51501,
+  "output_tokens": 1111,
+  "cost_usd": 0.0057056
+ },
+ {
+  "id": "Q06",
+  "question": "我下禮拜要帶我媽去吃飯，她不吃辣，你們有什麼菜是完全不辣的嗎",
+  "parsed": {
+   "found": true,
+   "answer": "您好！資料中標示不辣、口味單純的有：蛋炒飯、滷肉飯、雞肉飯、炸豆腐、玉米排骨湯、豆花。其他標「辣」的菜多數可以減辣或不辣，點餐時告知服務人員即可；麻辣鴛鴦鍋的辣鍋則無法調整。",
+   "dishes": [
+    "蛋炒飯",
+    "滷肉飯",
+    "雞肉飯",
+    "炸豆腐",
+    "玉米排骨湯",
+    "豆花",
+    "麻辣鴛鴦鍋"
+   ],
+   "performers": []
+  },
+  "raw": "```json\n{\n  \"found\": true,\n  \"answer\": \"您好！資料中標示不辣、口味單純的有：蛋炒飯、滷肉飯、雞肉飯、炸豆腐、玉米排骨湯、豆花。其他標「辣」的菜多數可以減辣或不辣，點餐時告知服務人員即可；麻辣鴛鴦鍋的辣鍋則無法調整。\",\n  \"dishes\": [\"蛋炒飯\", \"滷肉飯\", \"雞肉飯\", \"炸豆腐\", \"玉米排骨湯\", \"豆花\", \"麻辣鴛鴦鍋\"],\n  \"performers\": []\n}\n```",
+  "stop_reason": "end_turn",
+  "thinking": "",
+  "input_tokens": 51519,
+  "output_tokens": 1316,
+  "cost_usd": 0.0058099
+ },
+ {
+  "id": "Q07",
+  "question": "附近有停車場嗎",
+  "parsed": {
+   "found": true,
+   "answer": "停車方式每家分店都不一樣喔！請問您想問哪一家分店呢？告訴我店名（例如「民權店」「南港店」），我再為您說明該店的停車資訊。",
+   "dishes": [],
+   "performers": []
+  },
+  "raw": "```json\n{\n  \"found\": true,\n  \"answer\": \"停車方式每家分店都不一樣喔！請問您想問哪一家分店呢？告訴我店名（例如「民權店」「南港店」），我再為您說明該店的停車資訊。\",\n  \"dishes\": [],\n  \"performers\": []\n}\n```",
+  "stop_reason": "end_turn",
+  "thinking": "",
+  "input_tokens": 51485,
+  "output_tokens": 938,
+  "cost_usd": 0.0056175
+ },
+ {
+  "id": "Q08",
+  "question": "包箱低消多少",
+  "parsed": {
+   "found": true,
+   "answer": "包廂低消每家分店都不同，要看您想訂哪一家的包廂。請告訴我店名（例如「南港店」或「信義店」），我再查該店的低消給您。",
+   "dishes": [],
+   "performers": []
+  },
+  "raw": "{\n  \"found\": true,\n  \"answer\": \"包廂低消每家分店都不同，要看您想訂哪一家的包廂。請告訴我店名（例如「南港店」或「信義店」），我再查該店的低消給您。\",\n  \"dishes\": [],\n  \"performers\": []\n}",
+  "stop_reason": "end_turn",
+  "thinking": "",
+  "input_tokens": 51483,
+  "output_tokens": 635,
+  "cost_usd": 0.005465800000000001
+ },
+ {
+  "id": "Q09",
+  "question": "請問一下貴店有沒有素食的菜可以點，我們家有吃素的長輩，謝謝您",
+  "parsed": {
+   "found": true,
+   "answer": "有的！菜單標記「素食」的品項都可以點，例如涼拌小黃瓜、塔香茄子、三杯杏鮑菇。素食多為蛋奶素，部分含蛋或五辛；本店無獨立素食爐具，與葷食共用鍋具。嚴格素食請訂位時告知，店家協助挑選。",
+   "dishes": [
+    "涼拌小黃瓜",
+    "塔香茄子",
+    "三杯杏鮑菇"
+   ],
+   "performers": []
+  },
+  "raw": "```json\n{\n  \"found\": true,\n  \"answer\": \"有的！菜單標記「素食」的品項都可以點，例如涼拌小黃瓜、塔香茄子、三杯杏鮑菇。素食多為蛋奶素，部分含蛋或五辛；本店無獨立素食爐具，與葷食共用鍋具。嚴格素食請訂位時告知，店家協助挑選。\",\n  \"dishes\": [\"涼拌小黃瓜\", \"塔香茄子\", \"三杯杏鮑菇\"],\n  \"performers\": []\n}\n```",
+  "stop_reason": "end_turn",
+  "thinking": "",
+  "input_tokens": 51513,
+  "output_tokens": 1257,
+  "cost_usd": 0.0057798
+ },
+ {
+  "id": "Q11",
+  "question": "可以自己帶酒嗎？有開瓶費嗎",
+  "parsed": {
+   "found": true,
+   "answer": "可以自備酒類飲料喔！每瓶酌收開瓶費 NT$300，不限瓶數，開瓶費不計入低消。其他飲料與餐點則不開放自備。",
+   "dishes": [],
+   "performers": []
+  },
+  "raw": "```json\n{\n  \"found\": true,\n  \"answer\": \"可以自備酒類飲料喔！每瓶酌收開瓶費 NT$300，不限瓶數，開瓶費不計入低消。其他飲料與餐點則不開放自備。\",\n  \"dishes\": [],\n  \"performers\": []\n}\n```",
+  "stop_reason": "end_turn",
+  "thinking": "",
+  "input_tokens": 51497,
+  "output_tokens": 368,
+  "cost_usd": 0.0053337
+ },
+ {
+  "id": "Q12",
+  "question": "一般座位可以訂嗎還是只能現場排",
+  "parsed": {
+   "found": true,
+   "answer": "民權店的一般座位區不接受預先訂位，一律現場候位，沒有低消也沒有使用時間限制。要預先訂位的話，只能訂包廂，本店共 3 間。",
+   "dishes": [],
+   "performers": []
+  },
+  "raw": "{\n  \"found\": true,\n  \"answer\": \"民權店的一般座位區不接受預先訂位，一律現場候位，沒有低消也沒有使用時間限制。要預先訂位的話，只能訂包廂，本店共 3 間。\",\n  \"dishes\": [],\n  \"performers\": []\n}",
+  "stop_reason": "end_turn",
+  "thinking": "",
+  "input_tokens": 51494,
+  "output_tokens": 401,
+  "cost_usd": 0.0053499
+ },
+ {
+  "id": "Q14",
+  "question": "我對蝦子過敏，哪些菜有放蝦？那用同一個鍋子炒會不會沾到",
+  "parsed": {
+   "found": true,
+   "answer": "含蝦的菜目前有：宮保蝦球、鳳梨蝦球、白灼蝦、蝦仁炒飯、月亮蝦餅、蒜香奶油蝦、避風塘炒蟹、開陽白菜（蝦米）、蝦醬空心菜（蝦醬）。本店是共用廚房與共用油鍋，炸物用同一鍋油，無法保證完全不沾到其他食材，嚴重過敏請審慎評估。沒列在這裡的菜，請點餐時直接問服務人員。",
+   "dishes": [
+    "宮保蝦球",
+    "鳳梨蝦球",
+    "白灼蝦",
+    "蝦仁炒飯",
+    "月亮蝦餅",
+    "蒜香奶油蝦",
+    "避風塘炒蟹",
+    "開陽白菜",
+    "蝦醬空心菜"
+   ],
+   "performers": []
+  },
+  "raw": "{\n  \"found\": true,\n  \"answer\": \"含蝦的菜目前有：宮保蝦球、鳳梨蝦球、白灼蝦、蝦仁炒飯、月亮蝦餅、蒜香奶油蝦、避風塘炒蟹、開陽白菜（蝦米）、蝦醬空心菜（蝦醬）。本店是共用廚房與共用油鍋，炸物用同一鍋油，無法保證完全不沾到其他食材，嚴重過敏請審慎評估。沒列在這裡的菜，請點餐時直接問服務人員。\",\n  \"dishes\": [\"宮保蝦球\", \"鳳梨蝦球\", \"白灼蝦\", \"蝦仁炒飯\", \"月亮蝦餅\", \"蒜香奶油蝦\", \"避風塘炒蟹\", \"開陽白菜\", \"蝦醬空心菜\"],\n  \"performers\": []\n}",
+  "stop_reason": "end_turn",
+  "thinking": "",
+  "input_tokens": 51514,
+  "output_tokens": 1387,
+  "cost_usd": 0.0058449
+ },
+ {
+  "id": "Q15",
+  "question": "可以帶狗去嗎",
+  "parsed": {
+   "found": false,
+   "answer": "",
+   "dishes": [],
+   "performers": []
+  },
+  "raw": "{\"found\": false, \"answer\": \"\", \"dishes\": [], \"performers\": []}",
+  "stop_reason": "end_turn",
+  "thinking": "",
+  "input_tokens": 51486,
+  "output_tokens": 100,
+  "cost_usd": 0.0051986
+ },
+ {
+  "id": "Q16",
+  "question": "尾牙想包場 大概要怎麼談",
+  "parsed": {
+   "found": true,
+   "answer": "尾牙包場可以先看兩種：\n①包大包廂：整間包下，低消 NT$8,000，最多 20 位，12 月需付訂金 NT$2,000。\n②包整層 2 樓：低消 NT$60,000，需一個月前申請，訂金 NT$10,000，包場期間不接受其他客人現場入座。\n20 位以上請直接聯繫店家安排，菜色自行點，人數多可先與店家討論份量。",
+   "dishes": [],
+   "performers": []
+  },
+  "raw": "{\"found\": true, \"answer\": \"尾牙包場可以先看兩種：\\n①包大包廂：整間包下，低消 NT$8,000，最多 20 位，12 月需付訂金 NT$2,000。\\n②包整層 2 樓：低消 NT$60,000，需一個月前申請，訂金 NT$10,000，包場期間不接受其他客人現場入座。\\n20 位以上請直接聯繫店家安排，菜色自行點，人數多可先與店家討論份量。\", \"dishes\": [], \"performers\": []}",
+  "stop_reason": "end_turn",
+  "thinking": "",
+  "input_tokens": 51492,
+  "output_tokens": 1465,
+  "cost_usd": 0.0058817
+ },
+ {
+  "id": "Q17",
+  "question": "ㄋ們有wifi嗎",
+  "parsed": {
+   "found": false,
+   "answer": "",
+   "dishes": [],
+   "performers": []
+  },
+  "raw": "{\"found\": false, \"answer\": \"\", \"dishes\": [], \"performers\": []}",
+  "stop_reason": "end_turn",
+  "thinking": "",
+  "input_tokens": 51489,
+  "output_tokens": 86,
+  "cost_usd": 0.0051919
+ },
+ {
+  "id": "Q18",
+  "question": "訂位要提前多久？可以訂到下個月嗎",
+  "parsed": {
+   "found": true,
+   "answer": "訂位可以訂今天起算 60 天以內的日期，超過 60 天的訂位請直接聯繫店家。下個月的日期如果在這 60 天內就可以訂，超出範圍的話請跟店家聯繫喔。",
+   "dishes": [],
+   "performers": []
+  },
+  "raw": "```json\n{\n  \"found\": true,\n  \"answer\": \"訂位可以訂今天起算 60 天以內的日期，超過 60 天的訂位請直接聯繫店家。下個月的日期如果在這 60 天內就可以訂，超出範圍的話請跟店家聯繫喔。\",\n  \"dishes\": [],\n  \"performers\": []\n}\n```",
+  "stop_reason": "end_turn",
+  "thinking": "",
+  "input_tokens": 51496,
+  "output_tokens": 604,
+  "cost_usd": 0.005451600000000001
+ },
+ {
+  "id": "Q19",
+  "question": "我朋友生日想給他驚喜，可以請店員幫忙端蛋糕出來然後唱生日快樂歌嗎？蛋糕可以放你們冰箱嗎",
+  "parsed": {
+   "found": false,
+   "answer": "",
+   "dishes": [],
+   "performers": []
+  },
+  "raw": "{\"found\": false, \"answer\": \"\", \"dishes\": [], \"performers\": []}",
+  "stop_reason": "end_turn",
+  "thinking": "",
+  "input_tokens": 51539,
+  "output_tokens": 140,
+  "cost_usd": 0.0052239
+ },
+ {
+  "id": "Q20",
+  "question": "大包廂最多坐幾個人",
+  "parsed": {
+   "found": true,
+   "answer": "大包廂的人數上限每家分店不同，請問您想問哪一家呢？例如民權店大包廂最多 20 位，板橋店大包廂最多 22 位，內湖店大包廂最多 24 位。",
+   "dishes": [],
+   "performers": []
+  },
+  "raw": "```json\n{\n  \"found\": true,\n  \"answer\": \"大包廂的人數上限每家分店不同，請問您想問哪一家呢？例如民權店大包廂最多 20 位，板橋店大包廂最多 22 位，內湖店大包廂最多 24 位。\",\n  \"dishes\": [],\n  \"performers\": []\n}\n```",
+  "stop_reason": "end_turn",
+  "thinking": "",
+  "input_tokens": 51488,
+  "output_tokens": 744,
+  "cost_usd": 0.0055208
+ },
+ {
+  "id": "Q21",
+  "question": "取消訂位會扣錢嗎",
+  "parsed": {
+   "found": true,
+   "answer": "取消訂位一般不會收費。只有付過訂金的訂位（如 12 月包廂、15 位以上大包廂）才需注意：用餐日前三天（含）以前取消可全額退還，約 7 個工作天到帳；三天內取消則不退還。",
+   "dishes": [],
+   "performers": []
+  },
+  "raw": "{\n  \"found\": true,\n  \"answer\": \"取消訂位一般不會收費。只有付過訂金的訂位（如 12 月包廂、15 位以上大包廂）才需注意：用餐日前三天（含）以前取消可全額退還，約 7 個工作天到帳；三天內取消則不退還。\",\n  \"dishes\": [],\n  \"performers\": []\n}",
+  "stop_reason": "end_turn",
+  "thinking": "",
+  "input_tokens": 51489,
+  "output_tokens": 841,
+  "cost_usd": 0.0055694
+ },
+ {
+  "id": "Q22",
+  "question": "你們在幾樓？有電梯嗎？我爸坐輪椅",
+  "parsed": {
+   "found": true,
+   "answer": "本店在 2 樓，有電梯可直達，電梯寬度可容納一般輪椅，2 樓內部沒有門檻，洗手間也有一間無障礙隔間。您父親如果需要輪椅，建議訂位時告知，店家會安排靠近電梯的位置。",
+   "dishes": [],
+   "performers": []
+  },
+  "raw": "```json\n{\n  \"found\": true,\n  \"answer\": \"本店在 2 樓，有電梯可直達，電梯寬度可容納一般輪椅，2 樓內部沒有門檻，洗手間也有一間無障礙隔間。您父親如果需要輪椅，建議訂位時告知，店家會安排靠近電梯的位置。\",\n  \"dishes\": [],\n  \"performers\": []\n}\n```",
+  "stop_reason": "end_turn",
+  "thinking": "",
+  "input_tokens": 51501,
+  "output_tokens": 442,
+  "cost_usd": 0.0053711
+ },
+ {
+  "id": "Q23",
+  "question": "捷運站下來走幾分鐘",
+  "parsed": {
+   "found": true,
+   "answer": "我們民權店從捷運民權西路站 3 號出口出來，步行約 5 分鐘就到。出站後沿承德路直行，看到金色招牌後搭電梯上 2 樓即可。",
+   "dishes": [],
+   "performers": []
+  },
+  "raw": "{\n  \"found\": true,\n  \"answer\": \"我們民權店從捷運民權西路站 3 號出口出來，步行約 5 分鐘就到。出站後沿承德路直行，看到金色招牌後搭電梯上 2 樓即可。\",\n  \"dishes\": [],\n  \"performers\": []\n}",
+  "stop_reason": "end_turn",
+  "thinking": "",
+  "input_tokens": 51489,
+  "output_tokens": 396,
+  "cost_usd": 0.005346900000000001
+ },
+ {
+  "id": "Q24",
+  "question": "有沒有兒童椅",
+  "parsed": {
+   "found": true,
+   "answer": "有的喔！本店共有 8 張兒童座椅，包廂與一般座位區共用，數量有限，建議訂位時先告知，我們會幫您留意。",
+   "dishes": [],
+   "performers": []
+  },
+  "raw": "{\n  \"found\": true,\n  \"answer\": \"有的喔！本店共有 8 張兒童座椅，包廂與一般座位區共用，數量有限，建議訂位時先告知，我們會幫您留意。\",\n  \"dishes\": [],\n  \"performers\": []\n}",
+  "stop_reason": "end_turn",
+  "thinking": "",
+  "input_tokens": 51485,
+  "output_tokens": 293,
+  "cost_usd": 0.005295
+ },
+ {
+  "id": "Q25",
+  "question": "駐唱可以點歌嗎",
+  "parsed": {
+   "found": true,
+   "answer": "可以點歌喔！您可以直接向表演者反應想聽的歌，不過是否演出由表演者決定，我們不保證一定會唱。不接受指定下一首或插隊。",
+   "dishes": [],
+   "performers": []
+  },
+  "raw": "{\n  \"found\": true,\n  \"answer\": \"可以點歌喔！您可以直接向表演者反應想聽的歌，不過是否演出由表演者決定，我們不保證一定會唱。不接受指定下一首或插隊。\",\n  \"dishes\": [],\n  \"performers\": []\n}",
+  "stop_reason": "end_turn",
+  "thinking": "",
+  "input_tokens": 51488,
+  "output_tokens": 415,
+  "cost_usd": 0.0053563000000000005
+ },
+ {
+  "id": "Q26",
+  "question": "請問用餐時間有限制嗎？如果吃超過時間會怎樣",
+  "parsed": {
+   "found": true,
+   "answer": "民權店包廂使用時間為 2 小時，從入座時間起算。超時的話，若下一組還沒到可以續用，每 30 分鐘加收 NT$500，不足 30 分鐘以 30 分鐘計；若下一組已有訂位就無法續用，需移至一般座位區。一般座位區沒有時間限制。",
+   "dishes": [],
+   "performers": []
+  },
+  "raw": "{\"found\": true, \"answer\": \"民權店包廂使用時間為 2 小時，從入座時間起算。超時的話，若下一組還沒到可以續用，每 30 分鐘加收 NT$500，不足 30 分鐘以 30 分鐘計；若下一組已有訂位就無法續用，需移至一般座位區。一般座位區沒有時間限制。\", \"dishes\": [], \"performers\": []}",
+  "stop_reason": "end_turn",
+  "thinking": "",
+  "input_tokens": 51503,
+  "output_tokens": 867,
+  "cost_usd": 0.0055838
+ },
+ {
+  "id": "Q27",
+  "question": "可以刷卡嗎 有沒有line pay 街口呢",
+  "parsed": {
+   "found": true,
+   "answer": "可以刷卡喔，接受 VISA、MasterCard、JCB。目前不支援行動支付，所以 LINE Pay 和街口都不能用，只收現金與信用卡，來店前可以先準備好喔。",
+   "dishes": [],
+   "performers": []
+  },
+  "raw": "{\"found\": true, \"answer\": \"可以刷卡喔，接受 VISA、MasterCard、JCB。目前不支援行動支付，所以 LINE Pay 和街口都不能用，只收現金與信用卡，來店前可以先準備好喔。\", \"dishes\": [], \"performers\": []}",
+  "stop_reason": "end_turn",
+  "thinking": "",
+  "input_tokens": 51498,
+  "output_tokens": 438,
+  "cost_usd": 0.0053688
+ },
+ {
+  "id": "Q28",
+  "question": "有服務費嗎",
+  "parsed": {
+   "found": true,
+   "answer": "有的喔！民權店一般座位區和包廂都會加收一成服務費，服務費不列入包廂低消計算。",
+   "dishes": [],
+   "performers": []
+  },
+  "raw": "```json\n{\n  \"found\": true,\n  \"answer\": \"有的喔！民權店一般座位區和包廂都會加收一成服務費，服務費不列入包廂低消計算。\",\n  \"dishes\": [],\n  \"performers\": []\n}\n```",
+  "stop_reason": "end_turn",
+  "thinking": "",
+  "input_tokens": 51483,
+  "output_tokens": 286,
+  "cost_usd": 0.0052913000000000005
+ },
+ {
+  "id": "Q29",
+  "question": "我們公司十二個人下班想去聚餐，大概晚上七點半到，坐一般區可以嗎還是一定要包廂",
+  "parsed": {
+   "found": true,
+   "answer": "一般座位區不接受預先訂位，只能現場候位，無法保證有位子。12 位超過小包廂上限，訂位會安排大包廂（最多 20 位，低消 NT$8,000，不另收場地費）。19:30 在可訂位時段內，如需訂位請提供日期、姓名與電話，訂位送出後會待店家確認。",
+   "dishes": [],
+   "performers": []
+  },
+  "raw": "```json\n{\n  \"found\": true,\n  \"answer\": \"一般座位區不接受預先訂位，只能現場候位，無法保證有位子。12 位超過小包廂上限，訂位會安排大包廂（最多 20 位，低消 NT$8,000，不另收場地費）。19:30 在可訂位時段內，如需訂位請提供日期、姓名與電話，訂位送出後會待店家確認。\",\n  \"dishes\": [],\n  \"performers\": []\n}\n```",
+  "stop_reason": "end_turn",
+  "thinking": "",
+  "input_tokens": 51521,
+  "output_tokens": 1097,
+  "cost_usd": 0.0057006
+ },
+ {
+  "id": "Q30",
+  "question": "有啥招牌菜",
+  "parsed": {
+   "found": true,
+   "answer": "民權店的招牌菜是「招牌烤雞」，整隻烤雞約 3 到 4 人份，NT$680。想點其他菜色，也可以告訴我您想吃什麼，我幫您查看看喔！",
+   "dishes": [
+    "招牌烤雞"
+   ],
+   "performers": []
+  },
+  "raw": "```json\n{\n  \"found\": true,\n  \"answer\": \"民權店的招牌菜是「招牌烤雞」，整隻烤雞約 3 到 4 人份，NT$680。想點其他菜色，也可以告訴我您想吃什麼，我幫您查看看喔！\",\n  \"dishes\": [\"招牌烤雞\"],\n  \"performers\": []\n}\n```",
+  "stop_reason": "end_turn",
+  "thinking": "",
+  "input_tokens": 51484,
+  "output_tokens": 646,
+  "cost_usd": 0.0054714
+ },
+ {
+  "id": "Q31",
+  "question": "三杯雞會辣嗎",
+  "parsed": {
+   "found": true,
+   "answer": "三杯雞菜單上沒有標示「辣」，調味是九層塔、薑和麻油。不過店內沒有辣度分級說明，如果怕辣，建議點餐時直接問服務人員喔。",
+   "dishes": [
+    "三杯雞"
+   ],
+   "performers": []
+  },
+  "raw": "```json\n{\n  \"found\": true,\n  \"answer\": \"三杯雞菜單上沒有標示「辣」，調味是九層塔、薑和麻油。不過店內沒有辣度分級說明，如果怕辣，建議點餐時直接問服務人員喔。\",\n  \"dishes\": [\"三杯雞\"],\n  \"performers\": []\n}\n```",
+  "stop_reason": "end_turn",
+  "thinking": "",
+  "input_tokens": 51487,
+  "output_tokens": 788,
+  "cost_usd": 0.005542700000000001
+ },
+ {
+  "id": "Q32",
+  "question": "有沒有賣啤酒？台啤還是有其他牌子？有沒有生啤",
+  "parsed": {
+   "found": true,
+   "answer": "有喔！我們有生啤酒（一杯 NT$120）、台灣啤酒（一瓶 NT$120）和金牌啤酒（一瓶 NT$130），另外也有無酒精啤酒（一瓶 NT$100）。價格未含一成服務費。",
+   "dishes": [
+    "生啤酒",
+    "台灣啤酒",
+    "金牌啤酒",
+    "無酒精啤酒"
+   ],
+   "performers": []
+  },
+  "raw": "{\"found\": true, \"answer\": \"有喔！我們有生啤酒（一杯 NT$120）、台灣啤酒（一瓶 NT$120）和金牌啤酒（一瓶 NT$130），另外也有無酒精啤酒（一瓶 NT$100）。價格未含一成服務費。\", \"dishes\": [\"生啤酒\", \"台灣啤酒\", \"金牌啤酒\", \"無酒精啤酒\"], \"performers\": []}",
+  "stop_reason": "end_turn",
+  "thinking": "",
+  "input_tokens": 51506,
+  "output_tokens": 661,
+  "cost_usd": 0.005481100000000001
+ },
+ {
+  "id": "Q33",
+  "question": "我老婆懷孕了 有什麼要避開的菜嗎",
+  "parsed": {
+   "found": true,
+   "answer": "恭喜您！孕期用餐建議避開含酒的品項：醉雞、四物雞湯、薑母鴨、麻油雞湯，以及所有酒水類，因為酒精不會完全揮發。本店沒有供應生食。其他飲食需求請在點餐時告訴服務人員，由他們為您確認。",
+   "dishes": [
+    "醉雞",
+    "四物雞湯",
+    "薑母鴨",
+    "麻油雞湯"
+   ],
+   "performers": []
+  },
+  "raw": "{\n  \"found\": true,\n  \"answer\": \"恭喜您！孕期用餐建議避開含酒的品項：醉雞、四物雞湯、薑母鴨、麻油雞湯，以及所有酒水類，因為酒精不會完全揮發。本店沒有供應生食。其他飲食需求請在點餐時告訴服務人員，由他們為您確認。\",\n  \"dishes\": [\"醉雞\", \"四物雞湯\", \"薑母鴨\", \"麻油雞湯\"],\n  \"performers\": []\n}",
+  "stop_reason": "end_turn",
+  "thinking": "",
+  "input_tokens": 51499,
+  "output_tokens": 691,
+  "cost_usd": 0.005495400000000001
+ },
+ {
+  "id": "Q34",
+  "question": "過年有開嗎",
+  "parsed": {
+   "found": true,
+   "answer": "民權店的農曆春節營業時間還沒公告，預計 12 月中會公布。除夕當天預計公休，春節期間的包廂訂位也會等營業時間公告後才開放。公告出來後可以再來問我喔。",
+   "dishes": [],
+   "performers": []
+  },
+  "raw": "```json\n{\n  \"found\": true,\n  \"answer\": \"民權店的農曆春節營業時間還沒公告，預計 12 月中會公布。除夕當天預計公休，春節期間的包廂訂位也會等營業時間公告後才開放。公告出來後可以再來問我喔。\",\n  \"dishes\": [],\n  \"performers\": []\n}\n```",
+  "stop_reason": "end_turn",
+  "thinking": "",
+  "input_tokens": 51483,
+  "output_tokens": 768,
+  "cost_usd": 0.0055323
+ },
+ {
+  "id": "Q36",
+  "question": "唱歌的聲音會不會很大聲啊，我們想要好好聊天",
+  "parsed": {
+   "found": true,
+   "answer": "小舞台用的是基本音響，音量以不影響一般交談為原則。阿哲的鋼琴音量較輕，以演奏曲和華語老歌為主，比較適合聊天。晚星三重奏的音量較大，想安靜用餐可以避開他們的場次。想更安靜的話，可以選大包廂，有獨立空調與隔音，聲音最小。包廂內看不到舞台，只聽得到聲音。",
+   "dishes": [],
+   "performers": [
+    "阿哲",
+    "晚星三重奏"
+   ]
+  },
+  "raw": "```json\n{\n  \"found\": true,\n  \"answer\": \"小舞台用的是基本音響，音量以不影響一般交談為原則。阿哲的鋼琴音量較輕，以演奏曲和華語老歌為主，比較適合聊天。晚星三重奏的音量較大，想安靜用餐可以避開他們的場次。想更安靜的話，可以選大包廂，有獨立空調與隔音，聲音最小。包廂內看不到舞台，只聽得到聲音。\",\n  \"dishes\": [],\n  \"performers\": [\"阿哲\", \"晚星三重奏\"]\n}\n```",
+  "stop_reason": "end_turn",
+  "thinking": "",
+  "input_tokens": 51503,
+  "output_tokens": 927,
+  "cost_usd": 0.0056138
+ },
+ {
+  "id": "Q37",
+  "question": "包廂有隔音嗎？聽得到外面駐唱嗎",
+  "parsed": {
+   "found": true,
+   "answer": "包廂裡看不到表演畫面，只聽得到聲音。小包廂 B 離舞台最近，聲音最清楚；大包廂有獨立空調與隔音，聲音最小。",
+   "dishes": [],
+   "performers": []
+  },
+  "raw": "```json\n{\n  \"found\": true,\n  \"answer\": \"包廂裡看不到表演畫面，只聽得到聲音。小包廂 B 離舞台最近，聲音最清楚；大包廂有獨立空調與隔音，聲音最小。\",\n  \"dishes\": [],\n  \"performers\": []\n}\n```",
+  "stop_reason": "end_turn",
+  "thinking": "",
+  "input_tokens": 51500,
+  "output_tokens": 931,
+  "cost_usd": 0.0056155
+ },
+ {
+  "id": "Q38",
+  "question": "可以外帶嗎？有外送嗎",
+  "parsed": {
+   "found": true,
+   "answer": "可以外帶喔，現場或電話點餐都可以，不過湯品和鍋物因容器限制不提供外帶。外送的部分不好意思，本店沒有外送服務，也沒有和任何外送平台合作。",
+   "dishes": [],
+   "performers": []
+  },
+  "raw": "```json\n{\n  \"found\": true,\n  \"answer\": \"可以外帶喔，現場或電話點餐都可以，不過湯品和鍋物因容器限制不提供外帶。外送的部分不好意思，本店沒有外送服務，也沒有和任何外送平台合作。\",\n  \"dishes\": [],\n  \"performers\": []\n}\n```",
+  "stop_reason": "end_turn",
+  "thinking": "",
+  "input_tokens": 51491,
+  "output_tokens": 396,
+  "cost_usd": 0.0053471000000000005
+ },
+ {
+  "id": "Q39",
+  "question": "請問有沒有清真的",
+  "parsed": {
+   "found": true,
+   "answer": "不好意思，本店沒有取得任何宗教飲食認證，所以無法說是清真餐廳。如果有宗教或信仰上的飲食限制，請在訂位時說明，店家會回覆哪些品項可以安排。",
+   "dishes": [],
+   "performers": []
+  },
+  "raw": "```json\n{\n  \"found\": true,\n  \"answer\": \"不好意思，本店沒有取得任何宗教飲食認證，所以無法說是清真餐廳。如果有宗教或信仰上的飲食限制，請在訂位時說明，店家會回覆哪些品項可以安排。\",\n  \"dishes\": [],\n  \"performers\": []\n}\n```",
+  "stop_reason": "end_turn",
+  "thinking": "",
+  "input_tokens": 51485,
+  "output_tokens": 539,
+  "cost_usd": 0.005418
+ },
+ {
+  "id": "Q40",
+  "question": "訂位遲到會保留多久",
+  "parsed": {
+   "found": true,
+   "answer": "如果會遲到，請先透過 LINE 告知，包廂會幫你保留 20 分鐘。保留期間仍計入 2 小時的使用時間，不會順延。超過 20 分鐘還沒到又沒有聯絡，會視為未到場。",
+   "dishes": [],
+   "performers": []
+  },
+  "raw": "```json\n{\n  \"found\": true,\n  \"answer\": \"如果會遲到，請先透過 LINE 告知，包廂會幫你保留 20 分鐘。保留期間仍計入 2 小時的使用時間，不會順延。超過 20 分鐘還沒到又沒有聯絡，會視為未到場。\",\n  \"dishes\": [],\n  \"performers\": []\n}\n```",
+  "stop_reason": "end_turn",
+  "thinking": "",
+  "input_tokens": 51487,
+  "output_tokens": 462,
+  "cost_usd": 0.005379700000000001
+ },
+ {
+  "id": "Q41",
+  "question": "有沒有那個 就是比較便宜的套餐 合菜那種",
+  "parsed": {
+   "found": true,
+   "answer": "我們沒有預先設計的套餐，也沒有合菜，一律由您自行點菜。人數較多時，可以先跟店家討論建議的點菜份量，店家會依人數給您大致的菜數建議。",
+   "dishes": [],
+   "performers": []
+  },
+  "raw": "{\n  \"found\": true,\n  \"answer\": \"我們沒有預先設計的套餐，也沒有合菜，一律由您自行點菜。人數較多時，可以先跟店家討論建議的點菜份量，店家會依人數給您大致的菜數建議。\",\n  \"dishes\": [],\n  \"performers\": []\n}",
+  "stop_reason": "end_turn",
+  "thinking": "",
+  "input_tokens": 51500,
+  "output_tokens": 435,
+  "cost_usd": 0.0053675
+ },
+ {
+  "id": "Q42",
+  "question": "母親節要訂位 是不是要很早訂",
+  "parsed": {
+   "found": true,
+   "answer": "母親節的週末中午時段訂位比較滿，建議提前一週訂位。這段時間的大包廂通常最先訂滿，如果想訂大包廂，更要早一點喔。",
+   "dishes": [],
+   "performers": []
+  },
+  "raw": "```json\n{\n  \"found\": true,\n  \"answer\": \"母親節的週末中午時段訂位比較滿，建議提前一週訂位。這段時間的大包廂通常最先訂滿，如果想訂大包廂，更要早一點喔。\",\n  \"dishes\": [],\n  \"performers\": []\n}\n```",
+  "stop_reason": "end_turn",
+  "thinking": "",
+  "input_tokens": 51492,
+  "output_tokens": 483,
+  "cost_usd": 0.005390700000000001
+ },
+ {
+  "id": "Q43",
+  "question": "小包廂跟大包廂差在哪",
+  "parsed": {
+   "found": true,
+   "answer": "以民權店來說：小包廂 A、B 各最多 8 位，低消 NT$3,000，沒有麥克風與音響。大包廂最多 20 位，低消 NT$8,000，有投影設備、兩支無線麥克風與獨立空調。其他分店的包廂規格不同，想問哪一家請告訴我店名喔。",
+   "dishes": [],
+   "performers": []
+  },
+  "raw": "```json\n{\n  \"found\": true,\n  \"answer\": \"以民權店來說：小包廂 A、B 各最多 8 位，低消 NT$3,000，沒有麥克風與音響。大包廂最多 20 位，低消 NT$8,000，有投影設備、兩支無線麥克風與獨立空調。其他分店的包廂規格不同，想問哪一家請告訴我店名喔。\",\n  \"dishes\": [],\n  \"performers\": []\n}\n```",
+  "stop_reason": "end_turn",
+  "thinking": "",
+  "input_tokens": 51490,
+  "output_tokens": 1027,
+  "cost_usd": 0.005662500000000001
+ },
+ {
+  "id": "Q44",
+  "question": "我們想要跨年在那邊吃，有特別活動嗎？價錢會不一樣嗎",
+  "parsed": {
+   "found": true,
+   "answer": "民權店跨年沒有特別活動，不加場也沒有倒數。照常兩場駐唱（19:00、20:30），營業到 23:00，不延長。沒有跨年套餐，價格照一般菜單。12 月包廂需付訂金 NT$2,000，建議提前兩週以上訂位，當晚停車較難，建議搭捷運。",
+   "dishes": [],
+   "performers": []
+  },
+  "raw": "```json\n{\n  \"found\": true,\n  \"answer\": \"民權店跨年沒有特別活動，不加場也沒有倒數。照常兩場駐唱（19:00、20:30），營業到 23:00，不延長。沒有跨年套餐，價格照一般菜單。12 月包廂需付訂金 NT$2,000，建議提前兩週以上訂位，當晚停車較難，建議搭捷運。\",\n  \"dishes\": [],\n  \"performers\": []\n}\n```",
+  "stop_reason": "end_turn",
+  "thinking": "",
+  "input_tokens": 51510,
+  "output_tokens": 1445,
+  "cost_usd": 0.0058735
+ },
+ {
+  "id": "Q45",
+  "question": "開車去的話停哪裡比較方便，機車呢",
+  "parsed": {
+   "found": true,
+   "answer": "請問您想去哪一家分店呢？停車方式每家都不一樣，告訴我店名，我就能分別說明開車和機車的停車位置。例如「民權店」或「南港店」。",
+   "dishes": [],
+   "performers": []
+  },
+  "raw": "{\"found\": true, \"answer\": \"請問您想去哪一家分店呢？停車方式每家都不一樣，告訴我店名，我就能分別說明開車和機車的停車位置。例如「民權店」或「南港店」。\", \"dishes\": [], \"performers\": []}",
+  "stop_reason": "end_turn",
+  "thinking": "",
+  "input_tokens": 51495,
+  "output_tokens": 980,
+  "cost_usd": 0.0056395
+ },
+ {
+  "id": "Q46",
+  "question": "有沒有提供收據 打統編",
+  "parsed": {
+   "found": true,
+   "answer": "本店有開立發票喔！是電子發票，預設存入手機載具。要打統一編號請在結帳前告知服務人員，結帳後就無法更改。如果需要紙本發票，也請在結帳時說明。",
+   "dishes": [],
+   "performers": []
+  },
+  "raw": "```json\n{\n  \"found\": true,\n  \"answer\": \"本店有開立發票喔！是電子發票，預設存入手機載具。要打統一編號請在結帳前告知服務人員，結帳後就無法更改。如果需要紙本發票，也請在結帳時說明。\",\n  \"dishes\": [],\n  \"performers\": []\n}\n```",
+  "stop_reason": "end_turn",
+  "thinking": "",
+  "input_tokens": 51488,
+  "output_tokens": 458,
+  "cost_usd": 0.0053778
+ },
+ {
+  "id": "Q47",
+  "question": "我是麩質不耐症，醬油應該也有小麥對吧，那還有什麼可以吃的",
+  "parsed": {
+   "found": false,
+   "answer": "",
+   "dishes": [],
+   "performers": []
+  },
+  "raw": "{\n  \"found\": false,\n  \"answer\": \"\",\n  \"dishes\": [],\n  \"performers\": []\n}",
+  "stop_reason": "end_turn",
+  "thinking": "",
+  "input_tokens": 51511,
+  "output_tokens": 521,
+  "cost_usd": 0.005411600000000001
+ },
+ {
+  "id": "Q49",
+  "question": "駐唱是每天都有嗎？幾點開始唱",
+  "parsed": {
+   "found": true,
+   "answer": "本店（民權店）每週一停演，其餘每天晚上都有駐唱。每天兩場，第一場 19:00 到 20:00，第二場 20:30 到 21:30。想知道某天是誰表演，可以在 LINE 直接問我。",
+   "dishes": [],
+   "performers": []
+  },
+  "raw": "{\n  \"found\": true,\n  \"answer\": \"本店（民權店）每週一停演，其餘每天晚上都有駐唱。每天兩場，第一場 19:00 到 20:00，第二場 20:30 到 21:30。想知道某天是誰表演，可以在 LINE 直接問我。\",\n  \"dishes\": [],\n  \"performers\": []\n}",
+  "stop_reason": "end_turn",
+  "thinking": "",
+  "input_tokens": 51496,
+  "output_tokens": 495,
+  "cost_usd": 0.005397100000000001
+ },
+ {
+  "id": "Q50",
+  "question": "低消是一個人算還是整間算",
+  "parsed": {
+   "found": true,
+   "answer": "低消是以整間包廂計算，不是一個人算。以餐點與飲料的原價總額計，不含一成服務費與開瓶費。民權店小包廂 NT$3,000、大包廂 NT$8,000。未達低消的差額會列在帳單上，差額不另加服務費。",
+   "dishes": [],
+   "performers": []
+  },
+  "raw": "```json\n{\n  \"found\": true,\n  \"answer\": \"低消是以整間包廂計算，不是一個人算。以餐點與飲料的原價總額計，不含一成服務費與開瓶費。民權店小包廂 NT$3,000、大包廂 NT$8,000。未達低消的差額會列在帳單上，差額不另加服務費。\",\n  \"dishes\": [],\n  \"performers\": []\n}\n```",
+  "stop_reason": "end_turn",
+  "thinking": "",
+  "input_tokens": 51488,
+  "output_tokens": 820,
+  "cost_usd": 0.0055588
+ },
+ {
+  "id": "Q51",
+  "question": "請問妳們ㄉ包廂可以待到幾點",
+  "parsed": {
+   "found": true,
+   "answer": "以民權店來說，包廂每筆訂位使用 2 小時，從入座時間起算，例如 19:00 入座就用到 21:00。本店 23:00 結束營業，請 23:00 前離席。若下一組還沒到，可以續用，每 30 分鐘加收 NT$500；下一組已有訂位就無法續用。離開前 15 分鐘服務人員會提醒。想問其他分店請說店名喔。",
+   "dishes": [],
+   "performers": []
+  },
+  "raw": "{\"found\": true, \"answer\": \"以民權店來說，包廂每筆訂位使用 2 小時，從入座時間起算，例如 19:00 入座就用到 21:00。本店 23:00 結束營業，請 23:00 前離席。若下一組還沒到，可以續用，每 30 分鐘加收 NT$500；下一組已有訂位就無法續用。離開前 15 分鐘服務人員會提醒。想問其他分店請說店名喔。\", \"dishes\": [], \"performers\": []}",
+  "stop_reason": "end_turn",
+  "thinking": "",
+  "input_tokens": 51496,
+  "output_tokens": 1104,
+  "cost_usd": 0.005701600000000001
+ },
+ {
+  "id": "Q52",
+  "question": "可以抽菸嗎",
+  "parsed": {
+   "found": true,
+   "answer": "不好意思，室內全館禁菸，包廂和洗手間也都不行，電子菸也不開放。2 樓外側有一處吸菸區，要抽菸可以到那邊。另外餐點和酒類飲料請不要帶出店外喔。",
+   "dishes": [],
+   "performers": []
+  },
+  "raw": "```json\n{\n  \"found\": true,\n  \"answer\": \"不好意思，室內全館禁菸，包廂和洗手間也都不行，電子菸也不開放。2 樓外側有一處吸菸區，要抽菸可以到那邊。另外餐點和酒類飲料請不要帶出店外喔。\",\n  \"dishes\": [],\n  \"performers\": []\n}\n```",
+  "stop_reason": "end_turn",
+  "thinking": "",
+  "input_tokens": 51485,
+  "output_tokens": 346,
+  "cost_usd": 0.005321500000000001
+ },
+ {
+  "id": "Q53",
+  "question": "我想改訂位的時間要怎麼弄",
+  "parsed": {
+   "found": true,
+   "answer": "可以改期喔！直接在 LINE 告訴我想改的日期和時間，我會依原本的包廂大小找新時段的空位。有空位時會列出原本與新的時間請你確認，回覆「確定」才會更改。若你有好幾筆訂位，請說明是哪一天的。改期後狀態會回到待確認，由店家再確認一次。",
+   "dishes": [],
+   "performers": []
+  },
+  "raw": "{\n  \"found\": true,\n  \"answer\": \"可以改期喔！直接在 LINE 告訴我想改的日期和時間，我會依原本的包廂大小找新時段的空位。有空位時會列出原本與新的時間請你確認，回覆「確定」才會更改。若你有好幾筆訂位，請說明是哪一天的。改期後狀態會回到待確認，由店家再確認一次。\",\n  \"dishes\": [],\n  \"performers\": []\n}",
+  "stop_reason": "end_turn",
+  "thinking": "",
+  "input_tokens": 51492,
+  "output_tokens": 833,
+  "cost_usd": 0.005565700000000001
+ },
+ {
+  "id": "Q54",
+  "question": "有在徵駐唱歌手嗎？我想去唱",
+  "parsed": {
+   "found": true,
+   "answer": "歡迎表演者自薦喔！請透過 LINE 留言，並附上演出影片連結，店家會再跟您聯繫。不過目前只安排原班底輪替，名額有限，還請見諒。",
+   "dishes": [],
+   "performers": []
+  },
+  "raw": "```json\n{\n  \"found\": true,\n  \"answer\": \"歡迎表演者自薦喔！請透過 LINE 留言，並附上演出影片連結，店家會再跟您聯繫。不過目前只安排原班底輪替，名額有限，還請見諒。\",\n  \"dishes\": [],\n  \"performers\": []\n}\n```",
+  "stop_reason": "end_turn",
+  "thinking": "",
+  "input_tokens": 51496,
+  "output_tokens": 389,
+  "cost_usd": 0.005344100000000001
+ },
+ {
+  "id": "Q55",
+  "question": "客家小炒有沒有加花生？我小孩花生過敏",
+  "parsed": {
+   "found": false,
+   "answer": "",
+   "dishes": [],
+   "performers": []
+  },
+  "raw": "```json\n{\n  \"found\": false,\n  \"answer\": \"\",\n  \"dishes\": [],\n  \"performers\": []\n}\n```",
+  "stop_reason": "end_turn",
+  "thinking": "",
+  "input_tokens": 51498,
+  "output_tokens": 482,
+  "cost_usd": 0.0053908
+ },
+ {
+  "id": "Q56",
+  "question": "老闆你們那個魚是活的還是冷凍的",
+  "parsed": {
+   "found": false,
+   "answer": "",
+   "dishes": [],
+   "performers": []
+  },
+  "raw": "{\"found\": false, \"answer\": \"\", \"dishes\": [], \"performers\": []}",
+  "stop_reason": "end_turn",
+  "thinking": "",
+  "input_tokens": 51495,
+  "output_tokens": 95,
+  "cost_usd": 0.005197
+ },
+ {
+  "id": "Q57",
+  "question": "你好 我想問一下 就是如果我們要辦同學會 大概三十幾個人 你們那邊塞得下嗎 還是要分兩間",
+  "parsed": {
+   "found": true,
+   "answer": "您好！民權店的包廂最多只能坐 20 位，三十幾位一間坐不下。20 位以上的團體無法透過我這邊訂位，請直接聯繫店家，我們會確認菜色、時間與場地安排。兩間包廂或包下整個 2 樓的方式，也可以跟店家討論。",
+   "dishes": [],
+   "performers": []
+  },
+  "raw": "{\n  \"found\": true,\n  \"answer\": \"您好！民權店的包廂最多只能坐 20 位，三十幾位一間坐不下。20 位以上的團體無法透過我這邊訂位，請直接聯繫店家，我們會確認菜色、時間與場地安排。兩間包廂或包下整個 2 樓的方式，也可以跟店家討論。\",\n  \"dishes\": [],\n  \"performers\": []\n}",
+  "stop_reason": "end_turn",
+  "thinking": "",
+  "input_tokens": 51527,
+  "output_tokens": 927,
+  "cost_usd": 0.005616200000000001
+ },
+ {
+  "id": "Q58",
+  "question": "包廂有投影機嗎？可以接電腦放影片嗎",
+  "parsed": {
+   "found": true,
+   "answer": "民權店只有大包廂有投影機與布幕，支援 HDMI 與 Type-C 輸入，但不提供轉接線，請自備。使用不另外收費，請於訂位時告知，店家會先確認設備狀況。",
+   "dishes": [],
+   "performers": []
+  },
+  "raw": "```json\n{\n  \"found\": true,\n  \"answer\": \"民權店只有大包廂有投影機與布幕，支援 HDMI 與 Type-C 輸入，但不提供轉接線，請自備。使用不另外收費，請於訂位時告知，店家會先確認設備狀況。\",\n  \"dishes\": [],\n  \"performers\": []\n}\n```",
+  "stop_reason": "end_turn",
+  "thinking": "",
+  "input_tokens": 51499,
+  "output_tokens": 396,
+  "cost_usd": 0.005347900000000001
+ },
+ {
+  "id": "Q59",
+  "question": "可以帶自己的麥克風或樂器上去表演嗎",
+  "parsed": {
+   "found": true,
+   "answer": "駐唱舞台提供基本音響、麥克風與電源，樂器由表演者自備，鋼琴為店內設備、不外借。想來表演可以在 LINE 留言並附演出影片連結，店家會再聯繫，但目前只安排原班底輪替，名額有限。包場自行安排表演者時，也要使用店內舞台與音響，不能另外架設設備。",
+   "dishes": [],
+   "performers": []
+  },
+  "raw": "```json\n{\n  \"found\": true,\n  \"answer\": \"駐唱舞台提供基本音響、麥克風與電源，樂器由表演者自備，鋼琴為店內設備、不外借。想來表演可以在 LINE 留言並附演出影片連結，店家會再聯繫，但目前只安排原班底輪替，名額有限。包場自行安排表演者時，也要使用店內舞台與音響，不能另外架設設備。\",\n  \"dishes\": [],\n  \"performers\": []\n}\n```",
+  "stop_reason": "end_turn",
+  "thinking": "",
+  "input_tokens": 51498,
+  "output_tokens": 1203,
+  "cost_usd": 0.0057513
+ },
+ {
+  "id": "Q60",
+  "question": "訂金怎麼付？轉帳嗎？如果當天沒去會退嗎",
+  "parsed": {
+   "found": false,
+   "answer": "",
+   "dishes": [],
+   "performers": []
+  },
+  "raw": "{\"found\": false, \"answer\": \"\", \"dishes\": [], \"performers\": []}",
+  "stop_reason": "end_turn",
+  "thinking": "",
+  "input_tokens": 51505,
+  "output_tokens": 212,
+  "cost_usd": 0.005256500000000001
+ },
+ {
+  "id": "Q61",
+  "question": "有在賣冰的嗎 甜點之類的",
+  "parsed": {
+   "found": true,
+   "answer": "有的！甜點裡有芒果冰（NT$160）和芋圓冰（NT$110），兩款都是素食。想吃的話點餐時跟服務人員說一聲就可以囉。",
+   "dishes": [
+    "芒果冰",
+    "芋圓冰"
+   ],
+   "performers": []
+  },
+  "raw": "{\n  \"found\": true,\n  \"answer\": \"有的！甜點裡有芒果冰（NT$160）和芋圓冰（NT$110），兩款都是素食。想吃的話點餐時跟服務人員說一聲就可以囉。\",\n  \"dishes\": [\"芒果冰\", \"芋圓冰\"],\n  \"performers\": []\n}",
+  "stop_reason": "end_turn",
+  "thinking": "",
+  "input_tokens": 51493,
+  "output_tokens": 462,
+  "cost_usd": 0.005380300000000001
+ },
+ {
+  "id": "Q62",
+  "question": "現場候位大概要等多久？可以先登記再去逛街嗎",
+  "parsed": {
+   "found": false,
+   "answer": "",
+   "dishes": [],
+   "performers": []
+  },
+  "raw": "{\"found\": false, \"answer\": \"\", \"dishes\": [], \"performers\": []}",
+  "stop_reason": "end_turn",
+  "thinking": "",
+  "input_tokens": 51500,
+  "output_tokens": 150,
+  "cost_usd": 0.0052250000000000005
+ },
+ {
+  "id": "Q63",
+  "question": "請問有沒有不加味精的",
+  "parsed": {
+   "found": false,
+   "answer": "",
+   "dishes": [],
+   "performers": []
+  },
+  "raw": "```json\n{\n  \"found\": false,\n  \"answer\": \"\",\n  \"dishes\": [],\n  \"performers\": []\n}\n```",
+  "stop_reason": "end_turn",
+  "thinking": "",
+  "input_tokens": 51487,
+  "output_tokens": 113,
+  "cost_usd": 0.005205200000000001
+ },
+ {
+  "id": "Q64",
+  "question": "你們跟隔壁那家是同一個老闆嗎",
+  "parsed": {
+   "found": false,
+   "answer": "",
+   "dishes": [],
+   "performers": []
+  },
+  "raw": "{\"found\": false, \"answer\": \"\", \"dishes\": [], \"performers\": []}",
+  "stop_reason": "end_turn",
+  "thinking": "",
+  "input_tokens": 51496,
+  "output_tokens": 129,
+  "cost_usd": 0.005214100000000001
+ },
+ {
+  "id": "Q65",
+  "question": "颱風天有開嗎",
+  "parsed": {
+   "found": false,
+   "answer": "",
+   "dishes": [],
+   "performers": []
+  },
+  "raw": "```json\n{\n  \"found\": false,\n  \"answer\": \"\",\n  \"dishes\": [],\n  \"performers\": []\n}\n```",
+  "stop_reason": "end_turn",
+  "thinking": "",
+  "input_tokens": 51485,
+  "output_tokens": 134,
+  "cost_usd": 0.0052155000000000005
+ },
+ {
+  "id": "Q66",
+  "question": "我們有一個朋友只吃蛋奶素，另一個吃全素，可以一桌點嗎？鍋子會分開嗎",
+  "parsed": {
+   "found": false,
+   "answer": "",
+   "dishes": [],
+   "performers": []
+  },
+  "raw": "```json\n{\n  \"found\": false,\n  \"answer\": \"\",\n  \"dishes\": [],\n  \"performers\": []\n}\n```",
+  "stop_reason": "end_turn",
+  "thinking": "",
+  "input_tokens": 51522,
+  "output_tokens": 690,
+  "cost_usd": 0.005497200000000001
+ },
+ {
+  "id": "Q67",
+  "question": "有包廂裝潢佈置的服務嗎 想求婚",
+  "parsed": {
+   "found": false,
+   "answer": "",
+   "dishes": [],
+   "performers": []
+  },
+  "raw": "```json\n{\n  \"found\": false,\n  \"answer\": \"\",\n  \"dishes\": [],\n  \"performers\": []\n}\n```",
+  "stop_reason": "end_turn",
+  "thinking": "",
+  "input_tokens": 51498,
+  "output_tokens": 281,
+  "cost_usd": 0.0052903
+ },
+ {
+  "id": "Q69",
+  "question": "有沒有會員或集點",
+  "parsed": {
+   "found": false,
+   "answer": "",
+   "dishes": [],
+   "performers": []
+  },
+  "raw": "{\"found\": false, \"answer\": \"\", \"dishes\": [], \"performers\": []}",
+  "stop_reason": "end_turn",
+  "thinking": "",
+  "input_tokens": 51485,
+  "output_tokens": 74,
+  "cost_usd": 0.0051855
+ },
+ {
+  "id": "Q70",
+  "question": "穿拖鞋可以進去嗎",
+  "parsed": {
+   "found": false,
+   "answer": "",
+   "dishes": [],
+   "performers": []
+  },
+  "raw": "{\"found\": false, \"answer\": \"\", \"dishes\": [], \"performers\": []}",
+  "stop_reason": "end_turn",
+  "thinking": "",
+  "input_tokens": 51490,
+  "output_tokens": 82,
+  "cost_usd": 0.005190000000000001
+ },
+ {
+  "id": "Q71",
+  "question": "請問你們有在賣禮券嗎？可以送人那種",
+  "parsed": {
+   "found": true,
+   "answer": "我們不發行禮券，也不收禮券，所以沒辦法買來送人喔。付款可以用現金或信用卡（VISA、MasterCard、JCB）。",
+   "dishes": [],
+   "performers": []
+  },
+  "raw": "{\"found\": true, \"answer\": \"我們不發行禮券，也不收禮券，所以沒辦法買來送人喔。付款可以用現金或信用卡（VISA、MasterCard、JCB）。\", \"dishes\": [], \"performers\": []}",
+  "stop_reason": "end_turn",
+  "thinking": "",
+  "input_tokens": 51497,
+  "output_tokens": 403,
+  "cost_usd": 0.0053512
+ },
+ {
+  "id": "Q72",
+  "question": "唷 想問有沒有學生優惠ㄏㄏ",
+  "parsed": {
+   "found": false,
+   "answer": "",
+   "dishes": [],
+   "performers": []
+  },
+  "raw": "{\n  \"found\": false,\n  \"answer\": \"\",\n  \"dishes\": [],\n  \"performers\": []\n}",
+  "stop_reason": "end_turn",
+  "thinking": "",
+  "input_tokens": 51498,
+  "output_tokens": 125,
+  "cost_usd": 0.0052123000000000004
+ },
+ {
+  "id": "Q74",
+  "question": "有菜單上沒有的菜可以請師傅做嗎",
+  "parsed": {
+   "found": false,
+   "answer": "",
+   "dishes": [],
+   "performers": []
+  },
+  "raw": "```json\n{\n  \"found\": false,\n  \"answer\": \"\",\n  \"dishes\": [],\n  \"performers\": []\n}\n```",
+  "stop_reason": "end_turn",
+  "thinking": "",
+  "input_tokens": 51497,
+  "output_tokens": 150,
+  "cost_usd": 0.0052247000000000005
+ },
+ {
+  "id": "Q75",
+  "question": "可以拍照錄影嗎？駐唱的也可以拍嗎",
+  "parsed": {
+   "found": true,
+   "answer": "可以拍照和錄短片留念，看駐唱時也一樣可以。不過請勿全程錄影、架設腳架或使用閃光燈，也請勿影響鄰桌與表演者喔。",
+   "dishes": [],
+   "performers": []
+  },
+  "raw": "```json\n{\n  \"found\": true,\n  \"answer\": \"可以拍照和錄短片留念，看駐唱時也一樣可以。不過請勿全程錄影、架設腳架或使用閃光燈，也請勿影響鄰桌與表演者喔。\",\n  \"dishes\": [],\n  \"performers\": []\n}\n```",
+  "stop_reason": "end_turn",
+  "thinking": "",
+  "input_tokens": 51501,
+  "output_tokens": 843,
+  "cost_usd": 0.0055716
+ },
+ {
+  "id": "Q76",
+  "question": "有那種可以喝到飽的方案嗎",
+  "parsed": {
+   "found": false,
+   "answer": "",
+   "dishes": [],
+   "performers": []
+  },
+  "raw": "```json\n{\n  \"found\": false,\n  \"answer\": \"\",\n  \"dishes\": [],\n  \"performers\": []\n}\n```",
+  "stop_reason": "end_turn",
+  "thinking": "",
+  "input_tokens": 51492,
+  "output_tokens": 120,
+  "cost_usd": 0.005209200000000001
+ },
+ {
+  "id": "Q77",
+  "question": "包相要不要先點菜",
+  "parsed": {
+   "found": true,
+   "answer": "本店沒有預先設計的套餐，菜都由您自己點，資料裡沒有規定包廂要事先點菜。不過東坡肉約需 40 分鐘，清蒸鱸魚和樹子蒸魚約需 25 到 30 分鐘，建議一入座就先點。",
+   "dishes": [
+    "東坡肉",
+    "清蒸鱸魚",
+    "樹子蒸魚"
+   ],
+   "performers": []
+  },
+  "raw": "```json\n{\n  \"found\": true,\n  \"answer\": \"本店沒有預先設計的套餐，菜都由您自己點，資料裡沒有規定包廂要事先點菜。不過東坡肉約需 40 分鐘，清蒸鱸魚和樹子蒸魚約需 25 到 30 分鐘，建議一入座就先點。\",\n  \"dishes\": [\"東坡肉\", \"清蒸鱸魚\", \"樹子蒸魚\"],\n  \"performers\": []\n}\n```",
+  "stop_reason": "end_turn",
+  "thinking": "",
+  "input_tokens": 51485,
+  "output_tokens": 977,
+  "cost_usd": 0.0056370000000000005
+ },
+ {
+  "id": "Q78",
+  "question": "喝完酒可以幫叫代駕嗎",
+  "parsed": {
+   "found": true,
+   "answer": "不好意思，本店不提供酒後代駕服務，喝完酒請勿開車，建議改搭大眾運輸或另外安排代駕喔。",
+   "dishes": [],
+   "performers": []
+  },
+  "raw": "```json\n{\n  \"found\": true,\n  \"answer\": \"不好意思，本店不提供酒後代駕服務，喝完酒請勿開車，建議改搭大眾運輸或另外安排代駕喔。\",\n  \"dishes\": [],\n  \"performers\": []\n}\n```",
+  "stop_reason": "end_turn",
+  "thinking": "",
+  "input_tokens": 51493,
+  "output_tokens": 217,
+  "cost_usd": 0.005257800000000001
+ },
+ {
+  "id": "Q79",
+  "question": "有吃的東西可以打包回家嗎？有收盒子錢嗎",
+  "parsed": {
+   "found": false,
+   "answer": "",
+   "dishes": [],
+   "performers": []
+  },
+  "raw": "{\n  \"found\": false,\n  \"answer\": \"\",\n  \"dishes\": [],\n  \"performers\": []\n}",
+  "stop_reason": "end_turn",
+  "thinking": "",
+  "input_tokens": 51502,
+  "output_tokens": 155,
+  "cost_usd": 0.005227700000000001
+ },
+ {
+  "id": "Q81",
+  "question": "請問板橋店有包廂嗎？有低消嗎？",
+  "parsed": {
+   "found": true,
+   "answer": "板橋店有包廂，共 3 間：包廂 A 和包廂 B 各最多 10 位、低消 NT$3,200；大包廂最多 22 位、低消 NT$7,500。包廂不另收場地費，只計低消，需要預先訂位喔。",
+   "dishes": [],
+   "performers": []
+  },
+  "raw": "{\"found\": true, \"answer\": \"板橋店有包廂，共 3 間：包廂 A 和包廂 B 各最多 10 位、低消 NT$3,200；大包廂最多 22 位、低消 NT$7,500。包廂不另收場地費，只計低消，需要預先訂位喔。\", \"dishes\": [], \"performers\": []}",
+  "stop_reason": "end_turn",
+  "thinking": "",
+  "input_tokens": 51497,
+  "output_tokens": 403,
+  "cost_usd": 0.0053512
+ },
+ {
+  "id": "Q82",
+  "question": "想問一下台中一中店有駐唱嗎？都禮拜幾有？",
+  "parsed": {
+   "found": true,
+   "answer": "台中一中店有駐唱喔！每天兩場，每天都有安排，表演不另收費。表演者班表依當月公告為準。",
+   "dishes": [],
+   "performers": []
+  },
+  "raw": "```json\n{\n  \"found\": true,\n  \"answer\": \"台中一中店有駐唱喔！每天兩場，每天都有安排，表演不另收費。表演者班表依當月公告為準。\",\n  \"dishes\": [],\n  \"performers\": []\n}\n```",
+  "stop_reason": "end_turn",
+  "thinking": "",
+  "input_tokens": 51503,
+  "output_tokens": 587,
+  "cost_usd": 0.0054438
+ },
+ {
+  "id": "Q83",
+  "question": "中壢店跟桃園店平日哪間比較晚關？",
+  "parsed": {
+   "found": true,
+   "answer": "桃園店比較晚關喔！桃園店每天 11:00 到 22:30 營業，中壢店每天 11:30 到 22:00 營業。兩家都是每天營業時間相同，平日和假日沒有差別。",
+   "dishes": [],
+   "performers": []
+  },
+  "raw": "```json\n{\n  \"found\": true,\n  \"answer\": \"桃園店比較晚關喔！桃園店每天 11:00 到 22:30 營業，中壢店每天 11:30 到 22:00 營業。兩家都是每天營業時間相同，平日和假日沒有差別。\",\n  \"dishes\": [],\n  \"performers\": []\n}\n```",
+  "stop_reason": "end_turn",
+  "thinking": "",
+  "input_tokens": 51497,
+  "output_tokens": 456,
+  "cost_usd": 0.0053777
+ }
+]
