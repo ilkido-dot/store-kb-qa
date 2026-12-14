@@ -5,7 +5,7 @@
 1. 要驗什麼：n8n-line-booking 的 LINE 訂位小幫手改用整份連鎖店知識庫之後，第 9 步的 AI 會不會把不該答的答了（漏放）、把答得出來的轉給店家（誤拒）。
 2. 怎麼量：76 題（該答 54、該拒 22）在第 9 步各跑 3 輪，照 848994b 預先登記的判讀方式算（`grade.py`）；前面的分流也跑 3 輪，共 228 筆（`route.py`）。
 3. 主要結果：漏放 5／22 題（任一輪就算）、誤拒每輪依序 1、2、3／54（`grade.py`）；分流有 62 筆走模板、7 筆沒接住（`route.py`）。事後加的 Check Answer 重播：白名單只有資料表的 12 道菜時，誤拒每輪變成 17、15、18／54；白名單改從知識庫產生，第 9 步漏放的 12 筆一筆都沒擋到（`check_answer_replay.js`）。
-4. 撐得起、撐不起：撐得起「found 不能單獨決定要不要回答」和「白名單沒跟著知識庫改，正確答案會被擋掉」；撐不起上線後的漏放率，因為題庫是模擬訊息，該拒只有 22 題（`grade.py`）。
+4. 撐得起、撐不起：撐得起「found 不能單獨決定要不要回答」（`grade.py`），和「白名單沒跟著知識庫改，正確答案會被擋掉」（事後加的，`check_answer_replay.js`）；撐不起上線後的漏放率，因為題庫是模擬訊息，該拒只有 22 題（`grade.py`）。
 5. 怎麼重跑：照下面「重算」那一節跑 `py grade.py`、`py route.py`、`node check_answer_replay.js`，上面的數字都由這三支程式印出。
 
 English summary: a pre-launch test of the answer step in [n8n-line-booking](https://github.com/ilkido-dot/n8n-line-booking), a LINE booking assistant, using a 20-branch knowledge base. Over 76 questions × 3 runs, 5 of the 22 questions it should have passed to the store were answered in one or more runs, and 1, 2 and 3 of the 54 answerable questions were passed to the store in the three runs. In a post-hoc replay of the assistant's answer checker (Check Answer) on the same responses, keeping the 12-dish whitelist from the store's data tables would pass 17, 15 and 18 of the 54 answerable questions to the store in the three runs; building the whitelist from the knowledge base keeps that at 1, 2 and 3, but the checker then blocks none of the 5 questions that were answered when they should not have been. The rest of this README is in Traditional Chinese.
