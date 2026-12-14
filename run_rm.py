@@ -1,7 +1,11 @@
+import hashlib
 import json
 import os
 import re
 import sys
+import time
+from datetime import datetime
+
 import anthropic
 
 MODEL = "claude-haiku-5-5"
@@ -35,6 +39,16 @@ for p in ["{{ $json.known }}", "{{ $json.asked_label }}", "{{ $json.booked_label
         print("rm_prompt.txt 裡找不到佔位符", p, "，停止")
         sys.exit()
 
+# 開跑時記下這次用的檔案的 sha256，每一筆結果都帶著，之後查得到是哪一版跑的。
+# sha256 是把 CRLF 換成 LF 之後算的，同一份內容在 Windows 和 Linux 算出來一樣。
+def sha256_lf(path):
+    with open(path, "rb") as f:
+        return hashlib.sha256(f.read().replace(b"\r\n", b"\n")).hexdigest()
+
+
+prompt_sha256 = sha256_lf("rm_prompt.txt")
+print("rm_prompt.txt sha256：", prompt_sha256)
+
 client = anthropic.Anthropic()
 results = []
 for qid in pick:
@@ -46,11 +60,14 @@ for qid in pick:
             .replace("{{ $json.asked_label }}", "（沒有）")
             .replace("{{ $json.booked_label }}", "（沒有）")
             .replace("{{ $json.text }}", q["question"]))
+    started_at = datetime.now().astimezone().isoformat(timespec="seconds")
+    t0 = time.perf_counter()
     resp = client.messages.create(
         model=MODEL,
         max_tokens=4096,
         messages=[{"role": "user", "content": prompt}],
     )
+    latency_s = round(time.perf_counter() - t0, 3)  # 從送出到收到完整回應的秒數，含網路；SDK 自動重試的話也算在內
     text = ""
     thinking = ""
     for b in resp.content:
@@ -76,9 +93,14 @@ for qid in pick:
         "input_tokens": resp.usage.input_tokens,
         "output_tokens": resp.usage.output_tokens,
         "cost_usd": cost,
+        "started_at": started_at,
+        "latency_s": latency_s,
+        "response_id": getattr(resp, "id", None),        # 用 getattr：萬一取不到，也不會在存檔之前出錯
+        "response_model": getattr(resp, "model", None),
+        "prompt_sha256": prompt_sha256,
     })
     with open(out, "w", encoding="utf-8") as f:
         json.dump(results, f, ensure_ascii=False, indent=1)
-    print(qid, "| JSON", "OK" if parsed else "失敗", "| stop", resp.stop_reason, "| intent", (parsed or {}).get("intent"), "| 有問題", (parsed or {}).get("has_question"), "| 主題", (parsed or {}).get("topics"), "| US$", round(cost, 5))
+    print(qid, "| JSON", "OK" if parsed else "失敗", "| stop", resp.stop_reason, "| intent", (parsed or {}).get("intent"), "| 有問題", (parsed or {}).get("has_question"), "| 主題", (parsed or {}).get("topics"), "| US$", round(cost, 5), "|", latency_s, "秒")
 
 print("寫出", out, "，", len(results), "題")

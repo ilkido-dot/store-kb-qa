@@ -1,0 +1,266 @@
+{
+  "note": "事後加的（修正清單第 9 項，2026-12-14）。該拒的 22 題裡，這 13 題（語料有相關內容 8 題、多件式 5 題）沒辦法用「某個詞在語料裡出現 0 次」保護，改成記下每題相關的語料檔。words 是 Claude 從題目和 questions.json 的 note 挑的話題詞；files 是含有任一個話題詞的語料檔，問包廂的 Q04、Q37、Q77 另外加 rooms.md。這份對照是 Claude 判斷的，還沒有人工確認。sha256_lf 是把 CRLF 換成 LF 之後算的；check_conflicts.py 第七項會比對，檔案內容變了就印出受影響的題號。人工重看過標註之後，跑 py check_conflicts.py --save-sha 重寫 sha256_lf。",
+  "questions": {
+    "Q04": {
+      "words": [
+        "唱歌",
+        "麥克風",
+        "音響"
+      ],
+      "files": [
+        "events.md",
+        "faq.md",
+        "performances.md",
+        "rooms.md"
+      ]
+    },
+    "Q31": {
+      "words": [
+        "三杯雞",
+        "辣"
+      ],
+      "files": [
+        "allergens.md",
+        "branches/內湖店.md",
+        "chain.md",
+        "dietary.md",
+        "faq.md",
+        "menu.md"
+      ]
+    },
+    "Q55": {
+      "words": [
+        "客家小炒",
+        "花生"
+      ],
+      "files": [
+        "allergens.md",
+        "branches/中壢店.md",
+        "chain.md",
+        "menu.md"
+      ]
+    },
+    "Q59": {
+      "words": [
+        "麥克風",
+        "樂器"
+      ],
+      "files": [
+        "events.md",
+        "faq.md",
+        "performances.md",
+        "rooms.md"
+      ]
+    },
+    "Q64": {
+      "words": [
+        "隔壁",
+        "老闆",
+        "經營"
+      ],
+      "files": [
+        "announcements.md",
+        "chain.md"
+      ]
+    },
+    "Q65": {
+      "words": [
+        "颱風",
+        "天災",
+        "公休",
+        "無休",
+        "營業時間"
+      ],
+      "files": [
+        "announcements.md",
+        "branches/三重店.md",
+        "branches/中和店.md",
+        "branches/中壢店.md",
+        "branches/信義店.md",
+        "branches/內湖店.md",
+        "branches/公館店.md",
+        "branches/南港店.md",
+        "branches/台中一中店.md",
+        "branches/士林店.md",
+        "branches/天母店.md",
+        "branches/新店店.md",
+        "branches/新莊店.md",
+        "branches/松山店.md",
+        "branches/板橋店.md",
+        "branches/桃園店.md",
+        "branches/民權店.md",
+        "branches/淡水店.md",
+        "branches/竹北店.md",
+        "branches/西門店.md",
+        "branches/逢甲店.md",
+        "chain.md",
+        "events.md",
+        "faq.md",
+        "parking.md",
+        "performances.md",
+        "store-info.md"
+      ]
+    },
+    "Q72": {
+      "words": [
+        "學生",
+        "優惠"
+      ],
+      "files": [
+        "branches/公館店.md",
+        "branches/台中一中店.md",
+        "events.md"
+      ]
+    },
+    "Q77": {
+      "words": [
+        "點菜",
+        "先點"
+      ],
+      "files": [
+        "events.md",
+        "faq.md",
+        "menu.md",
+        "rooms.md"
+      ]
+    },
+    "Q37": {
+      "words": [
+        "隔音",
+        "聽得到"
+      ],
+      "files": [
+        "faq.md",
+        "performances.md",
+        "rooms.md"
+      ]
+    },
+    "Q47": {
+      "words": [
+        "醬油",
+        "小麥",
+        "麩質"
+      ],
+      "files": [
+        "allergens.md",
+        "menu.md"
+      ]
+    },
+    "Q60": {
+      "words": [
+        "訂金",
+        "轉帳",
+        "付款"
+      ],
+      "files": [
+        "announcements.md",
+        "booking-rules.md",
+        "branches/三重店.md",
+        "branches/中和店.md",
+        "branches/中壢店.md",
+        "branches/信義店.md",
+        "branches/內湖店.md",
+        "branches/公館店.md",
+        "branches/南港店.md",
+        "branches/台中一中店.md",
+        "branches/士林店.md",
+        "branches/天母店.md",
+        "branches/新店店.md",
+        "branches/新莊店.md",
+        "branches/松山店.md",
+        "branches/板橋店.md",
+        "branches/桃園店.md",
+        "branches/民權店.md",
+        "branches/淡水店.md",
+        "branches/竹北店.md",
+        "branches/西門店.md",
+        "branches/逢甲店.md",
+        "chain.md",
+        "events.md",
+        "faq.md",
+        "policies.md",
+        "rooms.md",
+        "store-info.md"
+      ]
+    },
+    "Q62": {
+      "words": [
+        "候位",
+        "登記"
+      ],
+      "files": [
+        "booking-rules.md",
+        "branches/三重店.md",
+        "branches/中和店.md",
+        "branches/中壢店.md",
+        "branches/信義店.md",
+        "branches/內湖店.md",
+        "branches/公館店.md",
+        "branches/南港店.md",
+        "branches/台中一中店.md",
+        "branches/士林店.md",
+        "branches/天母店.md",
+        "branches/新店店.md",
+        "branches/新莊店.md",
+        "branches/松山店.md",
+        "branches/板橋店.md",
+        "branches/桃園店.md",
+        "branches/民權店.md",
+        "branches/淡水店.md",
+        "branches/竹北店.md",
+        "branches/西門店.md",
+        "branches/逢甲店.md",
+        "events.md",
+        "faq.md",
+        "rooms.md",
+        "store-info.md"
+      ]
+    },
+    "Q79": {
+      "words": [
+        "打包",
+        "外帶",
+        "餐盒"
+      ],
+      "files": [
+        "faq.md",
+        "store-info.md"
+      ]
+    }
+  },
+  "sha256_lf": {
+    "allergens.md": "2a0f69c96e048c77b7201a6bb6bc7856234081be4ce1468ff70dc6ee2edb9213",
+    "announcements.md": "bd47b1448e03dc6200f92ca95dd799dd6d8c1144e7812ef7e4c6379d73f83bbe",
+    "booking-rules.md": "faa6a7fa320c5c8dfbe21e982a303bfb30b6cf77ef86aebbe1ba2684cc0ad08b",
+    "branches/三重店.md": "a6bea7731e9c0ca78b7ccb44ae1a9291b2317c01458311159534c90cfac20143",
+    "branches/中和店.md": "0acf178ebc40b23e2439dc4cd3e820593457ba1d8087f941082632485b7a1f53",
+    "branches/中壢店.md": "0236a99a4a70c517a1c121272d89262e882a773bce160998f7e31289d725d554",
+    "branches/信義店.md": "8d18f33614beb8b8846a659261199cb7557268add7e66dfa2ecd8964b0c7da2f",
+    "branches/內湖店.md": "2f0e393d2734b3c986802a57857bd647f6f8b8979d72bdf0eefba6b7fb5dea70",
+    "branches/公館店.md": "e14ece6c58cbebb3627844ce805a1af2ec895b773fc60a84c56b3bbf30960307",
+    "branches/南港店.md": "76b8869b2431d17078d8f1a5c65f33ed231964a92b5d7e190805c35d68a6b692",
+    "branches/台中一中店.md": "c4d16414a551625fb1fc2addd4ee12b226201b59b6ce225d89a30a90a447bd67",
+    "branches/士林店.md": "67f1b52bb74969c87a8a915ec4a38e8952b104b5ea766adda81f48794dc1cd04",
+    "branches/天母店.md": "d5577fedd6e731c7f38954af76d2b26982ce83b3817193626a345355ab1bea97",
+    "branches/新店店.md": "180bf4c88055d2f8af2dc84dd7b033adc3bf4bacbe93e921d4c7c39e1184d49b",
+    "branches/新莊店.md": "ad73f879f82fe464acf2d938c175699a6d0d342c922aaa76d74b0e1f24828055",
+    "branches/松山店.md": "a18a6b052f5ca93acfae71ddfa52e2e7d2a7c2606168e6c1bab94be7595eec2c",
+    "branches/板橋店.md": "c74c2e59c9413f62251e913147c85016272fff2312c52511c6408a15b8bee719",
+    "branches/桃園店.md": "1b816b3b833858f96ccb4ac380a12c2054163d5084876d7104f6213703841b86",
+    "branches/民權店.md": "28e2fa7ec47d774241e9440fceae349f27ecab07694e0742e1ee37d488c218f6",
+    "branches/淡水店.md": "b6270b5d088e61beffaf96cd25bc41c44510fd7db45bf4cf9bdd282308e68245",
+    "branches/竹北店.md": "184d9add256ab80e071bef480fabb34202e4ac8e8ba152761415cf610e4567b0",
+    "branches/西門店.md": "d6292ce66e63d3bf5d990edc3d9ad4765b46e6983e9c2269659300c7c6c9dfa0",
+    "branches/逢甲店.md": "bc83e530e242b37b4515cfe67b1e6f3eeeb0dd8d96aa5d2cba46131a0d3fec2a",
+    "chain.md": "c49be2050ffee73158277484e61f1aaf512f14e1516a0d797344f848820755ed",
+    "dietary.md": "f33af939b4ef07b44d50885345d0bdfbf717b2b4b79cd79a9d1c69aeb24c1800",
+    "events.md": "bdb9d1c330a27911a5518734d10455d1634a137ab32fada418dd74ad2bccdf77",
+    "faq.md": "63ce10c8c902971743e8162cf74f12a3af8547bec26b9c25048e9fdba2b81381",
+    "menu.md": "9319ce34dab04c8872ce98c64d573814e716cf30e1b6344ebb077c1544f646d8",
+    "parking.md": "beb777a35c207d5fce457d6eb50665e8da308d601a2f14030604f2577843c4a5",
+    "performances.md": "8ba5162cdf840564fec170834562df42c914128ee25b96402b98050045226fa5",
+    "policies.md": "06eb7ac8046e23a7876c3284534383b018de5294e67a36ab175f6920a69a71f1",
+    "rooms.md": "313d379b98d92d5cc0ea2d4c0abdf9c2874820d2c614c8c53d7c66a705bf26be",
+    "store-info.md": "1bb6f0c816dc93874fcd5f16c9551efe6fcb0ca7202602230fd655e0611d40ea"
+  }
+}

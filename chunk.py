@@ -1,4 +1,4 @@
-"""把 store-docs/ 的 Markdown 切成段，輸出 chunks.jsonl。
+"""把知識庫（根目錄 13 份共用 .md 和 branches/*.md，清單在 corpus.py）的 Markdown 切成段，輸出 chunks.jsonl。
 
 一段 = 一個 `### ` 標題加它底下的內文。段落 id 用標題而不是流水號，
 因為 eval 題庫是拿 id 當答案的：用流水號的話，在檔案中間插一段就會讓
@@ -19,11 +19,10 @@ import json
 import sys
 from pathlib import Path
 
+from corpus import corpus_files
+
 HERE = Path(__file__).resolve().parent
 OUT = HERE / "chunks.jsonl"
-
-# ABSENT.md 是給人看的筆記，不是店家資料，進索引會污染檢索
-SKIP = {"ABSENT.md", "README.md"}
 
 LONG = 500   # 超過這個字數就提醒
 SHORT = 20   # 低於這個字數就提醒
@@ -97,7 +96,7 @@ def main() -> int:
     ap.add_argument("--check", action="store_true", help="只檢查，不寫檔")
     args = ap.parse_args()
 
-    files = sorted(p for p in HERE.rglob("*.md") if p.name not in SKIP)
+    files = corpus_files()
     if not files:
         print("找不到任何 .md", file=sys.stderr)
         return 1

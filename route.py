@@ -96,5 +96,10 @@ for qid in paths:
         leak.append(qid)
     if "沒接住" in paths[qid]:
         missed.append(qid)
+count = {"第 9 步": 0, "模板": 0, "沒接住": 0}
+for qid in paths:
+    for path in paths[qid]:
+        count[path] = count[path] + 1
+print("--- 每條路的筆數：第 9 步", count["第 9 步"], "| 模板", count["模板"], "| 沒接住", count["沒接住"], "| 合計", count["第 9 步"] + count["模板"] + count["沒接住"])
 print("--- 模板路徑漏放（該拒、任一輪走模板）：", len(leak), leak)
 print("--- 沒接住（任一輪，該答該拒都算）：", len(missed), missed)

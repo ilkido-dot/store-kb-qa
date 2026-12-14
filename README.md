@@ -2,7 +2,7 @@
 
 上線前先量：AI 判斷「資料裡沒有」的時候，會不會把不該答的答了、把答得出來的推給店家；再用結果決定哪些問題直接轉給店家。
 
-English summary: a pre-launch test of the answer step in [n8n-line-booking](https://github.com/ilkido-dot/n8n-line-booking), a LINE booking assistant, using a 20-branch knowledge base. Over 76 questions × 3 runs, 5 of the 22 questions it should have passed to the store were answered in one or more runs, and 1, 2 and 3 of the 54 answerable questions were passed to the store in the three runs. The rest of this README is in Traditional Chinese.
+English summary: a pre-launch test of the answer step in [n8n-line-booking](https://github.com/ilkido-dot/n8n-line-booking), a LINE booking assistant, using a 20-branch knowledge base. Over 76 questions × 3 runs, 5 of the 22 questions it should have passed to the store were answered in one or more runs, and 1, 2 and 3 of the 54 answerable questions were passed to the store in the three runs. In a post-hoc replay of the assistant's answer checker (Check Answer) on the same responses, keeping the 12-dish whitelist from the store's data tables would pass 17, 15 and 18 of the 54 answerable questions to the store in the three runs; building the whitelist from the knowledge base keeps that at 1, 2 and 3, but the checker then blocks none of the 5 questions that were answered when they should not have been. The rest of this README is in Traditional Chinese.
 
 ## 這是什麼
 
@@ -45,13 +45,13 @@ English summary: a pre-launch test of the answer step in [n8n-line-booking](http
 - 誤拒每輪依序 1、2、3／54：AI 把答得出來的問題轉給店家，是店家多出來的工作。Q67（包廂佈置、想求婚）三輪都被拒；Q66（蛋奶素和全素同桌、鍋子分不分開）r2、r3；Q29（12 個人聚餐，一般區還是包廂）r3。Q29、Q66 屬於「資料本身就說要問店家」。
 - 22 題撐得起什麼：看到漏放，就足以說 found 不能單獨當閘門。但題庫是另一個對話寫的模擬訊息，不是從真實客人的訊息抽樣，5／22 不能當成上線後的漏放率。規則改完之後，要說漏放率低於 5%（95% 信賴），照「判讀方式」的算法，要 59 題沒看過的該拒題全部拒對。
 
-### 結論二：知識庫變大，白名單會把正確答案擋掉（T41，只有一個例子）
+### 結論二：知識庫變大、白名單沒跟著改，正確答案會被擋掉
 
-這一條不是這次 76 題量到的。來源是之前驗證 n8n 管線時，在 n8n 草稿流程加的探測測試 T41（本機 n8n 第 109 次執行）。草稿沒有發布，T41 也不在 n8n-line-booking 的 repo 裡，所以這裡只能描述，讀者沒辦法重跑。
+最早的例子是 T41，不是這次 76 題量到的。來源是之前驗證 n8n 管線時，在 n8n 草稿流程加的探測測試 T41（本機 n8n 第 109 次執行）。草稿沒有發布，T41 也不在 n8n-line-booking 的 repo 裡，所以這裡只能描述，讀者沒辦法重跑。
 
 - 做法：在 Decide 交給第 9 步的店家資料裡，加一行「含堅果：杏仁豆腐（杏仁）」。
 - 結果：AI 答對了，回答杏仁豆腐含有堅果。但 Check Answer 規定回答裡的菜名要在菜單白名單（`qa_menu`）裡，當時白名單是資料表裡的 12 道菜，沒有杏仁豆腐，於是判成「菜名不在菜單上：杏仁豆腐」，改回固定的轉店家回覆。只跑了 1 輪。
-- 「知識庫變大時會更常發生」是推論：知識庫有、白名單沒有的菜越多，越容易碰到；目前只有這一個例子。
+- 事後拿這次 76 題 × 3 輪的回應重播 Check Answer，被擋下的筆數見「事後發現」的「Check Answer 重播（事後加的）」。
 
 ### 結論三：這個規模不需要檢索（只看費用和長度）
 
@@ -65,7 +65,7 @@ English summary: a pre-launch test of the answer step in [n8n-line-booking](http
 
 ## 分流（Read Message 那一輪）
 
-76 題只跑第 1 步 Read Message，跑 3 輪，再照 Decide 的程式判斷每則訊息走哪一條路。數字由 `py route.py results_rm_r1.json results_rm_r2.json results_rm_r3.json` 印出；route.py 的判斷跟 n8n-line-booking 的 `decide.js` 逐筆對過，228 筆一致。
+76 題只跑第 1 步 Read Message，跑 3 輪，再照 Decide 的程式判斷每則訊息走哪一條路。數字由 `py route.py results_rm_r1.json results_rm_r2.json results_rm_r3.json` 印出；route.py 的判斷跟 n8n-line-booking 的 `decide.js` 逐筆對過，228 筆一致，對照的程式是 `decide_replay.js`。
 
 | 走哪一條路 | 筆數 |
 |---|---|
@@ -87,7 +87,7 @@ English summary: a pre-launch test of the answer step in [n8n-line-booking](http
 ### 模板路徑只看主題
 
 - 客人的問題，Decide 只照 Read Message 標的主題分流：主題只有營業時間、包廂、表演，就套固定模板，不看客人實際問什麼。
-- 走到模板之後，回答是固定文字，每次都一樣；會不會走到模板，由 Read Message 每次判斷。例如 Q16 r1 走模板，r2、r3 走第 9 步。
+- 走到模板之後，營業時間、包廂的模板文字固定；表演的模板會依日期不同，問哪一天就列那一天的表演，沒說是哪一天就列當天的。會不會走到模板，由 Read Message 每次判斷。例如 Q16 r1 走模板，r2、r3 走第 9 步。
 - 該答的題目有 15 題三輪都走模板（Q01、Q02、Q08、Q20、Q25、Q34、Q43、Q49、Q50、Q51、Q57、Q58、Q81、Q82、Q83）。照前提 (c)：
   - Q34（過年有開嗎）收到「每天 11:00 到 23:00」；語料的答案是春節期間的營業時間 12 月中公告，除夕預計公休。
   - Q58（包廂有投影機嗎、可以接電腦嗎）收到包廂人數和低消，沒有提投影機。
@@ -95,7 +95,7 @@ English summary: a pre-launch test of the answer step in [n8n-line-booking](http
 - 合起來看漏放：這次有 4 題（Q04、Q37、Q59、Q65）三輪都被分到模板，直接答給客人；另外 2 題（Q31、Q77）三輪都走第 9 步，第 9 步單獨跑時有幾輪 found 填了 true（Q31 兩輪、Q77 三輪），會不會送到客人手上要看 Check Answer。這段話有四個前提：
   - (a) 兩組數字來自兩次不同的執行：第 9 步的 3 輪和 Read Message 的 3 輪不是同一次。
   - (b) 那 4 題三輪都被分到模板，但分流是 Read Message 每次判斷的，這次三輪都走，不代表每次都走。
-  - (c) 模板的內容來自 n8n 的資料表（store_info、performances）。這次沒查資料表現在的內容；上面說客人收到什麼，是用 n8n-line-booking repo 的示範資料（`test-data/store-data.json`）跑 `decide.js` 得到的。
+  - (c) 模板的內容來自 n8n 的資料表（store_info、performances）。這次沒查資料表現在的內容；上面說客人收到什麼，是用 n8n-line-booking repo 的示範資料（`test-data/store-data.json`）跑 `decide.js` 得到的，`decide_replay.js` 會把每一則印出來。
   - (d) 只適用新客人的第一則訊息，而且只是這次看到的範圍，不代表其他題目不會漏放。
 
 ### 漏放 12 筆的分類
@@ -133,13 +133,37 @@ English summary: a pre-launch test of the answer step in [n8n-line-booking](http
 反問分店的原因是語料裡兩條規則互相衝突：
 
 - `chain.md` 的「沒有指明分店時是指哪一家」：客人沒有指明分店時，一律視為詢問民權店。
-- `chain.md` 的「回答分店問題的原則」：問的如果是每家不一樣的項目、又沒有指明分店，應該先問是哪一家；「哪些每家不一樣」列了地址與交通、包廂的數量與人數上限與低消、停車等項目。
+- `chain.md` 的「回答分店問題的原則」：問的如果是每家不一樣的項目、又沒有指明分店，應該先問是哪一家；「哪些每家不一樣」列的是：地址與交通、營業時間、公休日、座位數、包廂的數量與人數上限與低消、停車、駐唱安排、開幕年份、分店限定品項。
 
 這 10 筆問的是交通、包廂、低消、停車，都是每家不一樣的項目，AI 照後面那條反問；必含字是照前面那條（民權店）訂的。所以這 10 筆不算 AI 答錯。同一題各輪的做法也不一致：Q05、Q07、Q23、Q43 有的輪反問、有的輪直接答民權店；Q03、Q08 三輪都反問。
 
+### Check Answer 重播（事後加的）
+
+「判讀方式」預先登記的範圍只有第 9 步（見它的「範圍」），這一小節是看了結果才加的。做法是把第 9 步 76 題 × 3 輪的原始回應，交給 n8n-line-booking 的 `check-answer.js` 原程式重新檢查，程式是 `check_answer_replay.js`。兩種白名單：
+
+- 資料表的 12 道菜：`qa_menu`、`qa_prices` 由 `decide.js` 的 `qaPack()` 產生，菜名 12 道、金額 14 個。
+- 從知識庫產生：菜名是 `menu.json` 的 122 道；金額是 `menu.json` 的價格，加上知識庫文字裡用 Check Answer 同一個寫法（NT$ 後面或「元」前面的數字）抓到的數字，共 62 個。
+
+兩種情況的店家資料（`qa_data`）都放整份知識庫，跟第 9 步讀的同一份。
+
+| | 第 9 步單獨 | 加上 Check Answer，白名單用資料表的 12 道菜 | 加上 Check Answer，白名單從知識庫產生 |
+|---|---|---|---|
+| 漏放（任一輪就算） | 5／22 | 4／22 | 5／22 |
+| 漏放，每輪依序 | 4、5、3 | 3、4、2 | 4、5、3 |
+| 誤拒，每輪依序（／54） | 1、2、3 | 17、15、18 | 1、2、3 |
+
+- 白名單用資料表的 12 道菜時，found 是 true 的回答有 47 筆被擋下（該答 44、該拒 3）。其中 32 筆有金額不在白名單裡，21 筆有菜名不在白名單裡，一筆可能兩種都有。
+- 被擋下的該拒 3 筆是 Q77 的三輪，原因是回答提到的東坡肉、清蒸鱸魚、樹子蒸魚不在 12 道菜裡，不是 Check Answer 看出它答了不該答的。
+- 白名單從知識庫產生時，沒有任何一筆被擋下：第 9 步漏放的 12 筆（5 題）一筆都沒擋到，誤拒跟第 9 步單獨一樣。
+
+前提：
+
+- 白名單用的是 `lb/test-data/store-data.json` 的示範資料，n8n 資料表現在的內容沒查（前提 (c)）。
+- 表演者照 AI 自己列的放行，因為這次沒有經過 Decide，拿不到當天的節目表。
+
 ## 這次回答不了
 
-- Check Answer 那一層沒量。這次只看第 9 步的 found；found 是 true 的回答，送出前還要過 Check Answer（菜名、表演者、金額、承諾字），漏放的回答有幾筆會被擋下，沒有量。
+- Check Answer 的菜名、金額檢查有事後重播；承諾字檢查見下一步第 7 項。
 - 只量新客人的第一則訊息。
 - n8n 資料表現在的內容沒查（前提 (c)）。
 - 該拒只有 22 題，漏放只能說「這次看到 5 題」。
@@ -147,6 +171,8 @@ English summary: a pre-launch test of the answer step in [n8n-line-booking](http
 - 檢索的效果沒比：B 只用舊 prompt 跑過 5 題，C 沒做。檢索會不會減少漏放或誤拒，這次不知道。
 - 答了但不對擋不住：found 擋不住，Check Answer 也不檢查內容過不過時、對不對。這次 16 筆裡過時 2 筆、答錯 0 筆，但 54 題該答裡有 8 題沒有必含字，不在這項檢查裡。
 - 第 9 步 228 筆回應都沒有 thinking 內容，看不到 AI 為什麼這樣判。
+- 延遲沒量。
+- 沒測提示注入：第 9 步 prompt 的規則 5 沒有驗證過。
 
 ## 下一步
 
@@ -157,8 +183,8 @@ English summary: a pre-launch test of the answer step in [n8n-line-booking](http
 5. `chain.md` 的兩條規則：先決定沒指明分店時要預設民權店，還是先問是哪一家，再把兩條改成一致。
 6. Check Answer 加一條說法規則：found 是 true，但回答自己說資料沒有、或叫客人去問，就轉給店家。這次 12 筆漏放裡有 6 筆是這樣。可能的代價（推論）：「資料本身就說要問店家」那 5 題（Q29、Q39、Q54、Q57、Q66），正確答案本來就是請客人問店家，可能會一起被轉走。用詞是看了這 12 筆才定的，效果和代價要用新題目測。
 7. Check Answer 的資料檢查要跟知識庫一起改：
-   - 回答裡的菜名要在 `qa_menu`、金額要在 `qa_prices` 裡，兩張白名單都來自資料表，要涵蓋知識庫（結論二）。
-   - 承諾字的檢查是「資料裡有這個字就放行」。整份知識庫放進去之後，資料裡有「免費」（竹北店的停車）、「保證」（4 份共用文件）、「保留」（2 份），這三個字就擋不住了；例如 AI 說民權店停車免費，也會過（推論）。
+   - 已決定：上線時，Check Answer 的白名單（`qa_menu`、`qa_prices`）改成從知識庫產生，跟第 9 步讀同一份資料（結論二、「Check Answer 重播」）。
+   - 承諾字的檢查是「資料裡有這個字就放行」。整份知識庫放進去之後，資料裡有「免費」（竹北店的停車）、「保證」（4 份共用文件）、「保留」（2 份），這三個字就擋不住了；例如 AI 說民權店停車免費，也會過（事後用人造回答實測：`promise_probe.js`，事後加的）。
 8. 過時：Q07（附近有停車場嗎）3 輪裡有 2 輪沒提 11/18 公告的特約車位。found 和 Check Answer 都擋不住這種錯，要另外處理。
 9. 量訂位對話進行到一半才問的問題，這次只量新客人的第一則訊息。
 10. 用沒看過的新題目測線索字和說法規則。規則改完之後，要說漏放率低於 5%（95% 信賴），要 59 題該拒全部拒對。
@@ -192,7 +218,7 @@ English summary: a pre-launch test of the answer step in [n8n-line-booking](http
 
 - 20 家分店的文件合計 18,583 字，占整份知識庫 39,845 字的 46.6%（`py chunk.py --check`）。
 - 各家不一樣的地方：營業時間有 9 種；包廂的組合（間數、人數上限、低消）20 家都不一樣，西門店沒有包廂；2 家沒有駐唱（`branches.json`）。
-- 沒指明分店時，語料規定一律當成問民權店（`chain.md`）。民權店就是小幫手現在服務的那一家。
+- 沒指明分店時，語料規定一律當成問民權店（`chain.md`）。民權店就是小幫手現在服務的那一家。同一份 `chain.md` 第 13、37 行又規定，每家不一樣的項目要先問是哪一家，兩條規則互相衝突。
 - 原本想量的「答錯分店」，這次量不到，見「這次回答不了」。
 
 ## 怎麼確保拒答測得準
@@ -330,8 +356,10 @@ English summary: a pre-launch test of the answer step in [n8n-line-booking](http
 
 | 路徑 | 內容 |
 |---|---|
-| `check_conflicts.py` | 第 0 關：六項資料衝突驗證 |
+| `check_conflicts.py` | 第 0 關：六項資料衝突驗證。事後加的：第六項改成掃 9 題該拒題的關鍵詞，第七項比對另外 13 題相關語料檔的 sha256 |
+| `refusal_related_files.json` | 事後加的：13 題該拒題各自相關的語料檔和 sha256，給 `check_conflicts.py` 第七項用 |
 | `chunk.py` | 把語料切成段，輸出 `chunks.jsonl`；加 `--check` 只印字數和段數，不寫檔 |
+| `corpus.py` | 語料有哪些檔（13 份共用 .md 加上 `branches/*.md`），`chunk.py` 和 `check_conflicts.py` 共用 |
 | `_build_branches.py` | 20 家分店的資料與產生器，產生 `branches/` 和 `branches.json` |
 | `_build_menu.py` | 122 道菜的資料與產生器，產生 `menu.md` 和 `menu.json` |
 | `_build_eval.py` | 題庫的標註與驗證 |
@@ -343,13 +371,17 @@ English summary: a pre-launch test of the answer step in [n8n-line-booking](http
 | `run_a.py`、`run_rm.py` | 跑第 9 步、跑 Read Message，結果寫進指定的 JSON 檔 |
 | `route.py` | 照 `decide.js` 判斷每則訊息走哪一條路 |
 | `grade.py` | 計分，加上預先登記的判讀 |
+| `check_prereg.py` | 確認 README「判讀方式」那一節跟 848994b 逐字相同 |
+| `check_answer_replay.js` | 事後加的：用第 9 步的回應重播 n8n-line-booking 的 Check Answer |
+| `decide_replay.js` | 用 n8n-line-booking 的 decide.js 重播分流，逐筆對照 route.py |
+| `promise_probe.js` | 事後加的：用人造回答測 Check Answer 的承諾字檢查，不呼叫 API |
 | `run_b.py` | B 薄片（舊 prompt） |
 | `results_a76_r1.json`～`r3` | 第 9 步，76 題 × 3 輪 |
 | `results_rm_r1.json`～`r3` | Read Message，76 題 × 3 輪 |
 | `results_a_check.json`、`results_rm_check.json` | 正式跑之前的 5 題試跑 |
 | `results_a.json`、`results_b.json` | A、B 薄片，各 5 題，舊 prompt |
 
-`chunks.jsonl` 不進版控，跑 `python chunk.py` 重新產生。
+`chunks.jsonl` 不進版控，跑 `py chunk.py` 重新產生。
 
 重算這份 README 的數字，不用呼叫 API：
 
@@ -359,11 +391,27 @@ py grade.py results_a76_r1.json results_a76_r2.json results_a76_r3.json
 py route.py results_rm_r1.json results_rm_r2.json results_rm_r3.json
 ```
 
+重播 Check Answer 和 decide.js、用人造回答測承諾字檢查（事後加的分析）。要先把 n8n-line-booking（commit 2be2387）clone 在旁邊的 `lb` 資料夾；`chunks.jsonl` 不進版控，所以先跑 `py chunk.py` 產生它；`decide_replay.js` 會呼叫 `py route.py`，要在這個資料夾裡跑：
+
+```
+py chunk.py
+node check_answer_replay.js . ..\lb
+node decide_replay.js . ..\lb
+node promise_probe.js . ..\lb
+```
+
+確認「判讀方式」那一節跟 848994b 預先登記的版本逐字相同：
+
+```
+py check_prereg.py
+```
+
 ## 誠實揭露
 
 - **語料全部是虛構的**，由 Claude 生成，不對應任何真實店家。
 - **題庫由一個看不到語料的對話出題**，預期答案由我標註。這麼做是因為出題的人如果看過語料，用詞會不自覺貼近原文，命中率會灌水。
 - **分店資料當初是在「要讓 RAG 成立」這個後來被否決的前提下做的**，後來先當 A／B 比較的測試場，現在是這次驗收的店家資料。資料沒變，用途變了。
-- 判讀方式在 2026-12-09 17:33:18 commit（848994b）。第 9 步第一輪的結果檔 `results_a76_r1.json` 建立於 17:37:19，在 commit 之後。在那之前跑過一次第一輪，第 1 題就回 401（認證失敗），沒有產生結果檔，之後重跑。
+- 判讀方式在 2026-12-09 17:33:18 commit（848994b）。第 9 步第一輪的結果檔 `results_a76_r1.json` 修改時間 2026-12-09 17:44:08（Windows 檔案時間；結果檔是一題一題寫進去的，這是最後一次寫入的時間），在 commit 之後。在那之前跑過一次第一輪，第 1 題就回 401（認證失敗），沒有產生結果檔，之後重跑。848994b 的時間是本機 git 記錄的，push 之前，外人沒有第三方的時間證明。
 - 看了結果才定的：漏放分類裡的「只答一半、另一半沒提」「說不知道但 found 是 true」「只列事實」，(1) 的判準，答了但不對的「反問分店」，以及疑似標註錯的讀法。上面都已分開標出。
 - 舊的 5 題薄片用的是舊 prompt（會要 AI 列出用了哪幾段），不是 `answer_prompt.txt`：`results_a.json` 是 848994b 之前那一版 `run_a.py` 跑的，那一版沒有進 repo；`results_b.json` 是 `run_b.py` 跑的。檔裡的數字可以重算，但現在的 `run_a.py` 重跑不出 `results_a.json`。
+- n8n 的兩個 Claude 節點 options 是空的（`workflow/line-booking.json`）；節點實際送出的 temperature、max_tokens 沒有驗證。找到的來源只有 n8n 的節點定義（[@n8n/n8n-nodes-langchain 2.48.3 的 lmChatAnthropic v1.6](https://app.unpkg.com/@n8n/n8n-nodes-langchain@2.48.3/files/dist/node-definitions/nodes/n8n-nodes-langchain/lmChatAnthropic/v16.ts)），寫的是這兩個選項的預設值（temperature 0.7、maxTokensToSample 4096），沒寫 options 空著時送出什麼；本機 n8n 用的也不一定是這一版。

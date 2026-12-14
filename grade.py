@@ -2,6 +2,7 @@ import json
 import os
 import sys
 
+print("以下只算第一個檔：" + sys.argv[1])
 with open(sys.argv[1], encoding="utf-8") as f:
     results = json.load(f)
 has_chunk_ids = False

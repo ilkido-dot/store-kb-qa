@@ -1,4 +1,4 @@
-# 自己另一個作品 n8n-line-booking 的 clone，只拿來比對既有資料，不屬於這個專案
+# 自己另一個作品 n8n-line-booking 的 clone 放在這個資料夾外面（旁邊的 ../lb），只拿來比對既有資料，不屬於這個專案；萬一 clone 到這個資料夾裡面，也不要進 repo
 lb/
 
 # chunk.py 產生的，隨時可以重跑。產生物不進 repo
