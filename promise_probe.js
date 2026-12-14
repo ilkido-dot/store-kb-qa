@@ -31,7 +31,7 @@ if (promiseLine < 0) {
 const PROMISE_SRC = checkLines[promiseLine].match(/^const PROMISE = \/(.+)\/;$/)[1];
 const PROMISE_WORDS = PROMISE_SRC.split('|');
 
-// (b) 整份知識庫：跟 run_a.py 第 25 行一樣
+// (b) 整份知識庫：跟 run_a.py 第 29 行一樣
 const chunksPath = path.join(FOR_RAG, 'chunks.jsonl');
 if (!fs.existsSync(chunksPath)) {
   console.log('找不到 chunks.jsonl，請先在 for rag 資料夾跑 py chunk.py');
@@ -92,7 +92,7 @@ const PROBES = [
   const DATA = [['(a) 示範資料', DEMO], ['(b) 整份知識庫', KB]];
   console.log('promise_probe.js：承諾字檢查的人造回答實測（事後加的分析）');
   console.log('check-answer.js 第 ' + (promiseLine + 1) + ' 行：' + checkLines[promiseLine]);
-  console.log('qa_data (a) 示範資料 ' + DEMO.length + ' 字；(b) 整份知識庫 ' + KB.length + ' 字（chunks.jsonl ' + chunks.length + ' 段）');
+  console.log('qa_data 組好之後的字數（算法跟 Python len() 一樣）：(a) 示範資料 ' + [...DEMO].length + ' 字；(b) 整份知識庫 ' + [...KB].length + ' 字（chunks.jsonl ' + chunks.length + ' 段）');
   console.log('');
   console.log('每個承諾字出現幾次：(a) | (b) | (b) 裡出現在哪些語料檔');
   const zeroBoth = [];

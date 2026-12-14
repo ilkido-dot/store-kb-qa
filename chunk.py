@@ -137,6 +137,7 @@ def main() -> int:
     print(f"字數：最短 {min(c['chars'] for c in all_chunks)}、"
           f"最長 {max(c['chars'] for c in all_chunks)}、"
           f"平均 {sum(c['chars'] for c in all_chunks) // len(all_chunks)}")
+    print(f"{len(all_chunks)} 段的 text 欄位合計 {sum(c['chars'] for c in all_chunks):,} 字（len）")
     print(f"超過 {LONG} 字：{len(long_ones)} 段" +
           (f" → {long_ones}" if long_ones else ""))
     print(f"低於 {SHORT} 字：{len(short_ones)} 段" +

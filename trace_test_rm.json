@@ -1,0 +1,76 @@
+[
+ {
+  "id": "Q01",
+  "question": "你們幾點開？",
+  "parsed": {
+   "intent": "question",
+   "has_question": false,
+   "date_kind": "none",
+   "date_offset": null,
+   "week": null,
+   "weekday": null,
+   "year": null,
+   "month": null,
+   "day": null,
+   "hour": null,
+   "minute": null,
+   "period": null,
+   "people": null,
+   "name": null,
+   "phone": null,
+   "pick": null,
+   "topics": [
+    "hours"
+   ],
+   "room_type": null
+  },
+  "raw": "```json\n{\n  \"intent\": \"question\",\n  \"has_question\": false,\n  \"date_kind\": \"none\",\n  \"date_offset\": null,\n  \"week\": null,\n  \"weekday\": null,\n  \"year\": null,\n  \"month\": null,\n  \"day\": null,\n  \"hour\": null,\n  \"minute\": null,\n  \"period\": null,\n  \"people\": null,\n  \"name\": null,\n  \"phone\": null,\n  \"pick\": null,\n  \"topics\": [\"hours\"],\n  \"room_type\": null\n}\n```",
+  "stop_reason": "end_turn",
+  "thinking": "",
+  "input_tokens": 2423,
+  "output_tokens": 234,
+  "cost_usd": 0.0003593,
+  "started_at": "2026-12-14T22:06:05+08:00",
+  "latency_s": 1.397,
+  "response_id": "msg_011Ci1kFzesVU81KiJ52qpN1",
+  "response_model": "claude-haiku-5-5",
+  "prompt_sha256": "ce42fea91564a9848d39592f425411e657ca87fbfa3f97a3701e9b2f326285fb"
+ },
+ {
+  "id": "Q15",
+  "question": "可以帶狗去嗎",
+  "parsed": {
+   "intent": "question",
+   "has_question": false,
+   "date_kind": "none",
+   "date_offset": null,
+   "week": null,
+   "weekday": null,
+   "year": null,
+   "month": null,
+   "day": null,
+   "hour": null,
+   "minute": null,
+   "period": null,
+   "people": null,
+   "name": null,
+   "phone": null,
+   "pick": null,
+   "topics": [
+    "other"
+   ],
+   "room_type": null
+  },
+  "raw": "```json\n{\n  \"intent\": \"question\",\n  \"has_question\": false,\n  \"date_kind\": \"none\",\n  \"date_offset\": null,\n  \"week\": null,\n  \"weekday\": null,\n  \"year\": null,\n  \"month\": null,\n  \"day\": null,\n  \"hour\": null,\n  \"minute\": null,\n  \"period\": null,\n  \"people\": null,\n  \"name\": null,\n  \"phone\": null,\n  \"pick\": null,\n  \"topics\": [\"other\"],\n  \"room_type\": null\n}\n```",
+  "stop_reason": "end_turn",
+  "thinking": "",
+  "input_tokens": 2426,
+  "output_tokens": 275,
+  "cost_usd": 0.00038009999999999997,
+  "started_at": "2026-12-14T22:06:06+08:00",
+  "latency_s": 1.724,
+  "response_id": "msg_011Ci1kG5xcLMzvWPYtXVb4K",
+  "response_model": "claude-haiku-5-5",
+  "prompt_sha256": "ce42fea91564a9848d39592f425411e657ca87fbfa3f97a3701e9b2f326285fb"
+ }
+]

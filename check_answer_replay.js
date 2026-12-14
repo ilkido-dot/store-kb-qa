@@ -23,7 +23,7 @@ const STORE = JSON.parse(fs.readFileSync(path.join(LB, 'test-data', 'store-data.
 const read = f => JSON.parse(fs.readFileSync(path.join(FOR_RAG, f), 'utf8'));
 const FILES = ['results_a76_r1.json', 'results_a76_r2.json', 'results_a76_r3.json'];
 
-// 知識庫：跟 run_a.py 第 25 行一樣，每段前面加上 [段落 id]
+// 知識庫：跟 run_a.py 第 29 行一樣，每段前面加上 [段落 id]
 const chunksPath = path.join(FOR_RAG, 'chunks.jsonl');
 if (!fs.existsSync(chunksPath)) {
   console.log('找不到 chunks.jsonl，請先在 for rag 資料夾跑 py chunk.py');
@@ -99,7 +99,7 @@ async function checkAnswer(rec, wl) {
   const B = await tableWhitelist();
   const C = kbWhitelist();
   console.log('check_answer_replay.js：Check Answer 重播（事後加的分析）');
-  console.log('知識庫：chunks.jsonl ' + chunks.length + ' 段，' + KB.length + ' 字（qa_data，B、C 都用這一份）');
+  console.log('知識庫：chunks.jsonl ' + chunks.length + ' 段；qa_data 組好之後 ' + [...KB].length + ' 字（算法跟 Python len() 一樣，B、C 都用這一份）');
   console.log('白名單 B（資料表）：菜名 ' + B.menu.length + ' 道、金額 ' + new Set(B.prices).size + ' 個');
   console.log('白名單 C（知識庫）：菜名 ' + C.menu.length + ' 道、金額 ' + C.prices.length + ' 個');
 

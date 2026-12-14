@@ -1,0 +1,46 @@
+[
+ {
+  "id": "Q01",
+  "question": "你們幾點開？",
+  "parsed": {
+   "found": true,
+   "answer": "民權店每天 11:00 開始營業，營業到 23:00，全年無休，只有農曆春節期間會另行公告喔。想問其他分店的營業時間，請告訴我店名。",
+   "dishes": [],
+   "performers": []
+  },
+  "raw": "{\"found\": true, \"answer\": \"民權店每天 11:00 開始營業，營業到 23:00，全年無休，只有農曆春節期間會另行公告喔。想問其他分店的營業時間，請告訴我店名。\", \"dishes\": [], \"performers\": []}",
+  "stop_reason": "end_turn",
+  "thinking": "",
+  "input_tokens": 51483,
+  "output_tokens": 345,
+  "cost_usd": 0.0053208000000000005,
+  "started_at": "2026-12-14T22:05:34+08:00",
+  "latency_s": 2.641,
+  "response_id": "msg_011Ci1kDjBeDwykuoqMFCa9t",
+  "response_model": "claude-haiku-5-5",
+  "prompt_sha256": "7479663c34dddb2372cfeae17322bc9582c97d9aa1c48280f99daefa6fe735f8",
+  "chunks_sha256": "7147414369c9c432d37c5df47e7c880b9df0cc2048f47791f71b9d382012dfd0"
+ },
+ {
+  "id": "Q15",
+  "question": "可以帶狗去嗎",
+  "parsed": {
+   "found": false,
+   "answer": "",
+   "dishes": [],
+   "performers": []
+  },
+  "raw": "{\"found\": false, \"answer\": \"\", \"dishes\": [], \"performers\": []}",
+  "stop_reason": "end_turn",
+  "thinking": "",
+  "input_tokens": 51486,
+  "output_tokens": 86,
+  "cost_usd": 0.0051916,
+  "started_at": "2026-12-14T22:05:37+08:00",
+  "latency_s": 1.071,
+  "response_id": "msg_011Ci1kDuZUdT4hhtKcayVTt",
+  "response_model": "claude-haiku-5-5",
+  "prompt_sha256": "7479663c34dddb2372cfeae17322bc9582c97d9aa1c48280f99daefa6fe735f8",
+  "chunks_sha256": "7147414369c9c432d37c5df47e7c880b9df0cc2048f47791f71b9d382012dfd0"
+ }
+]
