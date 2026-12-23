@@ -10,7 +10,11 @@ with open("../lb/test-data/store-data.json", encoding="utf-8") as f:
 
 print("分店數：", len(branches))
 print("store 的鍵：", list(store.keys()))
+fails = []  # 不符的項目；最後有任何一項就 sys.exit(1)
+
 print("檢查4 表演筆數：", len(store["performances"]), "（應為 102）")
+if len(store["performances"]) != 102:
+    fails.append("檢查4")
 
 minquan = None
 for b in branches:
@@ -25,6 +29,8 @@ for item in store["store_info"]:
 print("檢查1 branches：", minquan["hours"])
 print("檢查1 store_info：", store_hours)
 print("檢查1 包含關係：", minquan["hours"] in store_hours)
+if minquan["hours"] not in store_hours:
+    fails.append("檢查1")
 
 store_perf = None
 for item in store["store_info"]:
@@ -32,7 +38,9 @@ for item in store["store_info"]:
         store_perf = item["value"]
 
 print("檢查5 表演說明：", store_perf)
-print("檢查5 有提到週一：", "週一" in store_perf)  
+print("檢查5 有提到週一：", "週一" in store_perf)
+if "週一" not in store_perf:
+    fails.append("檢查5")
 
 with open("../lb/nodes/decide.js", encoding="utf-8") as f:
     js_lines = f.readlines()
@@ -88,6 +96,8 @@ for qid, word in REFUSAL_WORDS:
 for word in ["牛", "寵物"]:
     print("檢查6", word, "出現", all_text.count(word), "次")
 print("檢查6 表裡的詞不是 0 次的：", len(not_zero), not_zero, "（應為 0）")
+if not_zero:
+    fails.append("檢查6")
 
 with open("menu.json", encoding="utf-8") as f:
     menu = json.load(f)
@@ -110,6 +120,8 @@ for old in store["menu"]:
             bad = bad + 1
 
 print("檢查3 既有 12 道，不符處：", bad, "（應為 0）")
+if bad != 0:
+    fails.append("檢查3")
 
 # 第七項：另外 13 題（語料有相關內容、多件式）記下每題相關的語料檔和 sha256，
 # 在 refusal_related_files.json。sha256 是把 CRLF 換成 LF 之後算的，換一台電腦 clone 不會誤報。
@@ -139,6 +151,8 @@ for name in listed:
     if name not in corpus_names:
         not_corpus.append(name)
 print("檢查7 對照檔列了、但不是語料的檔：", not_corpus, "（應為 []）")
+if not_corpus:
+    fails.append("檢查7 不是語料")
 
 if "--save-sha" in sys.argv:
     related["sha256_lf"] = {}
@@ -164,3 +178,8 @@ if changed:
                 hit.append(name)
         if hit:
             print("檢查7 要人工重看標註：", qid, hit)
+    fails.append("檢查7 內容變了")
+
+# 檢查2 只印出 decide.js 的 ROOMS 給人看，沒有判斷條件，不算進結束碼。
+print("結果：", "全部符合" if not fails else f"不符 {len(fails)} 項 {fails}", "（檢查2 只印出，不判斷）")
+sys.exit(1 if fails else 0)

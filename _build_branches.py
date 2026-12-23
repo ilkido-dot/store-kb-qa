@@ -103,8 +103,9 @@ def chunks_for(b: dict) -> list[tuple[str, str]]:
     walk = f"，步行約 {b['walk']} 分鐘" if b["walk"] else ""
     out.append((f"{n} 地址",
                 f"{n}位於{where}。最近的車站是{b['station']}{walk}。"))
+    closed = b["closed"] if b["closed"] == "全年無休" else f"{b['closed']}公休"
     out.append((f"{n} 營業時間",
-                f"{n}每天 {b['hours']}，{b['closed']}。"
+                f"{n}每天 {b['hours']}，{closed}。"
                 f"廚房最後點餐為打烊前一小時，飲料與甜點為打烊前 30 分鐘。"))
     out.append((f"{n} 可訂位時段",
                 f"{n}的可訂位入座時間為營業時間開始到打烊前兩小時，"

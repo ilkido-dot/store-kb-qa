@@ -6,7 +6,7 @@
 2. 怎麼量：76 題（該答 54、該拒 22）在第 9 步各跑 3 輪，照 848994b 預先登記的判讀方式算（`grade.py`）；前面的分流也跑 3 輪，共 228 筆（`route.py`）。
 3. 主要結果：漏放 5／22 題（任一輪就算）、誤拒每輪依序 1、2、3／54（`grade.py`）；分流有 62 筆走模板、7 筆沒接住（`route.py`）。事後加的 Check Answer 重播：白名單只有資料表的 12 道菜時，誤拒每輪變成 17、15、18／54；白名單改從知識庫產生，第 9 步漏放的 12 筆一筆都沒擋到（`check_answer_replay.js`）。
 4. 撐得起、撐不起：撐得起「found 不能單獨決定要不要回答」（`grade.py`），和「白名單沒跟著知識庫改，正確答案會被擋掉」（事後加的，`check_answer_replay.js`）；撐不起上線後的漏放率，因為題庫是模擬訊息，該拒只有 22 題（`grade.py`）。
-5. 怎麼重跑：照下面「重算」那一節跑 `py grade.py`、`py route.py`、`node check_answer_replay.js`，上面的數字都由這三支程式印出。
+5. 怎麼重跑：照下面「重算」那一節跑 `py grade.py`、`py route.py`、`node check_answer_replay.js`，上面的數字都由這三支程式印出。v1 的數字在標籤 `v1` 上重跑；語料改了以後，從 HEAD 重跑會得到不同的字數，見「v2（進行中）」。
 
 English summary: a pre-launch test of the answer step in [n8n-line-booking](https://github.com/ilkido-dot/n8n-line-booking), a LINE booking assistant, using a 20-branch knowledge base. Over 76 questions × 3 runs, 5 of the 22 questions it should have passed to the store were answered in one or more runs, and 1, 2 and 3 of the 54 answerable questions were passed to the store in the three runs. In a post-hoc replay of the assistant's answer checker (Check Answer) on the same responses, keeping the 12-dish whitelist from the store's data tables would pass 17, 15 and 18 of the 54 answerable questions to the store in the three runs; building the whitelist from the knowledge base keeps that at 1, 2 and 3, but the checker then blocks none of the 5 questions that were answered when they should not have been. The rest of this README is in Traditional Chinese.
 
@@ -210,6 +210,43 @@ English summary: a pre-launch test of the answer step in [n8n-line-booking](http
    - 題庫 83 題（計分 76、不計分 7）裡，沒有一題提到中和、南港、天母（用程式搜 `questions.json`）。
    - 這輪不改語料。
 
+## v2（進行中）
+
+這一節記 v2 第 1 階段改了什麼、用哪支程式量、量的範圍。這一節以外的內容和數字都是 v1 的；v1 的數字在標籤 `v1`（f97550d）上重跑。
+
+這一階段改了什麼：
+
+- 公休：中和店、南港店、天母店的分店文件第 7 行補上「公休」，例如天母店從「每週一」改成「每週一公休」。改的是產生器 `_build_branches.py`，再重新產生 `branches/`；20 家裡只有這 3 家的文件變了，`branches.json` 沒變。（「下一步」第 13 項）
+- `chain.md` 統一成預設民權店：第 13、37 行原本要 AI 先問是哪一家，改成跟第 4 行一致：客人沒有指明分店，就視為詢問民權店，用民權店的資料回答；有指明分店，就用那一家的資料回答。（「下一步」第 5 項）
+  - `chain.md` 改了之後，v1 的「反問分店」那 10 筆，在 v2 會不會變，要等第 3 階段的對照組才知道。
+- `check_conflicts.py` 的結束碼：七項裡任何一項不符，就 `sys.exit(1)`；全部符合是 0。第二項只印出 `decide.js` 的 ROOMS 給人看，沒有判斷條件，不算進結束碼。（「下一步」第 11 項）
+- 語料清單外的 .md 會報錯：`corpus.py` 加了 `EXCLUDED`，列出刻意不算語料的 `ABSENT.md`、`README.md`。根目錄出現沒列在 `SHARED`、也沒列在 `EXCLUDED` 的 .md，`chunk.py` 和 `check_conflicts.py` 都會報錯停下。（「下一步」第 12 項的後半；前半「第七項不會提醒新增的語料檔」還沒改）
+- 補公休、改 `chain.md` 之後，`check_conflicts.py` 第七項列出 Q31、Q55、Q60、Q62、Q64、Q65 要重看標註。人工重看後，六題都不改，再跑 `check_conflicts.py --save-sha` 重寫 `refusal_related_files.json` 的 sha256。`questions.json` 沒改。
+
+用哪支程式量、量的範圍：在作者電腦上的 Linux VM 跑（Ubuntu 22.04.5 LTS、Python 3.10.12、node v22.24.0），`py` 換成 `python3`、`..\lb` 換成 `../lb`，跑了下面 8 個指令，結束碼都是 0（`decide_replay.js` 這次沒跑）。這一階段沒有呼叫 API：`grade.py`、`route.py` 讀的是 v1 存下的結果檔（第 9 步、Read Message 各 76 題 × 3 輪），`check_answer_replay.js` 重播的也是同一批第 9 步回應。
+
+```
+python3 chunk.py --check
+python3 chunk.py
+python3 check_conflicts.py
+python3 check_prereg.py
+node check_answer_replay.js . ../lb
+node promise_probe.js . ../lb
+python3 grade.py results_a76_r1.json results_a76_r2.json results_a76_r3.json
+python3 route.py results_rm_r1.json results_rm_r2.json results_rm_r3.json
+```
+
+| 項目 | v1 | v2 | 哪支程式印的、範圍 |
+|---|---|---|---|
+| 原始 .md 字數 | 39,845 | 39,876 | `python3 chunk.py --check` 印的「合計」：33 份語料 .md（13 份共用＋20 家分店），Python `len()` |
+| 其中 20 家分店的文件 | 18,583 | 18,589 | 同一行印的「分店」 |
+| 段數 | 708 | 708 | `python3 chunk.py --check` |
+| 708 段的 `text` 欄位合計 | 35,202 | 35,233 | `python3 chunk.py --check` |
+| 組好的 `qa_data` | 47,544 | 47,575 | `node check_answer_replay.js . ../lb`；`node promise_probe.js . ../lb` 印的 (b) 也是這個數 |
+
+- `grade.py`、`route.py`、`check_answer_replay.js`、`promise_probe.js` 印出的其他結果，都跟 v1 一樣（漏放、誤拒、分流筆數、Check Answer 擋下的筆數、承諾字的次數和人造回答的結果）。
+- `check_conflicts.py` 七項全部符合，結束碼 0。`check_prereg.py`：「判讀方式」那一節跟 848994b 逐字相同。
+
 ## 費用
 
 | | 金額 | 怎麼來的 |
@@ -404,6 +441,8 @@ English summary: a pre-launch test of the answer step in [n8n-line-booking](http
 | `results_a.json`、`results_b.json` | A、B 薄片，各 5 題，舊 prompt |
 
 `chunks.jsonl` 不進版控，跑 `py chunk.py` 重新產生。
+
+v1 的數字在標籤 `v1` 上重跑：先 `git checkout v1`，再跑下面的指令。在 HEAD 上跑，字數會是 v2 的，見「v2（進行中）」。
 
 重算這份 README 的數字，不用呼叫 API：
 
