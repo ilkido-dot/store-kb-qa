@@ -14,6 +14,8 @@ PRICE_IN = 0.10 / 1000000
 PRICE_OUT = 0.50 / 1000000
 
 # prompt 是 n8n 第 1 步 Read Message 的原文（rm_prompt.txt），客人當成新客人；temperature、thinking 不設定，跟 n8n 一樣
+# 用法：py run_rm.py <結果檔> [--prompt <prompt 檔>] [題號 ...]
+#   --prompt：改用別的 prompt 檔（v2 第 2、3 項量新 prompt 用）；不給就用 rm_prompt.txt，跟 v1 一樣
 
 out = sys.argv[1]
 if os.path.exists(out):
@@ -23,8 +25,21 @@ if os.path.exists(out):
 with open("questions.json", encoding="utf-8") as f:
     questions = json.load(f)
 
-if len(sys.argv) > 2:
-    pick = sys.argv[2:]
+args = sys.argv[2:]
+prompt_file = "rm_prompt.txt"
+if "--prompt" in args:
+    i = args.index("--prompt")
+    if i + 1 >= len(args):
+        print("--prompt 後面要接 prompt 檔名，停止")
+        sys.exit()
+    prompt_file = args[i + 1]
+    args = args[:i] + args[i + 2:]
+if not os.path.isfile(prompt_file):
+    print("找不到 prompt 檔", prompt_file, "，停止")
+    sys.exit()
+
+if len(args) > 0:
+    pick = args
 else:
     pick = []
     for x in questions:
@@ -32,11 +47,11 @@ else:
             pick.append(x["id"])
 print("要跑的題數：", len(pick))
 
-with open("rm_prompt.txt", encoding="utf-8") as f:
+with open(prompt_file, encoding="utf-8") as f:
     template = f.read()
 for p in ["{{ $json.known }}", "{{ $json.asked_label }}", "{{ $json.booked_label }}", "{{ $json.text }}"]:
     if p not in template:
-        print("rm_prompt.txt 裡找不到佔位符", p, "，停止")
+        print(prompt_file, "裡找不到佔位符", p, "，停止")
         sys.exit()
 
 # 開跑時記下這次用的檔案的 sha256，每一筆結果都帶著，之後查得到是哪一版跑的。
@@ -46,8 +61,8 @@ def sha256_lf(path):
         return hashlib.sha256(f.read().replace(b"\r\n", b"\n")).hexdigest()
 
 
-prompt_sha256 = sha256_lf("rm_prompt.txt")
-print("rm_prompt.txt sha256：", prompt_sha256)
+prompt_sha256 = sha256_lf(prompt_file)
+print(prompt_file, "sha256：", prompt_sha256)
 
 client = anthropic.Anthropic()
 results = []

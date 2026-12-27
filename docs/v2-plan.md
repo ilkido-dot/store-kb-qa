@@ -190,6 +190,96 @@ lb 的 commit，n8n 對話交回內容第 2 節，原文：「hash：1259d51a2f6
 - 「0afef7bd（第 7 項）在 2026-12-25 00:44:56 發布。」
 - 「64f41cd2（第 6 項）在 2026-12-27 18:33:54 發布，是現在的上線版，內容跟 1259d51 的 workflow/line-booking.json 一致。」
 
+### 2026-12-27　第 2、3 項（改 Read Message 的 prompt）：決定和量測計畫
+
+這一節是付費量測之前寫好的：寫進 repo 的時候，用新 prompt 重跑 76 題 × 3 輪的 Read Message 還沒有跑，下面的停損條件和要報的內容都是事先定的。
+
+第 1 關的計畫是 Claude 寫的（12/27 18:58 MIUHU 要求的內容），MIUHU 12/27 19:22 的回覆，原文：
+
+- 「第 2、3 項一起改，decide.js 防呆先擱著。」
+- 「rm_prompt_item23.txt 第 18 行，「用問句提出的請求」範圍太寬：請店家幫忙、但不是訂位／取消／改期的請求，照字面會變成不算問題。這句改成：「用問句提出的訂位、取消、改期請求（例如「可以幫我改…嗎」），是要我們做事，照上面的 booking、cancel、change 判斷，不算問問題；其他請店家幫忙，或問能不能做某件事的問句，都算問題。」」
+- 「付費量測等我看過第 2 關再跑。」
+
+12/27 19:22 也要 Claude 先確認 Grade 不比對 has_question，再把 has_question 的對照和停損加進第 4 關。Claude 讀程式確認過：nodes/grade.js 第 7～22 行只比對 action、intent、missing、errors、booking、reply_has、reply_not、reply_any、push；test-data/test-messages.json 76 則的 expect 都沒有 has_question。
+
+MIUHU 12/27 21:33 第 2 關收驗通過，要 Claude 把第 2 關的程式放進 repo，原文有一句：「不要跑 run_rm.py。」付費量測由 MIUHU 自己跑。
+
+為什麼一起改（Claude 的理由，MIUHU 同意一起改）：兩項改同一段 prompt、共用「什麼算問題」的定義；改 prompt 會讓 228 筆輸出整批變，分開量也拆不開；has_question 只在 intent 是 booking 時影響路徑，intent 的變化看得到，結果出來分得出是哪條規則造成的。
+
+為什麼是 prompt 的問題：v1 沒接住的 7 筆（Q29 r1、r3，Q42 r1～r3，Q54 r2、r3），topics 都有標主題，has_question 卻是 false，或 intent 被讀成 other。decide.js 第 569 行只看 has_question，第 546～547 行遇到 other 回招呼語。decide.js 的防呆（topics 不是空的就當有問題）先擱著。
+
+第 2 關加的東西：rm_prompt_item23.txt（新 prompt，sha256 6b584a9278f666c7007425de3d9fea92384fdd3950be1d60f838c57c6fcc3cc1；rm_prompt.txt 不動）、run_rm.py 的 `--prompt`、pipeline_replay.js 的 `--rm-files`。不給這兩個選項的時候，行為跟以前一樣（第 2 關在雲端用假的 API 和 docs/v2_item6_after.txt 驗過）。
+
+以下照第 1 關計畫的原文放（Claude 寫、MIUHU 第 2 關收驗通過；「你」指 MIUHU；本機路徑換掉）。
+
+#### 指令和費用
+
+```
+2. 指令（Windows PowerShell 5.1，一行一個，在 for rag 資料夾；金鑰照你平常的方式設定，我不碰）：
+   cd "〔for rag 資料夾的路徑〕"
+   py run_rm.py results_rm_item23_slice.json --prompt rm_prompt_item23.txt Q01 Q02 Q03 Q04 Q05
+   （先看薄片，過了停損 A 才跑下面三行）
+   py run_rm.py results_rm_item23_r1.json --prompt rm_prompt_item23.txt
+   py run_rm.py results_rm_item23_r2.json --prompt rm_prompt_item23.txt
+   py run_rm.py results_rm_item23_r3.json --prompt rm_prompt_item23.txt
+
+   結果檔名：results_rm_item23_slice.json、results_rm_item23_r1.json～r3.json。
+   v1 的 results_rm_r1～r3.json 不會被蓋掉：run_rm.py 第 19～21 行碰到已經存在的檔會停下來，而且檔名不同。
+
+3. 估計費用（推論）：
+   - v1 的 Read Message 3 輪實測是 US$0.0992（228 筆，平均每則 input 2,436 token）。
+   - 新 prompt 多 308 字，以 v1 每字約 0.79 token 推算，每則多約 243 token，3 輪多約 US$0.006。
+   - 3 輪估 US$0.10～0.11，薄片 5 則約 US$0.002，合計約 US$0.11。
+   - 這筆用你的 Anthropic 金鑰；n8n 的 39 × 3 另外算（照前兩項約 US$0.09）。
+```
+
+#### 停損條件
+
+```
+4. 跑之前就定好的停損條件（觸發了就停下來貼輸出，不在訓練集上改 prompt 再試）：
+   A. 薄片：5 則裡有任何一則 JSON 失敗、stop_reason 不是 end_turn、prompt_sha256 不是 6b584a9278f666c7007425de3d9fea92384fdd3950be1d60f838c57c6fcc3cc1，或單則費用超過 US$0.00087（v1 平均的 2 倍）。符合任一條，就不跑 3 輪。
+   B. 3 輪合計費用超過 US$0.20，就停。run_rm.py 每題都會印出費用，跑到一半看得到。
+   C. 228 筆裡有任何一筆 JSON 失敗。
+   D. 該拒的 22 題，任何一輪多出 Q04、Q37、Q59、Q65 以外的模板漏放。
+   E. 該答的題裡，v1 三輪都有接住（第 9 步或模板）的題，在新的任何一輪變成沒接住。
+   F. Q29、Q42、Q54 任何一題、任何一輪還是沒接住。這條只停下來報，不再改 prompt；要不要做 decide.js 防呆，由你決定。
+   G. 用 --rm-files 跑的基準對照裡，route.py 和 decide.js 有不一致（結束碼 1）。
+```
+
+#### 跑完要報的
+
+```
+5. 跑完要報的（第 3 關，我在你電腦上跑離線重播，不另外付費）：
+   - 檔頭寫明：這是訓練集上的結果。規則是看了 v1 這 3 題沒接住才寫的，76 題上的改善不能當成規則在新題目上的效果。
+   - 沒接住的題：每輪的題號，跟 v1 的 7 筆對照。
+   - 每題改前改後的路徑變化（模板／第 9 步／沒接住）：列出 76 題 × 3 輪裡路徑有變的每一筆，寫成「題號 輪 v1 的路 → 新的路」，再附變化的筆數統計。
+   - 模板漏放有沒有變多：該拒 22 題走模板的題號和筆數。v1 是 Q04、Q37、Q59、Q65 三輪都走，共 12 筆。
+   - 整條流程照原本的格式報：白名單 B、C 各自報 9 種配法的最少～最多、任一組配對就算的漏放題號、同輪配同輪的三個數字。
+     第 9 步沿用 v1 的回應，所以是新的 Read Message 配上舊的第 9 步。題目改走第 9 步的那幾筆，回答是 v1 那一輪的第 9 步回應，不是新跑的。
+   - 欄位變化的統計：intent、has_question 跟 v1 不一樣的筆數，好分出是哪條規則造成的。
+```
+
+#### 第 4 關（n8n）的 has_question 對照和停損
+
+```
+- 第 4 關：n8n 對話照規格改 Read Message 節點和 nodes/read-message.prompt.txt。
+  - 改完的內容要跟 rm_prompt_item23.txt 一致（換行不計，workflow 裡的文字前面多一個「=」，跟現在一樣）。
+  - 39 個測試 × 3 輪，照「過」的定義，預期結果不改；每輪費用記下來。
+  - Grade 不看 has_question（已查證：nodes/grade.js 第 7～22 行只比對 action、intent、missing、errors、booking、reply_has、reply_not、reply_any、push；test-data/test-messages.json 76 則的 expect 都沒有 has_question）。所以 39／39 PASS 不代表 has_question 沒被讀錯，規格另外加一項：
+    3 輪跑完，從執行紀錄列出 76 則訊息每一輪 Read Message 的 intent、has_question、topics，跟第 6 項的 3 輪（execution 116～118）逐則對照。舊紀錄如果已經被清掉，就照實寫，不補、不猜。
+  - 停損：沒有問問題的訊息，只要有一輪 has_question 是 true，就停下來問 MIUHU，不能只看 39／39 PASS。
+```
+
+#### 限制
+
+```
+- 76 題全是新客人的第一則訊息，而且全是問題，沒有單純的訂位訊息。prompt 放寬以後，沒問問題的訊息會不會被標成有問題，付費量測量不到。
+- n8n 的 39 個測試也擋不住這件事：Grade 不比對 has_question。只能靠第 4 關從執行紀錄逐則對照 has_question，而且只對照得到 39 個測試裡的 76 則訊息。第 6 項的舊紀錄如果被清掉了，就只剩新的 3 輪可以看，沒有改之前的對照。
+- has_question 被誤判成 true 時，會多接一段回答（模板或第 9 步）。reply_has 照樣可能過，所以從 PASS 看不出來（推論，根據 decide.js 第 569 行和 withAnswer()）。
+- 訂位對話進行到一半才問的問題（第 9 項），這次也量不到。
+- Read Message 每次判斷都可能不同。3 輪看到的結果，只是這 3 輪的結果，不是上下限。
+```
+
 ### 原計畫裡已經被取代或延後的地方
 
 - 第 0 階段「推上 GitHub，推之前等你確認」：12/24 01:16 改成標籤先打在本機、不要 push；MIUHU 12/24 凌晨自己 push 了。

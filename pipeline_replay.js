@@ -9,6 +9,8 @@
 //   --pair 1:2       Read Message 第 1 輪配第 9 步第 2 輪，可以用逗號給好幾組；不給就同輪配同輪
 //   --all-pairs      Read Message 的輪次 × 第 9 步 3 輪，每種配法都算一次，只印彙總
 //   --detail         每一則都印出來
+//   --rm-files a,b,c Read Message 第 1～3 輪改讀這三個結果檔（v2 第 2、3 項量新 prompt 用），第 9 步照舊讀 results_a76_r1～r3.json；
+//                    基準對照的 route.py 也改讀這三個檔。不給就讀 results_rm_r1～r3.json
 // 為什麼要串整條流程：模板路徑的漏放（客人收到 decide.js 套的模板），只看第 9 步量不到。
 // 每一則（題號 × 輪）的流程：
 //   1. 線索字規則（--rule 才有）：客人訊息含任一個線索字（子字串，英文不分大小寫，跟 grade.py 一樣），就轉給店家，不往下走
@@ -30,21 +32,22 @@ const fs = require('fs');
 const path = require('path');
 const { spawnSync } = require('child_process');
 
-const USAGE = '用法：node pipeline_replay.js <for rag 資料夾> <lb 資料夾> [--rule] [--only Q04,Q06] [--rounds 1,2] [--pair 1:2] [--all-pairs] [--detail]';
+const USAGE = '用法：node pipeline_replay.js <for rag 資料夾> <lb 資料夾> [--rule] [--only Q04,Q06] [--rounds 1,2] [--pair 1:2] [--all-pairs] [--detail] [--rm-files a,b,c]';
 const argv = process.argv.slice(2);
 const pos = [];
-const opt = { rule: false, only: null, rounds: null, pairs: null, allPairs: false, detail: false };
+const opt = { rule: false, only: null, rounds: null, pairs: null, allPairs: false, detail: false, rmFiles: null };
 for (let i = 0; i < argv.length; i++) {
   const a = argv[i];
   if (a === '--rule') opt.rule = true;
   else if (a === '--all-pairs') opt.allPairs = true;
   else if (a === '--detail') opt.detail = true;
-  else if (a === '--only' || a === '--rounds' || a === '--pair') {
+  else if (a === '--only' || a === '--rounds' || a === '--pair' || a === '--rm-files') {
     const v = argv[++i];
     if (!v) { console.log(a + ' 後面要接值'); console.log(USAGE); process.exit(2); }
     if (a === '--only') opt.only = v.split(',').map(s => s.trim()).filter(Boolean);
     if (a === '--rounds') opt.rounds = v.split(',').map(s => Number(s.trim()));
     if (a === '--pair') opt.pairs = v.split(',').map(s => s.split(':').map(n => Number(n.trim())));
+    if (a === '--rm-files') opt.rmFiles = v.split(',').map(s => s.trim());
   } else if (a.startsWith('--')) { console.log('不認得的選項：' + a); console.log(USAGE); process.exit(2); }
   else pos.push(a);
 }
@@ -54,6 +57,9 @@ const okRound = n => [1, 2, 3].includes(n);
 if (opt.rounds && !opt.rounds.every(okRound)) { console.log('--rounds 只能是 1、2、3'); process.exit(2); }
 if (opt.pairs && !opt.pairs.every(p => p.length === 2 && p.every(okRound))) { console.log('--pair 要寫成 1:2 這種格式，輪次只能是 1、2、3'); process.exit(2); }
 if (opt.pairs && opt.allPairs) { console.log('--pair 和 --all-pairs 不能一起用'); process.exit(2); }
+if (opt.rmFiles && (opt.rmFiles.length !== 3 || opt.rmFiles.some(f => !f) || new Set(opt.rmFiles).size !== 3)) { console.log('--rm-files 要給三個不同的檔名，用逗號隔開'); process.exit(2); }
+const rmFile = ri => opt.rmFiles ? opt.rmFiles[ri - 1] : 'results_rm_r' + ri + '.json';
+if (opt.rmFiles) for (const f of opt.rmFiles) if (!fs.existsSync(path.join(FOR_RAG, f))) { console.log('找不到 Read Message 結果檔：' + f); process.exit(2); }
 
 const AsyncFunction = Object.getPrototypeOf(async function () {}).constructor;
 const DECIDE = fs.readFileSync(path.join(LB, 'nodes', 'decide.js'), 'utf8');
@@ -194,12 +200,13 @@ const WL_NAME = { B: '白名單 B（資料表的 12 道菜）', C: '白名單 C�
   console.log('線索字規則：' + (opt.rule ? '開（' + Object.keys(CUE).length + ' 類，從 grade.py 的 CUE 讀）' : '關'));
   console.log('配對（Read Message 輪次→第 9 步輪次）：' + pairs.map(([i, j]) => 'r' + i + '→r' + j).join('、'));
   console.log('題目：' + (opt.only ? '只跑 ' + opt.only.join('、') : '76 題計分題'));
+  if (opt.rmFiles) console.log('Read Message 結果檔：' + opt.rmFiles.map((f, i) => 'r' + (i + 1) + ' ' + f).join('、') + '（第 9 步照舊用 results_a76_r1～r3.json）');
   console.log('知識庫：chunks.jsonl ' + chunks.length + ' 段；qa_data ' + [...KB].length + ' 字（算法跟 Python len() 一樣）');
   console.log('白名單 B：菜名 ' + WL.B.menu.length + ' 道、金額 ' + new Set(WL.B.prices).size + ' 個｜白名單 C：菜名 ' + WL.C.menu.length + ' 道、金額 ' + WL.C.prices.length + ' 個');
 
   const results = [];
   for (const [ri, ai] of pairs) {
-    const rmRows = read('results_rm_r' + ri + '.json');
+    const rmRows = read(rmFile(ri));
     const aRows = Object.fromEntries(read('results_a76_r' + ai + '.json').map(x => [x.id, x]));
     for (const x of rmRows) {
       if (!(x.id in shouldAnswer)) continue;
@@ -269,12 +276,13 @@ const WL_NAME = { B: '白名單 B（資料表的 12 道菜）', C: '白名單 C�
   let bad = 0;
   const py = findPython();
   if (!py) { console.log('找不到 py、python3、python，沒辦法跟 route.py 對照'); process.exit(2); }
-  const rt = spawnSync(py, ['route.py', 'results_rm_r1.json', 'results_rm_r2.json', 'results_rm_r3.json'], { cwd: FOR_RAG, encoding: 'utf8' });
+  const rmNames = [1, 2, 3].map(rmFile);
+  const rt = spawnSync(py, ['route.py', ...rmNames], { cwd: FOR_RAG, encoding: 'utf8' });
   if (rt.status !== 0) { console.log('route.py 執行失敗：' + rt.stderr); process.exit(2); }
   const theirPath = {};
   for (const line of rt.stdout.split(/\r?\n/)) {
-    const m = line.match(/^results_rm_r(\d)\.json (Q\d+) (第 9 步|模板|沒接住) /);
-    if (m) theirPath['r' + m[1] + ' ' + m[2]] = m[3];
+    const m = line.match(/^(\S+) (Q\d+) (第 9 步|模板|沒接住) /);
+    if (m && rmNames.includes(m[1])) theirPath['r' + (rmNames.indexOf(m[1]) + 1) + ' ' + m[2]] = m[3];
   }
   const pathDiff = results.filter(r => theirPath['r' + r.ri + ' ' + r.qid] !== r.path).map(r => 'r' + r.ri + ' ' + r.qid);
   console.log('分流跟 route.py：比了 ' + results.length + ' 筆，一致 ' + (results.length - pathDiff.length) + '、不一致 ' + pathDiff.length + (pathDiff.length ? '：' + pathDiff.join('、') : ''));
