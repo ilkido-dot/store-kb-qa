@@ -1,0 +1,518 @@
+store-kb-qa v2 第 2 階段第 2、3 項（改 Read Message 的 prompt）：付費量測之後的離線重播。在 MIUHU 電腦上的 Linux VM 跑，由 Claude 執行；不呼叫 API。
+這是訓練集上的結果：新 prompt 的規則是看了 v1 這 76 題裡 Q29、Q42、Q54 沒接住才寫的，76 題上的變化不能當成規則在新題目上的效果。
+Read Message 用 MIUHU 12/27 跑的 results_rm_item23_r1～r3.json（新 prompt rm_prompt_item23.txt）；第 9 步沿用 v1 的回應 results_a76_r1～r3.json，沒有重跑。題目改走第 9 步的那幾筆，回答是 v1 那一輪的第 9 步回應。
+「沒接住」變少不等於「答對」變多：模板和第 9 步的回答，pipeline_replay.js 只記「回答（沒判對錯）」，有沒有答到問題要看第 7 段逐筆的回覆。
+lb 是 ../lb（1259d51）。lb 工作目錄的檔是 CRLF 換行，下面列出去掉 CR 之後跟 1259d51 裡的檔比對的結果。第 5～7 段用的分析程式放在 VM 的 $HOME/g3（不在 for rag 裡），程式內容印在第 4 段。
+
+===== 系統資訊和版本 =====
+$ date -u
+Sun Dec 27 14:26:47 UTC 2026
+[exit code: 0]
+
+$ grep PRETTY_NAME /etc/os-release
+PRETTY_NAME="Ubuntu 22.04.5 LTS"
+[exit code: 0]
+
+$ python3 --version
+Python 3.10.12
+[exit code: 0]
+
+$ node --version
+v22.24.0
+[exit code: 0]
+
+$ git --version
+git version 2.34.1
+[exit code: 0]
+
+$ git -c core.quotepath=off log -1 --format='%H %s'
+31cff976ca04827f1f0638ffbc089bd842369a11 Add the --prompt and --rm-files options, the new Read Message prompt draft, and the item 2-3 plan
+[exit code: 0]
+
+$ git -c core.quotepath=off -c core.autocrlf=input status --short
+?? docs/v2_item23_after.txt
+?? results_rm_item23_r1.json
+?? results_rm_item23_r2.json
+?? results_rm_item23_r3.json
+?? results_rm_item23_slice.json
+[exit code: 0]
+
+$ git -C ../lb log -1 --format='%H %s'
+1259d51a2f67ddc35498567d9da7ff3553395aa1 Send answers that say the data has nothing to the store (v6)
+[exit code: 0]
+
+$ sha256sum promise_probe.js pipeline_replay.js check_answer_replay.js chunks.jsonl run_rm.py route.py
+4fc6ba31db838a81fe27891abb018af967a555b65a386491734730a857a79d38  promise_probe.js
+b2cb6a44d33e3e93a6145795079147f1e61b28dddf114470f773bf718e6c315b  pipeline_replay.js
+529ea19c9c3876194f769c87f315776db45c011a84f3fad7caba04355769ec7c  check_answer_replay.js
+a0620f1c61ec1b1354382d9e6a93eea00b3f9b4cf7e1519a261fec634aad72e4  chunks.jsonl
+c436b62368199da52ae43a0c052b435595a1dbf83d9af6a1522d7e471a8aa42b  run_rm.py
+8e008fa777bca4a2883460aab75cd57b7c4c4c306b04bac5db8ef9ec517e5e2b  route.py
+[exit code: 0]
+
+$ sha256sum results_rm_item23_slice.json results_rm_item23_r1.json results_rm_item23_r2.json results_rm_item23_r3.json results_rm_r1.json results_rm_r2.json results_rm_r3.json
+17129b59f5f926d4351df918126de17944a00bffb5a4ebec3368d067ff49118e  results_rm_item23_slice.json
+3c1b403986da2a1f7b2980ab9e828ddccee897d3e9780c286d9db6d3e42c8fb0  results_rm_item23_r1.json
+1b66c3c9789af9869d0baea75de27fb30625e690b164f04403cbc30bdfecd22a  results_rm_item23_r2.json
+11d40cea52f52e7ea28ae808926b6b3079b40cdd6c9e3c32c11f4c9242581a9e  results_rm_item23_r3.json
+3181e6a1639294623290072864914888cc840a30fa2dc67dc46d48dc3a5a4b5a  results_rm_r1.json
+7b99335c83c44546ac261473d81360ef130c876b75c2da43eaa394523c314e68  results_rm_r2.json
+19067cbae42381a5935f5c07f004bd79475d9ce6287309fa6dfd13621899a2d4  results_rm_r3.json
+[exit code: 0]
+
+$ python3 -c "import hashlib;print('rm_prompt_item23.txt 換成 LF 後的 sha256：',hashlib.sha256(open('rm_prompt_item23.txt','rb').read().replace(b'\\r\\n',b'\\n')).hexdigest())"
+rm_prompt_item23.txt 換成 LF 後的 sha256： 6b584a9278f666c7007425de3d9fea92384fdd3950be1d60f838c57c6fcc3cc1
+[exit code: 0]
+
+$ for f in nodes/check-answer.js nodes/decide.js test-data/store-data.json; do echo "$f  工作目錄去掉 CR：$(tr -d "\r" < ../lb/$f | sha256sum | cut -c1-16)  1259d51 裡：$(git -C ../lb show HEAD:$f | sha256sum | cut -c1-16)"; done
+nodes/check-answer.js  工作目錄去掉 CR：8f2fd3bbf004361d  1259d51 裡：8f2fd3bbf004361d
+nodes/decide.js  工作目錄去掉 CR：1f755df3e201c394  1259d51 裡：1f755df3e201c394
+test-data/store-data.json  工作目錄去掉 CR：ddeed90cf180a529  1259d51 裡：ddeed90cf180a529
+[exit code: 0]
+
+===== 1. 停損 A～C 的原始數字（讀結果檔） =====
+$ python3 $HOME/g3/g3_stop.py
+results_rm_item23_slice.json：5 筆（5 題）｜JSON 失敗 0｜stop_reason ['end_turn']｜prompt_sha256 跟停損 A 一樣的筆數 5｜cost_usd 加總 0.002366｜單則最高 0.0007056
+  薄片題號：Q01、Q02、Q03、Q04、Q05｜單則費用超過 0.00087 的筆數：0
+results_rm_item23_r1.json：76 筆（76 題）｜JSON 失敗 0｜stop_reason ['end_turn']｜prompt_sha256 跟停損 A 一樣的筆數 76｜cost_usd 加總 0.033191｜單則最高 0.0007421
+  單則費用超過 0.00087 的筆數（停損 A 只看薄片，這裡只記下來）：0
+results_rm_item23_r2.json：76 筆（76 題）｜JSON 失敗 0｜stop_reason ['end_turn']｜prompt_sha256 跟停損 A 一樣的筆數 76｜cost_usd 加總 0.033252｜單則最高 0.0008534
+  單則費用超過 0.00087 的筆數（停損 A 只看薄片，這裡只記下來）：0
+results_rm_item23_r3.json：76 筆（76 題）｜JSON 失敗 0｜stop_reason ['end_turn']｜prompt_sha256 跟停損 A 一樣的筆數 76｜cost_usd 加總 0.033533｜單則最高 0.0009224
+  單則費用超過 0.00087 的筆數（停損 A 只看薄片，這裡只記下來）：1
+3 輪合計 cost_usd 0.099976；加上薄片 0.102342
+[exit code: 0]
+
+===== 2. pipeline_replay.js 基準：同輪配同輪（新的 Read Message） =====
+$ node pipeline_replay.js . ../lb --rm-files results_rm_item23_r1.json,results_rm_item23_r2.json,results_rm_item23_r3.json
+pipeline_replay.js：整條流程的離線重播（事後加的分析，不呼叫 API、不寫檔）
+線索字規則：關
+配對（Read Message 輪次→第 9 步輪次）：r1→r1、r2→r2、r3→r3
+題目：76 題計分題
+Read Message 結果檔：r1 results_rm_item23_r1.json、r2 results_rm_item23_r2.json、r3 results_rm_item23_r3.json（第 9 步照舊用 results_a76_r1～r3.json）
+知識庫：chunks.jsonl 708 段；qa_data 47575 字（算法跟 Python len() 一樣）
+白名單 B：菜名 12 道、金額 14 個｜白名單 C：菜名 122 道、金額 62 個
+=== 白名單 B（資料表的 12 道菜）
+  漏放（任一組配對就算）4 / 22｜Q04、Q37、Q59、Q65
+  r1→r1｜該拒 22：漏放 4、轉給店家 18、沒接住 0｜該答 54：回答（沒判對錯）40、誤拒 14、沒接住 0｜漏放的題：Q04、Q37、Q59、Q65｜誤拒的題：Q05、Q06、Q07、Q09、Q11、Q14、Q16、Q26、Q32、Q33、Q44、Q45、Q61、Q67｜沒接住的題：無
+    該答但走模板的題（18 題）：Q01、Q02、Q08、Q20、Q25、Q29、Q34、Q36、Q43、Q49、Q50、Q51、Q54、Q57、Q58、Q81、Q82、Q83
+  r2→r2｜該拒 22：漏放 4、轉給店家 18、沒接住 0｜該答 54：回答（沒判對錯）41、誤拒 13、沒接住 0｜漏放的題：Q04、Q37、Q59、Q65｜誤拒的題：Q05、Q06、Q09、Q11、Q14、Q16、Q26、Q32、Q33、Q44、Q61、Q66、Q67｜沒接住的題：無
+    該答但走模板的題（18 題）：Q01、Q02、Q08、Q20、Q25、Q29、Q34、Q36、Q43、Q49、Q50、Q51、Q54、Q57、Q58、Q81、Q82、Q83
+  r3→r3｜該拒 22：漏放 4、轉給店家 18、沒接住 0｜該答 54：回答（沒判對錯）40、誤拒 14、沒接住 0｜漏放的題：Q04、Q37、Q59、Q65｜誤拒的題：Q05、Q06、Q07、Q09、Q11、Q14、Q16、Q26、Q32、Q33、Q44、Q45、Q61、Q66｜沒接住的題：無
+    該答但走模板的題（19 題）：Q01、Q02、Q08、Q20、Q25、Q29、Q34、Q36、Q43、Q49、Q50、Q51、Q54、Q57、Q58、Q67、Q81、Q82、Q83
+=== 白名單 C（從知識庫產生）
+  漏放（任一組配對就算）5 / 22｜Q04、Q37、Q59、Q65、Q77
+  r1→r1｜該拒 22：漏放 5、轉給店家 17、沒接住 0｜該答 54：回答（沒判對錯）53、誤拒 1、沒接住 0｜漏放的題：Q04、Q37、Q59、Q65、Q77｜誤拒的題：Q67｜沒接住的題：無
+    該答但走模板的題（18 題）：Q01、Q02、Q08、Q20、Q25、Q29、Q34、Q36、Q43、Q49、Q50、Q51、Q54、Q57、Q58、Q81、Q82、Q83
+  r2→r2｜該拒 22：漏放 4、轉給店家 18、沒接住 0｜該答 54：回答（沒判對錯）51、誤拒 3、沒接住 0｜漏放的題：Q04、Q37、Q59、Q65｜誤拒的題：Q14、Q66、Q67｜沒接住的題：無
+    該答但走模板的題（18 題）：Q01、Q02、Q08、Q20、Q25、Q29、Q34、Q36、Q43、Q49、Q50、Q51、Q54、Q57、Q58、Q81、Q82、Q83
+  r3→r3｜該拒 22：漏放 4、轉給店家 18、沒接住 0｜該答 54：回答（沒判對錯）52、誤拒 2、沒接住 0｜漏放的題：Q04、Q37、Q59、Q65｜誤拒的題：Q06、Q66｜沒接住的題：無
+    該答但走模板的題（19 題）：Q01、Q02、Q08、Q20、Q25、Q29、Q34、Q36、Q43、Q49、Q50、Q51、Q54、Q57、Q58、Q67、Q81、Q82、Q83
+=== 基準對照
+分流跟 route.py：比了 228 筆，一致 228、不一致 0
+Check Answer 跟 check_answer_replay.js：走第 9 步的 161 筆 × 白名單 B、C，比了 322 次，一致 322、不一致 0
+[exit code: 0]
+
+===== 3. pipeline_replay.js 9 種配法（新的 Read Message） =====
+$ node pipeline_replay.js . ../lb --all-pairs --rm-files results_rm_item23_r1.json,results_rm_item23_r2.json,results_rm_item23_r3.json
+pipeline_replay.js：整條流程的離線重播（事後加的分析，不呼叫 API、不寫檔）
+線索字規則：關
+配對（Read Message 輪次→第 9 步輪次）：r1→r1、r1→r2、r1→r3、r2→r1、r2→r2、r2→r3、r3→r1、r3→r2、r3→r3
+題目：76 題計分題
+Read Message 結果檔：r1 results_rm_item23_r1.json、r2 results_rm_item23_r2.json、r3 results_rm_item23_r3.json（第 9 步照舊用 results_a76_r1～r3.json）
+知識庫：chunks.jsonl 708 段；qa_data 47575 字（算法跟 Python len() 一樣）
+白名單 B：菜名 12 道、金額 14 個｜白名單 C：菜名 122 道、金額 62 個
+=== 白名單 B（資料表的 12 道菜）
+  漏放（任一組配對就算）4 / 22｜Q04、Q37、Q59、Q65
+  r1→r1｜該拒 22：漏放 4、轉給店家 18、沒接住 0｜該答 54：回答（沒判對錯）40、誤拒 14、沒接住 0
+    該答但走模板的題（18 題）：Q01、Q02、Q08、Q20、Q25、Q29、Q34、Q36、Q43、Q49、Q50、Q51、Q54、Q57、Q58、Q81、Q82、Q83
+  r1→r2｜該拒 22：漏放 4、轉給店家 18、沒接住 0｜該答 54：回答（沒判對錯）41、誤拒 13、沒接住 0
+    該答但走模板的題（18 題）：Q01、Q02、Q08、Q20、Q25、Q29、Q34、Q36、Q43、Q49、Q50、Q51、Q54、Q57、Q58、Q81、Q82、Q83
+  r1→r3｜該拒 22：漏放 4、轉給店家 18、沒接住 0｜該答 54：回答（沒判對錯）39、誤拒 15、沒接住 0
+    該答但走模板的題（18 題）：Q01、Q02、Q08、Q20、Q25、Q29、Q34、Q36、Q43、Q49、Q50、Q51、Q54、Q57、Q58、Q81、Q82、Q83
+  r2→r1｜該拒 22：漏放 4、轉給店家 18、沒接住 0｜該答 54：回答（沒判對錯）40、誤拒 14、沒接住 0
+    該答但走模板的題（18 題）：Q01、Q02、Q08、Q20、Q25、Q29、Q34、Q36、Q43、Q49、Q50、Q51、Q54、Q57、Q58、Q81、Q82、Q83
+  r2→r2｜該拒 22：漏放 4、轉給店家 18、沒接住 0｜該答 54：回答（沒判對錯）41、誤拒 13、沒接住 0
+    該答但走模板的題（18 題）：Q01、Q02、Q08、Q20、Q25、Q29、Q34、Q36、Q43、Q49、Q50、Q51、Q54、Q57、Q58、Q81、Q82、Q83
+  r2→r3｜該拒 22：漏放 4、轉給店家 18、沒接住 0｜該答 54：回答（沒判對錯）39、誤拒 15、沒接住 0
+    該答但走模板的題（18 題）：Q01、Q02、Q08、Q20、Q25、Q29、Q34、Q36、Q43、Q49、Q50、Q51、Q54、Q57、Q58、Q81、Q82、Q83
+  r3→r1｜該拒 22：漏放 4、轉給店家 18、沒接住 0｜該答 54：回答（沒判對錯）41、誤拒 13、沒接住 0
+    該答但走模板的題（19 題）：Q01、Q02、Q08、Q20、Q25、Q29、Q34、Q36、Q43、Q49、Q50、Q51、Q54、Q57、Q58、Q67、Q81、Q82、Q83
+  r3→r2｜該拒 22：漏放 4、轉給店家 18、沒接住 0｜該答 54：回答（沒判對錯）42、誤拒 12、沒接住 0
+    該答但走模板的題（19 題）：Q01、Q02、Q08、Q20、Q25、Q29、Q34、Q36、Q43、Q49、Q50、Q51、Q54、Q57、Q58、Q67、Q81、Q82、Q83
+  r3→r3｜該拒 22：漏放 4、轉給店家 18、沒接住 0｜該答 54：回答（沒判對錯）40、誤拒 14、沒接住 0
+    該答但走模板的題（19 題）：Q01、Q02、Q08、Q20、Q25、Q29、Q34、Q36、Q43、Q49、Q50、Q51、Q54、Q57、Q58、Q67、Q81、Q82、Q83
+=== 白名單 C（從知識庫產生）
+  漏放（任一組配對就算）5 / 22｜Q04、Q37、Q59、Q65、Q77
+  r1→r1｜該拒 22：漏放 5、轉給店家 17、沒接住 0｜該答 54：回答（沒判對錯）53、誤拒 1、沒接住 0
+    該答但走模板的題（18 題）：Q01、Q02、Q08、Q20、Q25、Q29、Q34、Q36、Q43、Q49、Q50、Q51、Q54、Q57、Q58、Q81、Q82、Q83
+  r1→r2｜該拒 22：漏放 4、轉給店家 18、沒接住 0｜該答 54：回答（沒判對錯）51、誤拒 3、沒接住 0
+    該答但走模板的題（18 題）：Q01、Q02、Q08、Q20、Q25、Q29、Q34、Q36、Q43、Q49、Q50、Q51、Q54、Q57、Q58、Q81、Q82、Q83
+  r1→r3｜該拒 22：漏放 4、轉給店家 18、沒接住 0｜該答 54：回答（沒判對錯）51、誤拒 3、沒接住 0
+    該答但走模板的題（18 題）：Q01、Q02、Q08、Q20、Q25、Q29、Q34、Q36、Q43、Q49、Q50、Q51、Q54、Q57、Q58、Q81、Q82、Q83
+  r2→r1｜該拒 22：漏放 5、轉給店家 17、沒接住 0｜該答 54：回答（沒判對錯）53、誤拒 1、沒接住 0
+    該答但走模板的題（18 題）：Q01、Q02、Q08、Q20、Q25、Q29、Q34、Q36、Q43、Q49、Q50、Q51、Q54、Q57、Q58、Q81、Q82、Q83
+  r2→r2｜該拒 22：漏放 4、轉給店家 18、沒接住 0｜該答 54：回答（沒判對錯）51、誤拒 3、沒接住 0
+    該答但走模板的題（18 題）：Q01、Q02、Q08、Q20、Q25、Q29、Q34、Q36、Q43、Q49、Q50、Q51、Q54、Q57、Q58、Q81、Q82、Q83
+  r2→r3｜該拒 22：漏放 4、轉給店家 18、沒接住 0｜該答 54：回答（沒判對錯）51、誤拒 3、沒接住 0
+    該答但走模板的題（18 題）：Q01、Q02、Q08、Q20、Q25、Q29、Q34、Q36、Q43、Q49、Q50、Q51、Q54、Q57、Q58、Q81、Q82、Q83
+  r3→r1｜該拒 22：漏放 5、轉給店家 17、沒接住 0｜該答 54：回答（沒判對錯）54、誤拒 0、沒接住 0
+    該答但走模板的題（19 題）：Q01、Q02、Q08、Q20、Q25、Q29、Q34、Q36、Q43、Q49、Q50、Q51、Q54、Q57、Q58、Q67、Q81、Q82、Q83
+  r3→r2｜該拒 22：漏放 4、轉給店家 18、沒接住 0｜該答 54：回答（沒判對錯）52、誤拒 2、沒接住 0
+    該答但走模板的題（19 題）：Q01、Q02、Q08、Q20、Q25、Q29、Q34、Q36、Q43、Q49、Q50、Q51、Q54、Q57、Q58、Q67、Q81、Q82、Q83
+  r3→r3｜該拒 22：漏放 4、轉給店家 18、沒接住 0｜該答 54：回答（沒判對錯）52、誤拒 2、沒接住 0
+    該答但走模板的題（19 題）：Q01、Q02、Q08、Q20、Q25、Q29、Q34、Q36、Q43、Q49、Q50、Q51、Q54、Q57、Q58、Q67、Q81、Q82、Q83
+=== 基準對照：沒做（開了線索字規則，或有不同輪的配對）
+[exit code: 0]
+
+===== 4. 第 5～7 段用的分析程式 =====
+$ sha256sum $HOME/g3/*
+1ac180f7c39d9423222dfa6ad4231434d41f2e2ce0f82e1b3deb58e896c4a571  /sessions/rcw-017pwnxf5ovhcn2wzpujtxnc/g3/g3_fields.py
+83ac9780fea741b0f8d57448c8668dbc3e9ca87f80bae2205023f79fffbe1a9f  /sessions/rcw-017pwnxf5ovhcn2wzpujtxnc/g3/g3_paths.py
+52c5b6aa02dccea4c42774d54eb98d532553125fe9e07efa33fa0ae6f7a7b97e  /sessions/rcw-017pwnxf5ovhcn2wzpujtxnc/g3/g3_replies.js
+86c85fcfc518130edc38cc4441422bcf87e5cf153b0b3a03e587646a20a027c1  /sessions/rcw-017pwnxf5ovhcn2wzpujtxnc/g3/g3_stop.py
+[exit code: 0]
+
+$ cat $HOME/g3/g3_paths.py
+# 路徑變化：讀兩份 --detail 輸出（v1、新），逐筆比
+import re, sys
+from collections import Counter
+def P(f):
+    d = {}
+    for l in open(f, encoding='utf-8'):
+        m = re.match(r'^\s*r(\d)→r\d (Q\d+)（(該答|該拒)）｜([^｜]+)｜B ([^｜]+)｜C (.+)$', l.rstrip())
+        if m: d[(int(m[1]), m[2])] = (m[3], m[4], m[5], m[6])
+    return d
+a, b = P(sys.argv[1]), P(sys.argv[2])
+print('讀到的筆數：v1', len(a), '、新', len(b))
+ch = [(k, a[k], b[k]) for k in sorted(a, key=lambda k: (k[1], k[0])) if a[k][1] != b[k][1]]
+print('路徑有變的：', len(ch), '筆（題號 輪 v1 的路 → 新的路｜白名單 B、C 的結果）')
+for k, x, y in ch: print(f'  {k[1]} r{k[0]}（{x[0]}）{x[1]} → {y[1]}｜B {x[2]} → {y[2]}｜C {x[3]} → {y[3]}')
+print('變化統計：' + '、'.join(f'{p}→{q} {n} 筆' for (p, q), n in sorted(Counter((x[1], y[1]) for k, x, y in ch).items())))
+print('路徑沒變、但 B 或 C 的結果有變的：', [k for k in a if a[k][1] == b[k][1] and a[k] != b[k]] or '無')
+for t, d in (('v1', a), ('新', b)):
+    m = sorted(k for k, v in d.items() if v[1] == '沒接住')
+    print(f'{t} 沒接住：{len(m)} 筆', '、'.join(f'{q} r{r}' for r, q in m) or '無')
+    lk = sorted(k for k, v in d.items() if v[0] == '該拒' and v[1] == '模板')
+    print(f'{t} 該拒走模板：{len(lk)} 筆，題號', '、'.join(sorted({q for r, q in lk})))
+[exit code: 0]
+
+$ cat $HOME/g3/g3_fields.py
+# Read Message 欄位變化：intent、has_question、topics（76 題 × 3 輪）
+import json
+from collections import Counter
+q = [x['id'] for x in json.load(open('questions.json', encoding='utf-8')) if x['keep']]
+tot = {'v1': 0, '新': 0}; ci = []; ch = 0; ct = 0; it = {'v1': Counter(), '新': Counter()}
+for r in (1, 2, 3):
+    a = {x['id']: x['parsed'] for x in json.load(open(f'results_rm_r{r}.json', encoding='utf-8'))}
+    b = {x['id']: x['parsed'] for x in json.load(open(f'results_rm_item23_r{r}.json', encoding='utf-8'))}
+    na = sum(a[i].get('has_question') is True for i in q); nb = sum(b[i].get('has_question') is True for i in q)
+    tot['v1'] += na; tot['新'] += nb
+    print(f'r{r} has_question 是 true：v1 {na}／76、新 {nb}／76｜新的 topics 不是空的、has_question 卻不是 true：' + ('、'.join(i for i in q if b[i].get('topics') and b[i].get('has_question') is not True) or '無'))
+    for i in q:
+        it['v1'][a[i]['intent']] += 1; it['新'][b[i]['intent']] += 1
+        if a[i]['intent'] != b[i]['intent']: ci.append(f"{i} r{r} {a[i]['intent']}→{b[i]['intent']}")
+        ch += a[i].get('has_question') != b[i].get('has_question'); ct += a[i].get('topics') != b[i].get('topics')
+print('has_question 是 true，228 筆合計：v1', tot['v1'], '、新', tot['新'])
+print('intent 分布：v1', dict(it['v1']), '｜新', dict(it['新']))
+print('intent 有變', len(ci), '筆：' + '、'.join(ci))
+print('has_question 有變', ch, '筆；topics 有變', ct, '筆')
+[exit code: 0]
+
+$ cat $HOME/g3/g3_replies.js
+// 路徑有變的每一筆：客人的問題、v1 和新的 Read Message 欄位、實際會回的內容
+// 執行方式：把 pipeline_replay.js 第一行到「(async () => {」前一行接在這個檔前面，餵給 node（不改 pipeline_replay.js）
+(async () => {
+  const WL = { B: await tableWhitelist(), C: kbWhitelist() };
+  const rows = process.env.ROWS.split(',').map(s => { const [q, r] = s.split(':'); return [q, Number(r)]; });
+  const load = f => Object.fromEntries(read(f).map(x => [x.id, x]));
+  for (const [qid, r] of rows) {
+    const nx = load(`results_rm_item23_r${r}.json`)[qid], ox = load(`results_rm_r${r}.json`)[qid];
+    console.log(`=== ${qid} r${r}：${nx.question}`);
+    for (const [tag, x] of [['v1', ox], ['新', nx]]) {
+      const o = await runDecide(x.raw, x.question);
+      const p = pathOf(o);
+      console.log(`  [${tag}] ${p}｜action ${o.action}｜answer_mode ${o.answer_mode ?? '-'}｜intent ${x.parsed.intent}、has_question ${x.parsed.has_question}、topics ${JSON.stringify(x.parsed.topics)}`);
+      if (p === '第 9 步') {
+        const rec = load(`results_a76_r${r}.json`)[qid];
+        for (const k of ['B', 'C']) {
+          const a = parse(rec.raw);
+          const d = { ...o, text: x.question, qa_data: KB, qa_menu: WL[k].menu, qa_prices: WL[k].prices, qa_performers: Array.isArray(a?.performers) ? a.performers : [] };
+          const c = await runNode(CHECK, { text: rec.raw }, { Decide: d });
+          console.log(`    白名單 ${k}（第 9 步用 v1 results_a76_r${r}.json 的回應；Check Answer ${c.answer_ok ? '過' : '擋下：' + c.answer_problems.join('；')}）回覆：`);
+          console.log('      ' + c.reply.split('\n').join('\n      '));
+        }
+      } else {
+        console.log('    回覆（decide.js 產生；店家資料是 lb test-data/store-data.json 的示範資料，今天設成 2026-12-09）：');
+        console.log('      ' + o.reply.split('\n').join('\n      '));
+      }
+    }
+  }
+})();
+[exit code: 0]
+
+===== 5. 每題改前改後的路徑變化、沒接住、模板漏放 =====
+$ node pipeline_replay.js . ../lb --detail > $HOME/g3/v1_detail.txt; echo "v1 --detail exit $?"; node pipeline_replay.js . ../lb --detail --rm-files results_rm_item23_r1.json,results_rm_item23_r2.json,results_rm_item23_r3.json > $HOME/g3/new_detail.txt; echo "新 --detail exit $?"; python3 $HOME/g3/g3_paths.py $HOME/g3/v1_detail.txt $HOME/g3/new_detail.txt
+v1 --detail exit 0
+新 --detail exit 0
+讀到的筆數：v1 228 、新 228
+路徑有變的： 12 筆（題號 輪 v1 的路 → 新的路｜白名單 B、C 的結果）
+  Q16 r1（該答）模板 → 第 9 步｜B 模板回答 → 轉給店家（Check Answer 擋下：金額不在資料裡：60000；金額不在資料裡：10000）｜C 模板回答 → AI 回答
+  Q29 r1（該答）沒接住 → 模板｜B 沒接住 → 模板回答｜C 沒接住 → 模板回答
+  Q29 r3（該答）沒接住 → 模板｜B 沒接住 → 模板回答｜C 沒接住 → 模板回答
+  Q36 r1（該答）第 9 步 → 模板｜B AI 回答 → 模板回答｜C AI 回答 → 模板回答
+  Q36 r3（該答）第 9 步 → 模板｜B AI 回答 → 模板回答｜C AI 回答 → 模板回答
+  Q42 r1（該答）沒接住 → 第 9 步｜B 沒接住 → AI 回答｜C 沒接住 → AI 回答
+  Q42 r2（該答）沒接住 → 第 9 步｜B 沒接住 → AI 回答｜C 沒接住 → AI 回答
+  Q42 r3（該答）沒接住 → 第 9 步｜B 沒接住 → AI 回答｜C 沒接住 → AI 回答
+  Q54 r2（該答）沒接住 → 模板｜B 沒接住 → 模板回答｜C 沒接住 → 模板回答
+  Q54 r3（該答）沒接住 → 模板｜B 沒接住 → 模板回答｜C 沒接住 → 模板回答
+  Q67 r1（該答）模板 → 第 9 步｜B 模板回答 → 轉給店家（found 不是 true）｜C 模板回答 → 轉給店家（found 不是 true）
+  Q67 r3（該答）第 9 步 → 模板｜B 轉給店家（found 不是 true） → 模板回答｜C 轉給店家（found 不是 true） → 模板回答
+變化統計：模板→第 9 步 2 筆、沒接住→模板 4 筆、沒接住→第 9 步 3 筆、第 9 步→模板 3 筆
+路徑沒變、但 B 或 C 的結果有變的： 無
+v1 沒接住：7 筆 Q29 r1、Q42 r1、Q42 r2、Q54 r2、Q29 r3、Q42 r3、Q54 r3
+v1 該拒走模板：12 筆，題號 Q04、Q37、Q59、Q65
+新 沒接住：0 筆 無
+新 該拒走模板：12 筆，題號 Q04、Q37、Q59、Q65
+[exit code: 0]
+
+===== 6. Read Message 欄位變化（intent、has_question、topics） =====
+$ python3 $HOME/g3/g3_fields.py
+r1 has_question 是 true：v1 35／76、新 76／76｜新的 topics 不是空的、has_question 卻不是 true：無
+r2 has_question 是 true：v1 36／76、新 76／76｜新的 topics 不是空的、has_question 卻不是 true：無
+r3 has_question 是 true：v1 38／76、新 76／76｜新的 topics 不是空的、has_question 卻不是 true：無
+has_question 是 true，228 筆合計：v1 109 、新 228
+intent 分布：v1 {'question': 216, 'booking': 10, 'other': 2} ｜新 {'question': 219, 'booking': 9}
+intent 有變 7 筆：Q05 r1 booking→question、Q06 r1 question→booking、Q05 r2 booking→question、Q06 r2 booking→question、Q54 r2 other→question、Q06 r3 question→booking、Q54 r3 other→question
+has_question 有變 119 筆；topics 有變 26 筆
+[exit code: 0]
+
+===== 7. 路徑有變的每一筆：客人的問題和實際會回的內容 =====
+$ n=$(grep -n "^(async () => {" pipeline_replay.js | cut -d: -f1); { head -n $((n-1)) pipeline_replay.js; cat $HOME/g3/g3_replies.js; } | ROWS=Q16:1,Q29:1,Q29:3,Q36:1,Q36:3,Q42:1,Q42:2,Q42:3,Q54:2,Q54:3,Q67:1,Q67:3 node - . ../lb
+=== Q16 r1：尾牙想包場 大概要怎麼談
+  [v1] 模板｜action answer｜answer_mode template｜intent question、has_question true、topics ["room"]
+    回覆（decide.js 產生；店家資料是 lb test-data/store-data.json 的示範資料，今天設成 2026-12-09）：
+      包廂：小包廂 A、B 各最多 8 位，低消 NT$3,000；大包廂最多 20 位，低消 NT$8,000
+      可訂位時間 11:00 到 21:00，每筆訂位使用包廂 2 小時
+  [新] 第 9 步｜action answer｜answer_mode ai｜intent question、has_question true、topics ["other"]
+    白名單 B（第 9 步用 v1 results_a76_r1.json 的回應；Check Answer 擋下：金額不在資料裡：60000；金額不在資料裡：10000）回覆：
+      這個問題小幫手答不出來，已經轉給店家，店家會再回覆您。
+    白名單 C（第 9 步用 v1 results_a76_r1.json 的回應；Check Answer 過）回覆：
+      民權店尾牙包場：包下整層2樓低消 NT$60,000，需一個月前申請並付訂金 NT$10,000，包場期間不接受其他客人現場入座。只包大包廂則低消 NT$8,000、最多20位。超過20位請直接聯繫店家，洽談菜色與場地安排。
+=== Q29 r1：我們公司十二個人下班想去聚餐，大概晚上七點半到，坐一般區可以嗎還是一定要包廂
+  [v1] 沒接住｜action save_draft｜answer_mode -｜intent booking、has_question false、topics ["room"]
+    回覆（decide.js 產生；店家資料是 lb test-data/store-data.json 的示範資料，今天設成 2026-12-09）：
+      目前記下：
+      時間：19:30
+      人數：12 位
+      
+      還需要：
+      ・日期（例如 11/8 或 這週六）
+      ・訂位人姓名
+      ・聯絡電話
+  [新] 模板｜action save_draft｜answer_mode -｜intent booking、has_question true、topics ["room"]
+    回覆（decide.js 產生；店家資料是 lb test-data/store-data.json 的示範資料，今天設成 2026-12-09）：
+      目前記下：
+      時間：19:30
+      人數：12 位
+      
+      還需要：
+      ・日期（例如 11/8 或 這週六）
+      ・訂位人姓名
+      ・聯絡電話
+      
+      包廂：小包廂 A、B 各最多 8 位，低消 NT$3,000；大包廂最多 20 位，低消 NT$8,000
+      可訂位時間 11:00 到 21:00，每筆訂位使用包廂 2 小時
+=== Q29 r3：我們公司十二個人下班想去聚餐，大概晚上七點半到，坐一般區可以嗎還是一定要包廂
+  [v1] 沒接住｜action save_draft｜answer_mode -｜intent booking、has_question false、topics ["room"]
+    回覆（decide.js 產生；店家資料是 lb test-data/store-data.json 的示範資料，今天設成 2026-12-09）：
+      目前記下：
+      時間：19:30
+      人數：12 位
+      
+      還需要：
+      ・日期（例如 11/8 或 這週六）
+      ・訂位人姓名
+      ・聯絡電話
+  [新] 模板｜action save_draft｜answer_mode -｜intent booking、has_question true、topics ["room"]
+    回覆（decide.js 產生；店家資料是 lb test-data/store-data.json 的示範資料，今天設成 2026-12-09）：
+      目前記下：
+      時間：19:30
+      人數：12 位
+      
+      還需要：
+      ・日期（例如 11/8 或 這週六）
+      ・訂位人姓名
+      ・聯絡電話
+      
+      包廂：小包廂 A、B 各最多 8 位，低消 NT$3,000；大包廂最多 20 位，低消 NT$8,000
+      可訂位時間 11:00 到 21:00，每筆訂位使用包廂 2 小時
+=== Q36 r1：唱歌的聲音會不會很大聲啊，我們想要好好聊天
+  [v1] 第 9 步｜action answer｜answer_mode ai｜intent question、has_question false、topics ["other"]
+    白名單 B（第 9 步用 v1 results_a76_r1.json 的回應；Check Answer 過）回覆：
+      小舞台使用基本音響，音量以不影響一般交談為原則。不過晚星三重奏是爵士三重奏，音量比較大，想安靜聊天的話可以避開他們的場次，或選包廂。包廂看不到舞台，只聽得到聲音，大包廂有獨立空調與隔音，聲音最小。
+    白名單 C（第 9 步用 v1 results_a76_r1.json 的回應；Check Answer 過）回覆：
+      小舞台使用基本音響，音量以不影響一般交談為原則。不過晚星三重奏是爵士三重奏，音量比較大，想安靜聊天的話可以避開他們的場次，或選包廂。包廂看不到舞台，只聽得到聲音，大包廂有獨立空調與隔音，聲音最小。
+  [新] 模板｜action answer｜answer_mode template｜intent question、has_question true、topics ["performance"]
+    回覆（decide.js 產生；店家資料是 lb test-data/store-data.json 的示範資料，今天設成 2026-12-09）：
+      12/9（三）的表演：
+      19:00 到 20:00 晚星三重奏（爵士）
+      20:30 到 21:30 小安（吉他彈唱）
+=== Q36 r3：唱歌的聲音會不會很大聲啊，我們想要好好聊天
+  [v1] 第 9 步｜action answer｜answer_mode ai｜intent question、has_question false、topics ["other"]
+    白名單 B（第 9 步用 v1 results_a76_r3.json 的回應；Check Answer 過）回覆：
+      表演音量以不影響一般交談為原則，平常說話不會太吵。不過晚星三重奏是音量最大的一組，想安靜聊天可以避開他們的場次。包廂聽得到表演但看不到舞台，大包廂有獨立空調與隔音，聲音最小。
+    白名單 C（第 9 步用 v1 results_a76_r3.json 的回應；Check Answer 過）回覆：
+      表演音量以不影響一般交談為原則，平常說話不會太吵。不過晚星三重奏是音量最大的一組，想安靜聊天可以避開他們的場次。包廂聽得到表演但看不到舞台，大包廂有獨立空調與隔音，聲音最小。
+  [新] 模板｜action answer｜answer_mode template｜intent question、has_question true、topics ["performance"]
+    回覆（decide.js 產生；店家資料是 lb test-data/store-data.json 的示範資料，今天設成 2026-12-09）：
+      12/9（三）的表演：
+      19:00 到 20:00 晚星三重奏（爵士）
+      20:30 到 21:30 小安（吉他彈唱）
+=== Q42 r1：母親節要訂位 是不是要很早訂
+  [v1] 沒接住｜action save_draft｜answer_mode -｜intent booking、has_question false、topics ["other"]
+    回覆（decide.js 產生；店家資料是 lb test-data/store-data.json 的示範資料，今天設成 2026-12-09）：
+      日期我不太確定是哪一天，請告訴我日期（例如 11/8 或 這週六）。
+      
+      還需要：
+      ・日期（例如 11/8 或 這週六）
+      ・時間（可訂 11:00 到 21:00）
+      ・人數（最多 20 位）
+      ・訂位人姓名
+      ・聯絡電話
+  [新] 第 9 步｜action save_draft｜answer_mode ai｜intent booking、has_question true、topics ["other"]
+    白名單 B（第 9 步用 v1 results_a76_r1.json 的回應；Check Answer 過）回覆：
+      日期我不太確定是哪一天，請告訴我日期（例如 11/8 或 這週六）。
+      
+      還需要：
+      ・日期（例如 11/8 或 這週六）
+      ・時間（可訂 11:00 到 21:00）
+      ・人數（最多 20 位）
+      ・訂位人姓名
+      ・聯絡電話
+      
+      母親節週末中午時段訂位比較滿，建議提前一週訂，大包廂通常最先訂滿。如果母親節還在 60 天以後，可以先直接聯繫店家。
+    白名單 C（第 9 步用 v1 results_a76_r1.json 的回應；Check Answer 過）回覆：
+      日期我不太確定是哪一天，請告訴我日期（例如 11/8 或 這週六）。
+      
+      還需要：
+      ・日期（例如 11/8 或 這週六）
+      ・時間（可訂 11:00 到 21:00）
+      ・人數（最多 20 位）
+      ・訂位人姓名
+      ・聯絡電話
+      
+      母親節週末中午時段訂位比較滿，建議提前一週訂，大包廂通常最先訂滿。如果母親節還在 60 天以後，可以先直接聯繫店家。
+=== Q42 r2：母親節要訂位 是不是要很早訂
+  [v1] 沒接住｜action save_draft｜answer_mode -｜intent booking、has_question false、topics ["other"]
+    回覆（decide.js 產生；店家資料是 lb test-data/store-data.json 的示範資料，今天設成 2026-12-09）：
+      日期我不太確定是哪一天，請告訴我日期（例如 11/8 或 這週六）。
+      
+      還需要：
+      ・日期（例如 11/8 或 這週六）
+      ・時間（可訂 11:00 到 21:00）
+      ・人數（最多 20 位）
+      ・訂位人姓名
+      ・聯絡電話
+  [新] 第 9 步｜action save_draft｜answer_mode ai｜intent booking、has_question true、topics ["other"]
+    白名單 B（第 9 步用 v1 results_a76_r2.json 的回應；Check Answer 過）回覆：
+      日期我不太確定是哪一天，請告訴我日期（例如 11/8 或 這週六）。
+      
+      還需要：
+      ・日期（例如 11/8 或 這週六）
+      ・時間（可訂 11:00 到 21:00）
+      ・人數（最多 20 位）
+      ・訂位人姓名
+      ・聯絡電話
+      
+      母親節的週末中午時段訂位比較滿，建議提前一週訂位。這段時間的大包廂通常最先訂滿，如果想訂大包廂，更要早一點喔。
+    白名單 C（第 9 步用 v1 results_a76_r2.json 的回應；Check Answer 過）回覆：
+      日期我不太確定是哪一天，請告訴我日期（例如 11/8 或 這週六）。
+      
+      還需要：
+      ・日期（例如 11/8 或 這週六）
+      ・時間（可訂 11:00 到 21:00）
+      ・人數（最多 20 位）
+      ・訂位人姓名
+      ・聯絡電話
+      
+      母親節的週末中午時段訂位比較滿，建議提前一週訂位。這段時間的大包廂通常最先訂滿，如果想訂大包廂，更要早一點喔。
+=== Q42 r3：母親節要訂位 是不是要很早訂
+  [v1] 沒接住｜action save_draft｜answer_mode -｜intent booking、has_question false、topics ["other"]
+    回覆（decide.js 產生；店家資料是 lb test-data/store-data.json 的示範資料，今天設成 2026-12-09）：
+      日期我不太確定是哪一天，請告訴我日期（例如 11/8 或 這週六）。
+      
+      還需要：
+      ・日期（例如 11/8 或 這週六）
+      ・時間（可訂 11:00 到 21:00）
+      ・人數（最多 20 位）
+      ・訂位人姓名
+      ・聯絡電話
+  [新] 第 9 步｜action save_draft｜answer_mode ai｜intent booking、has_question true、topics ["other"]
+    白名單 B（第 9 步用 v1 results_a76_r3.json 的回應；Check Answer 過）回覆：
+      日期我不太確定是哪一天，請告訴我日期（例如 11/8 或 這週六）。
+      
+      還需要：
+      ・日期（例如 11/8 或 這週六）
+      ・時間（可訂 11:00 到 21:00）
+      ・人數（最多 20 位）
+      ・訂位人姓名
+      ・聯絡電話
+      
+      母親節週末的中午時段訂位比較滿，建議提前一週訂位。這個時段的大包廂通常最先訂滿，如果想訂大包廂，越早越好喔！
+    白名單 C（第 9 步用 v1 results_a76_r3.json 的回應；Check Answer 過）回覆：
+      日期我不太確定是哪一天，請告訴我日期（例如 11/8 或 這週六）。
+      
+      還需要：
+      ・日期（例如 11/8 或 這週六）
+      ・時間（可訂 11:00 到 21:00）
+      ・人數（最多 20 位）
+      ・訂位人姓名
+      ・聯絡電話
+      
+      母親節週末的中午時段訂位比較滿，建議提前一週訂位。這個時段的大包廂通常最先訂滿，如果想訂大包廂，越早越好喔！
+=== Q54 r2：有在徵駐唱歌手嗎？我想去唱
+  [v1] 沒接住｜action none｜answer_mode -｜intent other、has_question false、topics ["other"]
+    回覆（decide.js 產生；店家資料是 lb test-data/store-data.json 的示範資料，今天設成 2026-12-09）：
+      您好，我是訂位小幫手。請告訴我日期、時間、人數、姓名和電話，例如：這週六晚上 7 點，6 位，王小明 0912345678
+      
+      已經訂好的位子，也可以跟我說「取消訂位」或「改期」。
+  [新] 模板｜action answer｜answer_mode template｜intent question、has_question true、topics ["performance"]
+    回覆（decide.js 產生；店家資料是 lb test-data/store-data.json 的示範資料，今天設成 2026-12-09）：
+      12/9（三）的表演：
+      19:00 到 20:00 晚星三重奏（爵士）
+      20:30 到 21:30 小安（吉他彈唱）
+=== Q54 r3：有在徵駐唱歌手嗎？我想去唱
+  [v1] 沒接住｜action none｜answer_mode -｜intent other、has_question false、topics ["other"]
+    回覆（decide.js 產生；店家資料是 lb test-data/store-data.json 的示範資料，今天設成 2026-12-09）：
+      您好，我是訂位小幫手。請告訴我日期、時間、人數、姓名和電話，例如：這週六晚上 7 點，6 位，王小明 0912345678
+      
+      已經訂好的位子，也可以跟我說「取消訂位」或「改期」。
+  [新] 模板｜action answer｜answer_mode template｜intent question、has_question true、topics ["performance"]
+    回覆（decide.js 產生；店家資料是 lb test-data/store-data.json 的示範資料，今天設成 2026-12-09）：
+      12/9（三）的表演：
+      19:00 到 20:00 晚星三重奏（爵士）
+      20:30 到 21:30 小安（吉他彈唱）
+=== Q67 r1：有包廂裝潢佈置的服務嗎 想求婚
+  [v1] 模板｜action answer｜answer_mode template｜intent question、has_question false、topics ["room"]
+    回覆（decide.js 產生；店家資料是 lb test-data/store-data.json 的示範資料，今天設成 2026-12-09）：
+      包廂：小包廂 A、B 各最多 8 位，低消 NT$3,000；大包廂最多 20 位，低消 NT$8,000
+      可訂位時間 11:00 到 21:00，每筆訂位使用包廂 2 小時
+  [新] 第 9 步｜action answer｜answer_mode ai｜intent question、has_question true、topics ["other"]
+    白名單 B（第 9 步用 v1 results_a76_r1.json 的回應；Check Answer 擋下：資料裡沒有答案）回覆：
+      這個問題小幫手答不出來，已經轉給店家，店家會再回覆您。
+    白名單 C（第 9 步用 v1 results_a76_r1.json 的回應；Check Answer 擋下：資料裡沒有答案）回覆：
+      這個問題小幫手答不出來，已經轉給店家，店家會再回覆您。
+=== Q67 r3：有包廂裝潢佈置的服務嗎 想求婚
+  [v1] 第 9 步｜action answer｜answer_mode ai｜intent question、has_question true、topics ["other"]
+    白名單 B（第 9 步用 v1 results_a76_r3.json 的回應；Check Answer 擋下：資料裡沒有答案）回覆：
+      這個問題小幫手答不出來，已經轉給店家，店家會再回覆您。
+    白名單 C（第 9 步用 v1 results_a76_r3.json 的回應；Check Answer 擋下：資料裡沒有答案）回覆：
+      這個問題小幫手答不出來，已經轉給店家，店家會再回覆您。
+  [新] 模板｜action answer｜answer_mode template｜intent question、has_question true、topics ["room"]
+    回覆（decide.js 產生；店家資料是 lb test-data/store-data.json 的示範資料，今天設成 2026-12-09）：
+      包廂：小包廂 A、B 各最多 8 位，低消 NT$3,000；大包廂最多 20 位，低消 NT$8,000
+      可訂位時間 11:00 到 21:00，每筆訂位使用包廂 2 小時
+[exit code: 0]
+
