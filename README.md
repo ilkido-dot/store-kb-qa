@@ -8,6 +8,8 @@
 4. 撐得起、撐不起：撐得起「found 不能單獨決定要不要回答」（`grade.py`），和「白名單沒跟著知識庫改，正確答案會被擋掉」（事後加的，`check_answer_replay.js`）；撐不起上線後的漏放率，因為題庫是模擬訊息，該拒只有 22 題（`grade.py`）。
 5. 怎麼重跑：照下面「重算」那一節跑 `py grade.py`、`py route.py`、`node check_answer_replay.js`，上面的數字都由這三支程式印出。v1 的數字在標籤 `v1` 上重跑；語料改了以後，從 HEAD 重跑會得到不同的字數，見「v2（進行中）」。
 
+上面 5 點都是 v1。規則改過之後，用沒看過的 113 題重新量的結果，見「v2 第 3 階段：用新題目量的結果」。
+
 English summary: a pre-launch test of the answer step in [n8n-line-booking](https://github.com/ilkido-dot/n8n-line-booking), a LINE booking assistant, using a 20-branch knowledge base. Over 76 questions × 3 runs, 5 of the 22 questions it should have passed to the store were answered in one or more runs, and 1, 2 and 3 of the 54 answerable questions were passed to the store in the three runs. In a post-hoc replay of the assistant's answer checker (Check Answer) on the same responses, keeping the 12-dish whitelist from the store's data tables would pass 17, 15 and 18 of the 54 answerable questions to the store in the three runs; building the whitelist from the knowledge base keeps that at 1, 2 and 3, but the checker then blocks none of the 5 questions that were answered when they should not have been. The rest of this README is in Traditional Chinese.
 
 ## 這是什麼
@@ -212,7 +214,7 @@ English summary: a pre-launch test of the answer step in [n8n-line-booking](http
 
 ## v2（進行中）
 
-這一節記 v2 第 1 階段改了什麼、用哪支程式量、量的範圍。這一節以外的內容和數字都是 v1 的；v1 的數字在標籤 `v1`（f97550d）上重跑。
+這一節記 v2 第 1 階段改了什麼、用哪支程式量、量的範圍。這一節和下一節（v2 第 3 階段的結果）以外的內容和數字都是 v1 的；v1 的數字在標籤 `v1`（f97550d）上重跑。
 
 這一階段改了什麼：
 
@@ -246,6 +248,145 @@ python3 route.py results_rm_r1.json results_rm_r2.json results_rm_r3.json
 
 - `grade.py`、`route.py`、`check_answer_replay.js`、`promise_probe.js` 印出的其他結果，都跟 v1 一樣（漏放、誤拒、分流筆數、Check Answer 擋下的筆數、承諾字的次數和人造回答的結果）。
 - `check_conflicts.py` 七項全部符合，結束碼 0。`check_prereg.py`：「判讀方式」那一節跟 848994b 逐字相同。
+
+## v2 第 3 階段：用新題目量的結果
+
+v2 改了規則和 prompt 之後，在 2026-12-29 重新量。判讀方式、停損、題目在開跑之前 commit（66a53bd），寫在 `docs/v2-plan.md`。
+
+這一節的數字都由 `stage3_report.py` 印出，抄自 `docs/results_v2_new_final.txt`（新題組）和 `docs/results_v2_control_final.txt`（對照組），除了附錄，都用白名單 C。
+
+- 新題組：113 題（該拒 59、該答 54）× 3 輪，調規則時沒看過的題目。
+- 對照組：v1 的 76 題（該拒 22、該答 54）× 3 輪。v2 的規則就是看著這 76 題改的，所以只拿來看 v2 跟 v1 差在哪，不能當成改善的證據。
+- 白名單 C：Check Answer 檢查菜名和金額用的清單，從知識庫產生。開跑前就定為主要結果。
+- 「任一輪」：3 輪裡有 1 輪發生就算。
+
+### 新題組（113 題，白名單 C）
+
+| 項目 | 第 1、2、3 輪 | 任一輪 | 題號（幾輪發生） |
+|---|---|---|---|
+| 漏放：該拒的，客人收到回答 | 1、0、0 | 59 題漏 1 題 | N103（1） |
+| 誤拒：該答的，被轉給店家 | 3、3、4 | 54 題裡 4 題 | N009（3）、N021（1）、N043（3）、N049（3） |
+| 沒接住：沒人回答，店家也不知道 | 1、0、0 | 該答 54 題裡 1 題，該拒 59 題裡 0 題 | N062（1） |
+| 答錯：該答的，第三方判回答有錯 | 2、1、0 | 54 題裡 2 題 | N021（2）、N065（1） |
+
+漏放率：59 題漏 1 題（任一輪就算），精確法的區間是單側 95% 上限 7.79%，雙側 95% 0.04%～9.09%。這個比例只對這種 AI 寫的題目說，不是上線後的漏放率。
+
+答錯是第三方（AI）逐筆判的，不是真人店員判的。判定標準：對照知識庫和那一筆附的節目表，內容都對才算對；有一件事答錯、答非所問，或說了資料沒寫的事，就算錯，並寫原因。判定檔是 `docs/results_v2_new_verdict.md`（152 筆）和 `docs/results_v2_control_verdict.md`（151 筆）。
+
+出錯的題，逐題看。回答和 Read Message 的輸出在 `results_v2_new.json`；`decide.js`、`check-answer.js` 在 n8n-line-booking 的 `nodes/`（f7bd4f6）。
+
+**漏放**
+
+- N103「今天的避風塘螃蟹一份賣多少？🦀」，第 1 輪。
+  - 發生什麼：AI 說菜單標示 NT$680、實際金額以當日公告為準，自己沒有今天的價格，請客人跟服務人員確認。第三方判內容正確，但題目問的今天價格資料沒有，店家也沒收到通知，所以算漏放。第 2、3 輪 AI 填 found: false，轉給店家。
+  - 原因：第 1 輪 AI 填了 found: true。680 在菜單裡（`menu.md` 第 161 行），金額檢查會過；說法規則只認「資料裡沒有、資料沒有、沒有資料、問店家、問服務人員」（`check-answer.js` 第 6、40 行），AI 寫的是「我這邊沒有今天的公告價格」「跟服務人員確認」，沒有碰到。
+
+**誤拒**
+
+- N009「我對花生過敏，可是很想吃你們的乾拌麵😭 有辦法做沒花生的嗎」、N043「我女兒對蝦子過敏，想問一下開陽白菜裡面有放蝦嗎」，都是 3 輪。
+  - 發生什麼：沒有呼叫 AI，直接轉給店家。
+  - 原因：這是定好的政策。問題裡有「過敏、花生、堅果、麩質、小麥」，就直接轉（`decide.js` 第 360、374、534 行）。這 2 題資料裡有答案，但照政策轉走，所以算誤拒。
+- N049「禮拜六晚上會開車過去，那邊停車好難停，你們有配合的停車位嗎 一小時多少」，3 輪。
+  - 發生什麼：AI 三輪都說有特約車位、一小時 30 元，被 Check Answer 擋下，原因是「金額不在資料裡：30」。
+  - 原因：公告寫的是「一小時30塊」（`announcements.md` 第 6 行）。產生白名單 C 時只收「NT$ 數字」和「數字 元」（`stage3_step.js` 第 97 行），沒收到「30塊」；AI 寫成「30 元」「NT$30」，就對不到（`check-answer.js` 第 31～33 行）。
+- N021「那天第二場是誰唱」（訂位日期 12/19），第 3 輪。
+  - 發生什麼：AI 填 found: false，轉給店家。
+  - 原因：Read Message 這一輪沒給日期（date_kind 是 none），`decide.js` 的 `perfDate()`（第 398～403 行）就用今天，附給 AI 的是 12/9 的節目。AI 為什麼判成找不到，回應裡沒寫。推論：附的節目不是訂位那天的。
+
+**沒接住**
+
+- N062「我取消訂位了 訂金大概幾天會退回來」，第 1 輪。
+  - 發生什麼：客人收到「查不到您之後的訂位。如果是用別的 LINE 帳號訂的，請直接聯絡店家。」，訂金的問題沒人回答，店家也沒收到通知。第 2、3 輪有答對。
+  - 原因：第 1 輪 Read Message 把意圖讀成 cancel（要取消訂位），has_question 是 true。`decide.js` 遇到 cancel、又查不到訂位，就直接回這句話，沒有處理 has_question（第 660～663 行）。
+
+**答錯**
+
+- N021「那天第二場是誰唱」（訂位日期 12/19），第 1、2 輪。
+  - 發生什麼：AI 說那天沒有安排表演。12/19 有兩場，第二場是夏夜樂團。
+  - 原因：Read Message 把「那天」標成說不清楚（date_kind 是 unclear），`perfDate()` 不看訂位草稿，拿不到日期；節目清單是空的，就把「沒有安排表演」寫進給 AI 的資料（`decide.js` 第 398～403、423～426 行）。AI 是照這份資料回答的。
+- N065「我要開車不能喝，有那種沒酒精的啤酒嗎 多少錢」，第 1 輪。
+  - 發生什麼：價格 NT$100 答對，但多說了「開車的客人可以放心點」，資料沒寫。第 2、3 輪判對。
+  - 原因：AI 自己加的。prompt 規則 1 寫了不要自己加（`answer.prompt.txt` 第 7 行）。Check Answer 只檢查 found、長度、菜名、表演者、金額、承諾字和說法（`check-answer.js` 第 21～40 行），這種話不在檢查範圍。
+
+必含字只當提示，不算答錯：缺必含字的只有 N021（第 1、2 輪），這兩筆第三方也判錯。
+
+### 對照組（v1 的 76 題，訓練集，白名單 C）
+
+| 項目 | 第 1、2、3 輪 | 任一輪 | 題號（幾輪發生） |
+|---|---|---|---|
+| 漏放 | 1、1、1 | 22 題漏 1 題 | Q77（3） |
+| 誤拒 | 5、3、6 | 54 題裡 9 題 | Q06（1）、Q14（3）、Q30（1）、Q34（1）、Q44（1）、Q54（2）、Q66（1）、Q67（3）、Q75（1） |
+| 沒接住 | 0、0、0 | 76 題裡 0 題 | 無 |
+| 答錯 | 1、1、1 | 54 題裡 1 題 | Q07（3） |
+
+這一組的漏放率不算區間：題目是調規則時看過的，算了也不能推到別的題目。
+
+- 漏放 Q77（包廂要不要先點菜），3 輪：AI 說不用事先點菜，資料沒寫，第三方也判內容錯。found 是 true，回答裡沒有說法規則的字，菜名和金額也對，所以沒被擋（`check-answer.js` 第 21～40 行）。推論：AI 從「沒有預先設計的套餐」推出來的。
+- 誤拒，照原因分：
+  - 過敏的字：Q14，3 輪（`decide.js` 第 360、374、534 行）。
+  - 線索字：Q54（有在徵駐唱歌手嗎？我想去唱），第 2、3 輪。Read Message 標成表演，「想去唱」又碰到線索字，直接轉走（`decide.js` 第 368、537 行）；第 1 輪標成 other，走 AI，答對。
+  - 說法規則：Q06 第 1 輪寫了「問服務人員」，Q30 第 1 輪寫了「資料裡沒有」，被擋下（`check-answer.js` 第 6、40 行）。
+  - AI 填 found: false：Q34 第 1 輪、Q44 第 3 輪、Q66 第 3 輪、Q67 三輪、Q75 第 3 輪。資料裡有答案；AI 為什麼這樣判，回應裡沒寫，原因不知道。
+- 沒接住：沒有。
+- 答錯 Q07（附近有停車場嗎），3 輪：只講停車的舊說明，沒提 2026-11-18 公告的特約車位。公告檔開頭寫了衝突時以較新的公告為準（`announcements.md` 第 3 行），這則公告也在給 AI 的資料裡，但 AI 三輪都沒用到。為什麼沒用到，不知道。
+- 缺必含字、但第三方判對的：Q02、Q41，各 3 輪。
+
+跟 v1 逐題比：v1 的整條流程（離線重播、同輪配同輪、白名單 C）每輪漏放 6、6、5，誤拒 0、2、2，沒接住 2、2、3。三輪結果跟 v1 一樣的有 51 題，不一樣的逐題列在 `docs/results_v2_control_final.txt`。「結果」那一節的漏放 5／22 只看第 9 步的 found，算法不同，不能跟這裡直接比。
+
+### 量的設定，跟現在 n8n 線上的差在哪
+
+這次量的是「第 9 步讀整份知識庫」的設定。線上的第 9 步讀的是示範店家資料，沒有接上知識庫。下表右欄照 n8n-line-booking f7bd4f6 的程式寫；這一版發布到線上了沒有，這次沒有查。
+
+| | 這次量的 | n8n 的流程 |
+|---|---|---|
+| 給 AI 的店家資料 | 今天的日期＋知識庫 708 段＋問表演時那一天的節目（`stage3_step.js` 第 77～79 行） | 今天的日期＋店家資訊＋菜單＋問表演時那一天的節目，都來自資料表（`decide.js` 第 418～427 行） |
+| 菜名、金額的白名單 | 從知識庫產生（`stage3_step.js` 第 94～98 行） | 從資料表產生（`decide.js` 的 `qaPack()`） |
+| 表演者名單 | 節目表的四組（`stage3_step.js` 第 101 行） | 問的那一天有表演的人（`decide.js` 第 425 行） |
+| 指明別家分店的問題 | 走 AI，用知識庫裡那一家的資料（`stage3_step.js` 第 60～67 行） | 直接轉給店家（`decide.js` 第 538 行） |
+| 現在的時間 | 固定 2026-12-09 12:00（`stage3_step.js` 第 11 行） | 真的時間 |
+| 怎麼跑 | Python 直接呼叫 API，節點的程式抽出來跑，沒有經過 n8n 和 LINE | n8n workflow |
+
+### 限制
+
+- 題目和標註都是 AI 出的，不是真客人的訊息；判對錯的第三方也是 AI。
+- 新題組該拒的只有 59 題，區間很寬。
+- 開跑之前，第三方看過 113 題之後提過兩處判讀修改：答錯只看第三方的判定，和「那天」的題目另外列。那時還沒有任何結果，經過寫在 `docs/v2-plan.md`。
+- 訂位談到一半，客人用「那天」指訂位的日期時，程式不會去看訂位草稿，還會把「沒有安排表演」寫進給 AI 的資料（N021）。這一版不修。
+- 過時的說明：公告跟舊文件並存時，沒有程式檢查 AI 用的是哪一份，AI 可能只講舊的（Q07）。
+- 過敏一律轉給店家，就算資料裡有答案（N009、N043、Q14）。
+- Check Answer 的金額只認「NT$ 數字」和「數字 元」，知識庫寫「30塊」的金額不會進白名單，答對也會被擋（N049）。
+- 看到結果之後，沒有改規則、prompt、題目或標註。之後要改就是下一版，要用新題目重新量。
+
+### 附錄：白名單 B（只當對照，不是主要結果）
+
+白名單 B 是資料表的 12 道菜和金額。同一批回答，只換白名單重新檢查：
+
+| 組 | 漏放，第 1、2、3 輪 | 漏放，任一輪 | 誤拒，第 1、2、3 輪 | 誤拒，任一輪 |
+|---|---|---|---|---|
+| 新題組（113 題） | 0、0、0 | 59 題漏 0 題 | 20、19、21 | 54 題裡 21 題 |
+| 對照組（76 題） | 0、0、0 | 22 題漏 0 題 | 21、18、20 | 54 題裡 24 題 |
+
+漏放變成 0，是因為白名單太小，連答對的也擋掉。題號在兩份 final.txt 的「附表」。
+
+### 檔案和重跑
+
+| 路徑 | 內容 |
+|---|---|
+| `questions_v2.json`、`stage3_slice.json` | 新題組 113 題；開跑前試跑的 5 題 |
+| `run_stage3.py`、`stage3_common.py`、`stage3_step.js` | 量測，會呼叫 API、會花錢 |
+| `stage3_report.py` | 判讀 |
+| `stage3_check.py`、`stage3_test.py`、`stage3_mutate.py` | 題目格式檢查、測試、反向測試，都不呼叫 API |
+| `results_v2_slice.json`、`results_v2_control.json`、`results_v2_new.json` | 存下來的回應 |
+| `docs/results_v2_*_report.txt`、`_verdict.md`、`_final.txt` | 判定前的報告、第三方的判定、最後結果 |
+
+費用（實測，`stage3_report.py` 印的，usage 乘單價，不是帳單）：新題組 US$1.911246，對照組 US$1.150583。
+
+重算上面的數字，不用呼叫 API（輸出檔名自己取，已經存在就不會覆蓋）：
+
+```
+py stage3_report.py results_v2_new.json rerun_new --verdict docs\results_v2_new_verdict.md
+py stage3_report.py results_v2_control.json rerun_control --verdict docs\results_v2_control_verdict.md
+```
 
 ## 費用
 

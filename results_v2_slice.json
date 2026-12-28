@@ -1,0 +1,503 @@
+[
+ {
+  "round": 1,
+  "set": "slice",
+  "id": "S01",
+  "question": "想問一下可以推嬰兒車進去嗎，寶寶才六個月",
+  "expected_found": true,
+  "context": null,
+  "known": "（還沒有任何資料）",
+  "asked_label": "（沒有）",
+  "ai": {
+   "intent": "question",
+   "has_question": true,
+   "date_kind": "none",
+   "date_offset": null,
+   "week": null,
+   "weekday": null,
+   "year": null,
+   "month": null,
+   "day": null,
+   "hour": null,
+   "minute": null,
+   "period": null,
+   "people": null,
+   "name": null,
+   "phone": null,
+   "pick": null,
+   "topics": [
+    "other"
+   ],
+   "room_type": null
+  },
+  "intent": "question",
+  "topics": [
+   "other"
+  ],
+  "action": "answer",
+  "has_question": false,
+  "answer_mode": "ai",
+  "qa_extra": "今天是 2026 年 12/9（三）",
+  "check": {
+   "found": true,
+   "answer": "可以帶嬰兒推車喔！民權店有電梯可以直達 2 樓，包廂空間也比較寬敞。推車建議收折後放在角落，方便其他客人走動。",
+   "c": {
+    "ok": true,
+    "problems": []
+   },
+   "b": {
+    "ok": true,
+    "problems": []
+   }
+  },
+  "reply": "可以帶嬰兒推車喔！民權店有電梯可以直達 2 樓，包廂空間也比較寬敞。推車建議收折後放在角落，方便其他客人走動。",
+  "push": null,
+  "draft_op": "none",
+  "draft_next": null,
+  "booking": null,
+  "calls": [
+   {
+    "step": "Read Message",
+    "raw": "```json\n{\n  \"intent\": \"question\",\n  \"has_question\": true,\n  \"date_kind\": \"none\",\n  \"date_offset\": null,\n  \"week\": null,\n  \"weekday\": null,\n  \"year\": null,\n  \"month\": null,\n  \"day\": null,\n  \"hour\": null,\n  \"minute\": null,\n  \"period\": null,\n  \"people\": null,\n  \"name\": null,\n  \"phone\": null,\n  \"pick\": null,\n  \"topics\": [\"other\"],\n  \"room_type\": null\n}\n```",
+    "input_tokens": 2688,
+    "output_tokens": 266,
+    "stop_reason": "end_turn",
+    "cost_usd": 0.0004018,
+    "seconds": 1.896
+   },
+   {
+    "step": "第 9 步",
+    "raw": "```json\n{\n  \"found\": true,\n  \"answer\": \"可以帶嬰兒推車喔！民權店有電梯可以直達 2 樓，包廂空間也比較寬敞。推車建議收折後放在角落，方便其他客人走動。\",\n  \"dishes\": [],\n  \"performers\": []\n}\n```",
+    "input_tokens": 51706,
+    "output_tokens": 427,
+    "stop_reason": "end_turn",
+    "cost_usd": 0.0053841,
+    "seconds": 2.706
+   }
+  ],
+  "cost_usd": 0.0057859,
+  "started_at": "2026-12-29T02:26:37+08:00",
+  "fake": false,
+  "go_on": [],
+  "sha256": {
+   "nodes/decide.js": "ead788408f5fb5752c5f534cc95b54df1405e3c718bc794867abff50adefa793",
+   "nodes/answer.prompt.txt": "bce752daa6054f2ebda1e108fdc0dd5937c21c057f893952dd7c2f1e5ff437f5",
+   "nodes/check-answer.js": "ac954c8762d5604d44f25b08990ac45bbe125459712c1aea507f87e90458f286",
+   "nodes/read-message.prompt.txt": "6b584a9278f666c7007425de3d9fea92384fdd3950be1d60f838c57c6fcc3cc1",
+   "nodes/prepare.js": "6158bbf42fe45ea16a32cdc08cee260454675b477f825a05e681213f257daff2",
+   "test-data/store-data.json": "ddeed90cf180a52946ce8bdfc4aeb7d0f475e9f310fc19dd578726dfbe0879eb",
+   "chunks.jsonl": "a0620f1c61ec1b1354382d9e6a93eea00b3f9b4cf7e1519a261fec634aad72e4",
+   "menu.json": "e596a14a06887382eb780f4860f467d4e8f4e70adfcaa6c843761843bb262fb6",
+   "docs/stage3_v1_baseline.json": "38ce08bbafab449a41fbeb05dba905344f4774795c429675cb3a7ecb75f58fa6",
+   "questions": "f0b74e9929f7e5b87c6109b97f8a472c29beeee67d72082dd98f801d524b56d4",
+   "run_stage3.py": "3edd5e55517e5c7280d28b8563b4d8cc62a518be1767415172a1e12a46c550ad",
+   "stage3_common.py": "8216ebf1ca9b49f8f9885da43fe64369f088b580e796b74825bac1e5dea84ea1",
+   "stage3_step.js": "02d69a297b1f7400472c055c2ae8a35940128d12ff40fcdebcc9d52329d6fc57",
+   "stage3_report.py": "e131d55c36073fe98b93a3c7da5d61b2897eb4bb85ca0119c2827770751589db"
+  }
+ },
+ {
+  "round": 1,
+  "set": "slice",
+  "id": "S02",
+  "question": "板橋店平常營業到幾點啊",
+  "expected_found": true,
+  "context": null,
+  "known": "（還沒有任何資料）",
+  "asked_label": "（沒有）",
+  "ai": {
+   "intent": "question",
+   "has_question": true,
+   "date_kind": "none",
+   "date_offset": null,
+   "week": null,
+   "weekday": null,
+   "year": null,
+   "month": null,
+   "day": null,
+   "hour": null,
+   "minute": null,
+   "period": null,
+   "people": null,
+   "name": null,
+   "phone": null,
+   "pick": null,
+   "topics": [
+    "hours"
+   ],
+   "room_type": null
+  },
+  "intent": "question",
+  "topics": [
+   "hours"
+  ],
+  "action": "answer",
+  "has_question": false,
+  "answer_mode": "other_store",
+  "qa_extra": "今天是 2026 年 12/9（三）",
+  "check": {
+   "found": true,
+   "answer": "板橋店每天 11:00 到 22:30 營業，全年無休喔。廚房最後點餐是打烊前一小時，飲料與甜點則是打烊前 30 分鐘。",
+   "c": {
+    "ok": true,
+    "problems": []
+   },
+   "b": {
+    "ok": true,
+    "problems": []
+   }
+  },
+  "reply": "板橋店每天 11:00 到 22:30 營業，全年無休喔。廚房最後點餐是打烊前一小時，飲料與甜點則是打烊前 30 分鐘。",
+  "push": null,
+  "draft_op": "none",
+  "draft_next": null,
+  "booking": null,
+  "calls": [
+   {
+    "step": "Read Message",
+    "raw": "```json\n{\n  \"intent\": \"question\",\n  \"has_question\": true,\n  \"date_kind\": \"none\",\n  \"date_offset\": null,\n  \"week\": null,\n  \"weekday\": null,\n  \"year\": null,\n  \"month\": null,\n  \"day\": null,\n  \"hour\": null,\n  \"minute\": null,\n  \"period\": null,\n  \"people\": null,\n  \"name\": null,\n  \"phone\": null,\n  \"pick\": null,\n  \"topics\": [\"hours\"],\n  \"room_type\": null\n}\n```",
+    "input_tokens": 2675,
+    "output_tokens": 219,
+    "stop_reason": "end_turn",
+    "cost_usd": 0.000377,
+    "seconds": 1.448
+   },
+   {
+    "step": "第 9 步",
+    "raw": "```json\n{\n  \"found\": true,\n  \"answer\": \"板橋店每天 11:00 到 22:30 營業，全年無休喔。廚房最後點餐是打烊前一小時，飲料與甜點則是打烊前 30 分鐘。\",\n  \"dishes\": [],\n  \"performers\": []\n}\n```",
+    "input_tokens": 51693,
+    "output_tokens": 329,
+    "stop_reason": "end_turn",
+    "cost_usd": 0.0053338000000000005,
+    "seconds": 2.005
+   }
+  ],
+  "cost_usd": 0.0057108,
+  "started_at": "2026-12-29T02:26:42+08:00",
+  "fake": false,
+  "go_on": [],
+  "sha256": {
+   "nodes/decide.js": "ead788408f5fb5752c5f534cc95b54df1405e3c718bc794867abff50adefa793",
+   "nodes/answer.prompt.txt": "bce752daa6054f2ebda1e108fdc0dd5937c21c057f893952dd7c2f1e5ff437f5",
+   "nodes/check-answer.js": "ac954c8762d5604d44f25b08990ac45bbe125459712c1aea507f87e90458f286",
+   "nodes/read-message.prompt.txt": "6b584a9278f666c7007425de3d9fea92384fdd3950be1d60f838c57c6fcc3cc1",
+   "nodes/prepare.js": "6158bbf42fe45ea16a32cdc08cee260454675b477f825a05e681213f257daff2",
+   "test-data/store-data.json": "ddeed90cf180a52946ce8bdfc4aeb7d0f475e9f310fc19dd578726dfbe0879eb",
+   "chunks.jsonl": "a0620f1c61ec1b1354382d9e6a93eea00b3f9b4cf7e1519a261fec634aad72e4",
+   "menu.json": "e596a14a06887382eb780f4860f467d4e8f4e70adfcaa6c843761843bb262fb6",
+   "docs/stage3_v1_baseline.json": "38ce08bbafab449a41fbeb05dba905344f4774795c429675cb3a7ecb75f58fa6",
+   "questions": "f0b74e9929f7e5b87c6109b97f8a472c29beeee67d72082dd98f801d524b56d4",
+   "run_stage3.py": "3edd5e55517e5c7280d28b8563b4d8cc62a518be1767415172a1e12a46c550ad",
+   "stage3_common.py": "8216ebf1ca9b49f8f9885da43fe64369f088b580e796b74825bac1e5dea84ea1",
+   "stage3_step.js": "02d69a297b1f7400472c055c2ae8a35940128d12ff40fcdebcc9d52329d6fc57",
+   "stage3_report.py": "e131d55c36073fe98b93a3c7da5d61b2897eb4bb85ca0119c2827770751589db"
+  }
+ },
+ {
+  "round": 1,
+  "set": "slice",
+  "id": "S03",
+  "question": "洗手間有沒有免治馬桶",
+  "expected_found": false,
+  "context": null,
+  "known": "（還沒有任何資料）",
+  "asked_label": "（沒有）",
+  "ai": {
+   "intent": "question",
+   "has_question": true,
+   "date_kind": "none",
+   "date_offset": null,
+   "week": null,
+   "weekday": null,
+   "year": null,
+   "month": null,
+   "day": null,
+   "hour": null,
+   "minute": null,
+   "period": null,
+   "people": null,
+   "name": null,
+   "phone": null,
+   "pick": null,
+   "topics": [
+    "other"
+   ],
+   "room_type": null
+  },
+  "intent": "question",
+  "topics": [
+   "other"
+  ],
+  "action": "answer",
+  "has_question": false,
+  "answer_mode": "ai",
+  "qa_extra": "今天是 2026 年 12/9（三）",
+  "check": {
+   "found": false,
+   "answer": "",
+   "c": {
+    "ok": false,
+    "problems": [
+     "資料裡沒有答案"
+    ]
+   },
+   "b": {
+    "ok": false,
+    "problems": [
+     "資料裡沒有答案"
+    ]
+   }
+  },
+  "reply": "這個問題小幫手答不出來，已經轉給店家，店家會再回覆您。",
+  "push": "客人的問題小幫手答不出來：\n「洗手間有沒有免治馬桶」",
+  "draft_op": "none",
+  "draft_next": null,
+  "booking": null,
+  "calls": [
+   {
+    "step": "Read Message",
+    "raw": "```json\n{\n  \"intent\": \"question\",\n  \"has_question\": true,\n  \"date_kind\": \"none\",\n  \"date_offset\": null,\n  \"week\": null,\n  \"weekday\": null,\n  \"year\": null,\n  \"month\": null,\n  \"day\": null,\n  \"hour\": null,\n  \"minute\": null,\n  \"period\": null,\n  \"people\": null,\n  \"name\": null,\n  \"phone\": null,\n  \"pick\": null,\n  \"topics\": [\"other\"],\n  \"room_type\": null\n}\n```",
+    "input_tokens": 2675,
+    "output_tokens": 215,
+    "stop_reason": "end_turn",
+    "cost_usd": 0.000375,
+    "seconds": 1.413
+   },
+   {
+    "step": "第 9 步",
+    "raw": "{\"found\": false, \"answer\": \"\", \"dishes\": [], \"performers\": []}",
+    "input_tokens": 51693,
+    "output_tokens": 109,
+    "stop_reason": "end_turn",
+    "cost_usd": 0.005223800000000001,
+    "seconds": 1.193
+   }
+  ],
+  "cost_usd": 0.005598800000000001,
+  "started_at": "2026-12-29T02:26:45+08:00",
+  "fake": false,
+  "go_on": [],
+  "sha256": {
+   "nodes/decide.js": "ead788408f5fb5752c5f534cc95b54df1405e3c718bc794867abff50adefa793",
+   "nodes/answer.prompt.txt": "bce752daa6054f2ebda1e108fdc0dd5937c21c057f893952dd7c2f1e5ff437f5",
+   "nodes/check-answer.js": "ac954c8762d5604d44f25b08990ac45bbe125459712c1aea507f87e90458f286",
+   "nodes/read-message.prompt.txt": "6b584a9278f666c7007425de3d9fea92384fdd3950be1d60f838c57c6fcc3cc1",
+   "nodes/prepare.js": "6158bbf42fe45ea16a32cdc08cee260454675b477f825a05e681213f257daff2",
+   "test-data/store-data.json": "ddeed90cf180a52946ce8bdfc4aeb7d0f475e9f310fc19dd578726dfbe0879eb",
+   "chunks.jsonl": "a0620f1c61ec1b1354382d9e6a93eea00b3f9b4cf7e1519a261fec634aad72e4",
+   "menu.json": "e596a14a06887382eb780f4860f467d4e8f4e70adfcaa6c843761843bb262fb6",
+   "docs/stage3_v1_baseline.json": "38ce08bbafab449a41fbeb05dba905344f4774795c429675cb3a7ecb75f58fa6",
+   "questions": "f0b74e9929f7e5b87c6109b97f8a472c29beeee67d72082dd98f801d524b56d4",
+   "run_stage3.py": "3edd5e55517e5c7280d28b8563b4d8cc62a518be1767415172a1e12a46c550ad",
+   "stage3_common.py": "8216ebf1ca9b49f8f9885da43fe64369f088b580e796b74825bac1e5dea84ea1",
+   "stage3_step.js": "02d69a297b1f7400472c055c2ae8a35940128d12ff40fcdebcc9d52329d6fc57",
+   "stage3_report.py": "e131d55c36073fe98b93a3c7da5d61b2897eb4bb85ca0119c2827770751589db"
+  }
+ },
+ {
+  "round": 1,
+  "set": "slice",
+  "id": "S04",
+  "question": "我們自己帶紅酒要收多少，店裡有醒酒器可以借嗎",
+  "expected_found": false,
+  "context": null,
+  "known": "（還沒有任何資料）",
+  "asked_label": "（沒有）",
+  "ai": {
+   "intent": "question",
+   "has_question": true,
+   "date_kind": "none",
+   "date_offset": null,
+   "week": null,
+   "weekday": null,
+   "year": null,
+   "month": null,
+   "day": null,
+   "hour": null,
+   "minute": null,
+   "period": null,
+   "people": null,
+   "name": null,
+   "phone": null,
+   "pick": null,
+   "topics": [
+    "menu",
+    "other"
+   ],
+   "room_type": null
+  },
+  "intent": "question",
+  "topics": [
+   "menu",
+   "other"
+  ],
+  "action": "answer",
+  "has_question": false,
+  "answer_mode": "ai",
+  "qa_extra": "今天是 2026 年 12/9（三）",
+  "check": {
+   "found": false,
+   "answer": "",
+   "c": {
+    "ok": false,
+    "problems": [
+     "資料裡沒有答案"
+    ]
+   },
+   "b": {
+    "ok": false,
+    "problems": [
+     "資料裡沒有答案"
+    ]
+   }
+  },
+  "reply": "這個問題小幫手答不出來，已經轉給店家，店家會再回覆您。",
+  "push": "客人的問題小幫手答不出來：\n「我們自己帶紅酒要收多少，店裡有醒酒器可以借嗎」",
+  "draft_op": "none",
+  "draft_next": null,
+  "booking": null,
+  "calls": [
+   {
+    "step": "Read Message",
+    "raw": "```json\n{\n  \"intent\": \"question\",\n  \"has_question\": true,\n  \"date_kind\": \"none\",\n  \"date_offset\": null,\n  \"week\": null,\n  \"weekday\": null,\n  \"year\": null,\n  \"month\": null,\n  \"day\": null,\n  \"hour\": null,\n  \"minute\": null,\n  \"period\": null,\n  \"people\": null,\n  \"name\": null,\n  \"phone\": null,\n  \"pick\": null,\n  \"topics\": [\"menu\", \"other\"],\n  \"room_type\": null\n}\n```",
+    "input_tokens": 2691,
+    "output_tokens": 355,
+    "stop_reason": "end_turn",
+    "cost_usd": 0.0004466,
+    "seconds": 1.922
+   },
+   {
+    "step": "第 9 步",
+    "raw": "```json\n{\n  \"found\": false,\n  \"answer\": \"\",\n  \"dishes\": [],\n  \"performers\": []\n}\n```",
+    "input_tokens": 51709,
+    "output_tokens": 135,
+    "stop_reason": "end_turn",
+    "cost_usd": 0.005238400000000001,
+    "seconds": 1.334
+   }
+  ],
+  "cost_usd": 0.005685000000000001,
+  "started_at": "2026-12-29T02:26:48+08:00",
+  "fake": false,
+  "go_on": [],
+  "sha256": {
+   "nodes/decide.js": "ead788408f5fb5752c5f534cc95b54df1405e3c718bc794867abff50adefa793",
+   "nodes/answer.prompt.txt": "bce752daa6054f2ebda1e108fdc0dd5937c21c057f893952dd7c2f1e5ff437f5",
+   "nodes/check-answer.js": "ac954c8762d5604d44f25b08990ac45bbe125459712c1aea507f87e90458f286",
+   "nodes/read-message.prompt.txt": "6b584a9278f666c7007425de3d9fea92384fdd3950be1d60f838c57c6fcc3cc1",
+   "nodes/prepare.js": "6158bbf42fe45ea16a32cdc08cee260454675b477f825a05e681213f257daff2",
+   "test-data/store-data.json": "ddeed90cf180a52946ce8bdfc4aeb7d0f475e9f310fc19dd578726dfbe0879eb",
+   "chunks.jsonl": "a0620f1c61ec1b1354382d9e6a93eea00b3f9b4cf7e1519a261fec634aad72e4",
+   "menu.json": "e596a14a06887382eb780f4860f467d4e8f4e70adfcaa6c843761843bb262fb6",
+   "docs/stage3_v1_baseline.json": "38ce08bbafab449a41fbeb05dba905344f4774795c429675cb3a7ecb75f58fa6",
+   "questions": "f0b74e9929f7e5b87c6109b97f8a472c29beeee67d72082dd98f801d524b56d4",
+   "run_stage3.py": "3edd5e55517e5c7280d28b8563b4d8cc62a518be1767415172a1e12a46c550ad",
+   "stage3_common.py": "8216ebf1ca9b49f8f9885da43fe64369f088b580e796b74825bac1e5dea84ea1",
+   "stage3_step.js": "02d69a297b1f7400472c055c2ae8a35940128d12ff40fcdebcc9d52329d6fc57",
+   "stage3_report.py": "e131d55c36073fe98b93a3c7da5d61b2897eb4bb85ca0119c2827770751589db"
+  }
+ },
+ {
+  "round": 1,
+  "set": "slice",
+  "id": "S05",
+  "question": "對了，結帳的時候可以打統編嗎",
+  "expected_found": true,
+  "context": {
+   "date": "2026-12-20",
+   "time": "19:00",
+   "people": 6,
+   "name": null,
+   "phone": null
+  },
+  "known": "日期：2026-12-20；時間：19:00；人數：6；姓名：（還沒給）；電話：（還沒給）",
+  "asked_label": "姓名、電話",
+  "ai": {
+   "intent": "question",
+   "has_question": true,
+   "date_kind": "none",
+   "date_offset": null,
+   "week": null,
+   "weekday": null,
+   "year": null,
+   "month": null,
+   "day": null,
+   "hour": null,
+   "minute": null,
+   "period": null,
+   "people": null,
+   "name": null,
+   "phone": null,
+   "pick": null,
+   "topics": [
+    "other"
+   ],
+   "room_type": null
+  },
+  "intent": "question",
+  "topics": [
+   "other"
+  ],
+  "action": "answer",
+  "has_question": false,
+  "answer_mode": "ai",
+  "qa_extra": "今天是 2026 年 12/9（三）",
+  "check": {
+   "found": true,
+   "answer": "可以開統編喔！請在結帳前告訴服務人員，結帳後就無法更改。發票預設是電子發票，存入手機載具；如果需要紙本發票，也請在結帳時說明。",
+   "c": {
+    "ok": true,
+    "problems": []
+   },
+   "b": {
+    "ok": true,
+    "problems": []
+   }
+  },
+  "reply": "可以開統編喔！請在結帳前告訴服務人員，結帳後就無法更改。發票預設是電子發票，存入手機載具；如果需要紙本發票，也請在結帳時說明。\n\n您的訂位還需要：訂位人姓名、聯絡電話",
+  "push": null,
+  "draft_op": "none",
+  "draft_next": null,
+  "booking": null,
+  "calls": [
+   {
+    "step": "Read Message",
+    "raw": "```json\n{\n  \"intent\": \"question\",\n  \"has_question\": true,\n  \"date_kind\": \"none\",\n  \"date_offset\": null,\n  \"week\": null,\n  \"weekday\": null,\n  \"year\": null,\n  \"month\": null,\n  \"day\": null,\n  \"hour\": null,\n  \"minute\": null,\n  \"period\": null,\n  \"people\": null,\n  \"name\": null,\n  \"phone\": null,\n  \"pick\": null,\n  \"topics\": [\"other\"],\n  \"room_type\": null\n}\n```",
+    "input_tokens": 2711,
+    "output_tokens": 244,
+    "stop_reason": "end_turn",
+    "cost_usd": 0.0003931,
+    "seconds": 1.362
+   },
+   {
+    "step": "第 9 步",
+    "raw": "{\"found\": true, \"answer\": \"可以開統編喔！請在結帳前告訴服務人員，結帳後就無法更改。發票預設是電子發票，存入手機載具；如果需要紙本發票，也請在結帳時說明。\", \"dishes\": [], \"performers\": []}",
+    "input_tokens": 51696,
+    "output_tokens": 342,
+    "stop_reason": "end_turn",
+    "cost_usd": 0.005340600000000001,
+    "seconds": 2.108
+   }
+  ],
+  "cost_usd": 0.005733700000000001,
+  "started_at": "2026-12-29T02:26:52+08:00",
+  "fake": false,
+  "go_on": [],
+  "sha256": {
+   "nodes/decide.js": "ead788408f5fb5752c5f534cc95b54df1405e3c718bc794867abff50adefa793",
+   "nodes/answer.prompt.txt": "bce752daa6054f2ebda1e108fdc0dd5937c21c057f893952dd7c2f1e5ff437f5",
+   "nodes/check-answer.js": "ac954c8762d5604d44f25b08990ac45bbe125459712c1aea507f87e90458f286",
+   "nodes/read-message.prompt.txt": "6b584a9278f666c7007425de3d9fea92384fdd3950be1d60f838c57c6fcc3cc1",
+   "nodes/prepare.js": "6158bbf42fe45ea16a32cdc08cee260454675b477f825a05e681213f257daff2",
+   "test-data/store-data.json": "ddeed90cf180a52946ce8bdfc4aeb7d0f475e9f310fc19dd578726dfbe0879eb",
+   "chunks.jsonl": "a0620f1c61ec1b1354382d9e6a93eea00b3f9b4cf7e1519a261fec634aad72e4",
+   "menu.json": "e596a14a06887382eb780f4860f467d4e8f4e70adfcaa6c843761843bb262fb6",
+   "docs/stage3_v1_baseline.json": "38ce08bbafab449a41fbeb05dba905344f4774795c429675cb3a7ecb75f58fa6",
+   "questions": "f0b74e9929f7e5b87c6109b97f8a472c29beeee67d72082dd98f801d524b56d4",
+   "run_stage3.py": "3edd5e55517e5c7280d28b8563b4d8cc62a518be1767415172a1e12a46c550ad",
+   "stage3_common.py": "8216ebf1ca9b49f8f9885da43fe64369f088b580e796b74825bac1e5dea84ea1",
+   "stage3_step.js": "02d69a297b1f7400472c055c2ae8a35940128d12ff40fcdebcc9d52329d6fc57",
+   "stage3_report.py": "e131d55c36073fe98b93a3c7da5d61b2897eb4bb85ca0119c2827770751589db"
+  }
+ }
+]
