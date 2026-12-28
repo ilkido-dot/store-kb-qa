@@ -118,11 +118,12 @@ const ctxBase = {   // 跟 Prepare 對新客人的輸出一樣：沒有草稿、
 };
 const runDecide = (raw, question) => runNode(DECIDE, { text: raw }, { Prepare: { ...ctxBase, text: question } });
 
-// 跟 decide_replay.js 的 pathOf 一樣
+// 跟 decide_replay.js 的 pathOf 一樣，多一種 other_store（v2 第 4 項）
 const BOOKING_ACTIONS = new Set(['save_draft', 'ask_room', 'create_booking', 'duplicate']);
 function pathOf(o) {
   if (o.answer_mode === 'ai') return '第 9 步';
   if (o.answer_mode === 'template') return '模板';
+  if (o.answer_mode === 'other_store') return '第 9 步';   // 指明別家分店：現在的 n8n 直接轉給店家；知識庫版有 20 家的資料，走第 9 步
   if (BOOKING_ACTIONS.has(o.action) && o.ai && o.ai.has_question === true) return '模板';   // 訂位回覆後面接模板
   return '沒接住';
 }
@@ -217,7 +218,9 @@ const WL_NAME = { B: '白名單 B（資料表的 12 道菜）', C: '白名單 C�
         r.path = '線索字規則';
         for (const k of ['B', 'C']) r.out[k] = { kind: '轉給店家', why: '線索字規則：' + cue.cat + '「' + cue.w + '」' };
       } else {
-        r.path = pathOf(await runDecide(x.raw, x.question));
+        const o = await runDecide(x.raw, x.question);
+        r.path = pathOf(o);
+        r.otherStore = o.answer_mode === 'other_store';
         if (r.path === '第 9 步') {
           const rec = aRows[x.id];
           if (!rec) throw new Error('results_a76_r' + ai + '.json 裡沒有 ' + x.id);
@@ -267,6 +270,10 @@ const WL_NAME = { B: '白名單 B（資料表的 12 道菜）', C: '白名單 C�
     rows.forEach(l => console.log(l));
   }
 
+  // 店名規則（v2 第 4 項）攔下的：有才印
+  const otherRows = results.filter(r => r.otherStore);
+  if (otherRows.length) console.log('=== 店名規則攔下 ' + otherRows.length + ' 筆（模板 → 知識庫版走第 9 步；現在的 n8n 是直接轉給店家）：' + otherRows.map(r => 'r' + r.ri + '→r' + r.ai + ' ' + r.qid).join('、'));
+
   // 基準對照
   if (opt.rule || !pairs.every(([i, j]) => i === j)) {
     console.log('=== 基準對照：沒做（開了線索字規則，或有不同輪的配對）');
@@ -284,8 +291,10 @@ const WL_NAME = { B: '白名單 B（資料表的 12 道菜）', C: '白名單 C�
     const m = line.match(/^(\S+) (Q\d+) (第 9 步|模板|沒接住) /);
     if (m && rmNames.includes(m[1])) theirPath['r' + (rmNames.indexOf(m[1]) + 1) + ' ' + m[2]] = m[3];
   }
-  const pathDiff = results.filter(r => theirPath['r' + r.ri + ' ' + r.qid] !== r.path).map(r => 'r' + r.ri + ' ' + r.qid);
-  console.log('分流跟 route.py：比了 ' + results.length + ' 筆，一致 ' + (results.length - pathDiff.length) + '、不一致 ' + pathDiff.length + (pathDiff.length ? '：' + pathDiff.join('、') : ''));
+  // route.py 只看 topics，沒有店名規則：規則攔下的那幾筆，route.py 一定要是「模板」，其他筆要跟這裡一樣
+  const pathDiff = results.filter(r => theirPath['r' + r.ri + ' ' + r.qid] !== (r.otherStore ? '模板' : r.path)).map(r => 'r' + r.ri + ' ' + r.qid);
+  console.log('分流跟 route.py：比了 ' + results.length + ' 筆，一致 ' + (results.length - pathDiff.length) + '、不一致 ' + pathDiff.length + (pathDiff.length ? '：' + pathDiff.join('、') : '')
+    + (otherRows.length ? '（其中店名規則攔下的 ' + otherRows.length + ' 筆，比的是 route.py 有沒有判成模板）' : ''));
   bad += pathDiff.length;
 
   const cr = spawnSync('node', [path.join(FOR_RAG, 'check_answer_replay.js'), FOR_RAG, LB], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });

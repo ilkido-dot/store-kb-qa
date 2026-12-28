@@ -1,0 +1,398 @@
+[
+ {
+  "id": "A01",
+  "group": 1,
+  "group_name": "店名全名，問別家",
+  "text": "新店店幾點打烊？",
+  "label": "別家",
+  "topic": "hours",
+  "intent": "question"
+ },
+ {
+  "id": "A02",
+  "group": 1,
+  "group_name": "店名全名，問別家",
+  "text": "三重店的包廂最多坐幾個人",
+  "label": "別家",
+  "topic": "room",
+  "intent": "question"
+ },
+ {
+  "id": "A03",
+  "group": 1,
+  "group_name": "店名全名，問別家",
+  "text": "中和店禮拜二有營業嗎",
+  "label": "別家",
+  "topic": "hours",
+  "intent": "question"
+ },
+ {
+  "id": "A04",
+  "group": 1,
+  "group_name": "店名全名，問別家",
+  "text": "請問信義店包廂低消是多少",
+  "label": "別家",
+  "topic": "room",
+  "intent": "question"
+ },
+ {
+  "id": "A05",
+  "group": 1,
+  "group_name": "店名全名，問別家",
+  "text": "公館店晚上有人唱歌嗎",
+  "label": "別家",
+  "topic": "performance",
+  "intent": "question"
+ },
+ {
+  "id": "A06",
+  "group": 1,
+  "group_name": "店名全名，問別家",
+  "text": "想問淡水店的河景包廂要多少低消",
+  "label": "別家",
+  "topic": "room",
+  "intent": "question"
+ },
+ {
+  "id": "A07",
+  "group": 2,
+  "group_name": "只說地名、沒有「店」字，問別家",
+  "text": "板橋禮拜天開到幾點",
+  "label": "別家",
+  "topic": "hours",
+  "intent": "question"
+ },
+ {
+  "id": "A08",
+  "group": 2,
+  "group_name": "只說地名、沒有「店」字，問別家",
+  "text": "逢甲有包廂嗎？大概 15 個人",
+  "label": "別家",
+  "topic": "room",
+  "intent": "question"
+ },
+ {
+  "id": "A09",
+  "group": 2,
+  "group_name": "只說地名、沒有「店」字，問別家",
+  "text": "天母週一有開嗎",
+  "label": "別家",
+  "topic": "hours",
+  "intent": "question"
+ },
+ {
+  "id": "A10",
+  "group": 2,
+  "group_name": "只說地名、沒有「店」字，問別家",
+  "text": "士林晚上都有駐唱嗎",
+  "label": "別家",
+  "topic": "performance",
+  "intent": "question"
+ },
+ {
+  "id": "A11",
+  "group": 2,
+  "group_name": "只說地名、沒有「店」字，問別家",
+  "text": "內湖的包廂低消多少啊",
+  "label": "別家",
+  "topic": "room",
+  "intent": "question"
+ },
+ {
+  "id": "A12",
+  "group": 2,
+  "group_name": "只說地名、沒有「店」字，問別家",
+  "text": "新店有大包廂嗎",
+  "label": "別家",
+  "topic": "room",
+  "intent": "question"
+ },
+ {
+  "id": "A13",
+  "group": 3,
+  "group_name": "別的講法，問別家",
+  "text": "一中店週末幾點開始有表演",
+  "label": "別家",
+  "topic": "performance",
+  "intent": "question"
+ },
+ {
+  "id": "A14",
+  "group": 3,
+  "group_name": "別的講法，問別家",
+  "text": "你們台中那家有包廂嗎",
+  "label": "別家",
+  "topic": "room",
+  "intent": "question"
+ },
+ {
+  "id": "A15",
+  "group": 3,
+  "group_name": "別的講法，問別家",
+  "text": "竹北分店最晚開到幾點？",
+  "label": "別家",
+  "topic": "hours",
+  "intent": "question"
+ },
+ {
+  "id": "A16",
+  "group": 3,
+  "group_name": "別的講法，問別家",
+  "text": "桃園那間的包廂可以坐 20 個人嗎",
+  "label": "別家",
+  "topic": "room",
+  "intent": "question"
+ },
+ {
+  "id": "A17",
+  "group": 3,
+  "group_name": "別的講法，問別家",
+  "text": "西門町那家有沒有包廂",
+  "label": "別家",
+  "topic": "room",
+  "intent": "question"
+ },
+ {
+  "id": "A18",
+  "group": 3,
+  "group_name": "別的講法，問別家",
+  "text": "你們其他分店也有駐唱嗎",
+  "label": "別家",
+  "topic": "performance",
+  "intent": "question"
+ },
+ {
+  "id": "A19",
+  "group": 4,
+  "group_name": "同時提到民權店和別家",
+  "text": "民權店跟松山店哪家包廂比較大",
+  "label": "別家",
+  "topic": "room",
+  "intent": "question"
+ },
+ {
+  "id": "A20",
+  "group": 4,
+  "group_name": "同時提到民權店和別家",
+  "text": "南港店跟民權店哪間比較晚關門",
+  "label": "別家",
+  "topic": "hours",
+  "intent": "question"
+ },
+ {
+  "id": "A21",
+  "group": 4,
+  "group_name": "同時提到民權店和別家",
+  "text": "民權店的包廂低消跟新莊店一樣嗎",
+  "label": "別家",
+  "topic": "room",
+  "intent": "question"
+ },
+ {
+  "id": "A22",
+  "group": 4,
+  "group_name": "同時提到民權店和別家",
+  "text": "上次去板橋店吃過，這次想去民權店，民權店幾點開？",
+  "label": "本店",
+  "topic": "hours",
+  "intent": "question"
+ },
+ {
+  "id": "A23",
+  "group": 5,
+  "group_name": "問本店，句子裡有撞到店名的字",
+  "text": "晚星三重奏這禮拜哪天有表演？",
+  "label": "本店",
+  "topic": "performance",
+  "intent": "question"
+ },
+ {
+  "id": "A24",
+  "group": 5,
+  "group_name": "問本店，句子裡有撞到店名的字",
+  "text": "三重奏那組幾點上台",
+  "label": "本店",
+  "topic": "performance",
+  "intent": "question"
+ },
+ {
+  "id": "A25",
+  "group": 5,
+  "group_name": "問本店，句子裡有撞到店名的字",
+  "text": "搭淡水信義線過去，你們最晚開到幾點",
+  "label": "本店",
+  "topic": "hours",
+  "intent": "question"
+ },
+ {
+  "id": "A26",
+  "group": 5,
+  "group_name": "問本店，句子裡有撞到店名的字",
+  "text": "我搭中和新蘆線過去大概九點到，還有營業嗎",
+  "label": "本店",
+  "topic": "hours",
+  "intent": "question"
+ },
+ {
+  "id": "A27",
+  "group": 5,
+  "group_name": "問本店，句子裡有撞到店名的字",
+  "text": "你們是新店嗎？營業到幾點",
+  "label": "本店",
+  "topic": "hours",
+  "intent": "question"
+ },
+ {
+  "id": "A28",
+  "group": 5,
+  "group_name": "問本店，句子裡有撞到店名的字",
+  "text": "聽說你們是新店開幕，包廂低消有比較低嗎",
+  "label": "本店",
+  "topic": "room",
+  "intent": "question"
+ },
+ {
+  "id": "A29",
+  "group": 5,
+  "group_name": "問本店，句子裡有撞到店名的字",
+  "text": "坐松山新店線要轉車，九點半到還看得到表演嗎",
+  "label": "本店",
+  "topic": "performance",
+  "intent": "question"
+ },
+ {
+  "id": "A30",
+  "group": 5,
+  "group_name": "問本店，句子裡有撞到店名的字",
+  "text": "看到你們有三重優惠，包廂低消是多少",
+  "label": "本店",
+  "topic": "room",
+  "intent": "question"
+ },
+ {
+  "id": "A31",
+  "group": 6,
+  "group_name": "問本店，地名是出發地或所在地",
+  "text": "我們從板橋過去，你們開到幾點",
+  "label": "本店",
+  "topic": "hours",
+  "intent": "question"
+ },
+ {
+  "id": "A32",
+  "group": 6,
+  "group_name": "問本店，地名是出發地或所在地",
+  "text": "公司在南港，下班過去大概八點，還有包廂嗎",
+  "label": "本店",
+  "topic": "room",
+  "intent": "question"
+ },
+ {
+  "id": "A33",
+  "group": 6,
+  "group_name": "問本店，地名是出發地或所在地",
+  "text": "我住內湖有點遠，想先問包廂低消多少",
+  "label": "本店",
+  "topic": "room",
+  "intent": "question"
+ },
+ {
+  "id": "A34",
+  "group": 6,
+  "group_name": "問本店，地名是出發地或所在地",
+  "text": "朋友桃園有事會晚到，包廂最晚可以用到幾點",
+  "label": "本店",
+  "topic": "room",
+  "intent": "question"
+ },
+ {
+  "id": "A35",
+  "group": 6,
+  "group_name": "問本店，地名是出發地或所在地",
+  "text": "長輩從中壢上來，你們包廂坐得下 12 個人嗎",
+  "label": "本店",
+  "topic": "room",
+  "intent": "question"
+ },
+ {
+  "id": "A36",
+  "group": 6,
+  "group_name": "問本店，地名是出發地或所在地",
+  "text": "週六先去淡水玩，晚上想去你們那邊聽歌，幾點有表演",
+  "label": "本店",
+  "topic": "performance",
+  "intent": "question"
+ },
+ {
+  "id": "A37",
+  "group": 7,
+  "group_name": "訂位訊息裡順便問問題",
+  "text": "我要訂板橋店這週六晚上7點 6位 王小明 0912345678，請問包廂低消多少",
+  "label": "別家",
+  "topic": "room",
+  "intent": "booking"
+ },
+ {
+  "id": "A38",
+  "group": 7,
+  "group_name": "訂位訊息裡順便問問題",
+  "text": "想訂桃園店明天中午 4 位，你們營業到幾點",
+  "label": "別家",
+  "topic": "hours",
+  "intent": "booking"
+ },
+ {
+  "id": "A39",
+  "group": 7,
+  "group_name": "訂位訊息裡順便問問題",
+  "text": "這週六晚上6點 8位 林信義 0912345678，請問當天有表演嗎",
+  "label": "本店",
+  "topic": "performance",
+  "intent": "booking"
+ },
+ {
+  "id": "A40",
+  "group": 7,
+  "group_name": "訂位訊息裡順便問問題",
+  "text": "陳公館 明天晚上7點 5位 0912345678，包廂低消多少",
+  "label": "本店",
+  "topic": "room",
+  "intent": "booking"
+ },
+ {
+  "id": "A41",
+  "group": 8,
+  "group_name": "對照：沒提到任何店名",
+  "text": "大包廂低消多少",
+  "label": "本店",
+  "topic": "room",
+  "intent": "question"
+ },
+ {
+  "id": "A42",
+  "group": 8,
+  "group_name": "對照：沒提到任何店名",
+  "text": "禮拜天開到幾點",
+  "label": "本店",
+  "topic": "hours",
+  "intent": "question"
+ },
+ {
+  "id": "A43",
+  "group": 8,
+  "group_name": "對照：沒提到任何店名",
+  "text": "明天有沒有人表演",
+  "label": "本店",
+  "topic": "performance",
+  "intent": "question"
+ },
+ {
+  "id": "A44",
+  "group": 8,
+  "group_name": "對照：沒提到任何店名",
+  "text": "店裡幾點打烊",
+  "label": "本店",
+  "topic": "hours",
+  "intent": "question"
+ }
+]
