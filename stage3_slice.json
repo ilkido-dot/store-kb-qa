@@ -1,0 +1,7 @@
+[
+ {"id": "S01", "question": "想問一下可以推嬰兒車進去嗎，寶寶才六個月", "expected_found": true, "kind": "", "branch": null, "source": ["faq.md「可以帶嬰兒推車嗎？」"], "expected_contains": ["電梯"], "missing": "", "context": null},
+ {"id": "S02", "question": "板橋店平常營業到幾點啊", "expected_found": true, "kind": "", "branch": "板橋店", "source": ["branches/板橋店.md 營業時間"], "expected_contains": [], "missing": "", "context": null},
+ {"id": "S03", "question": "洗手間有沒有免治馬桶", "expected_found": false, "kind": "沒提到", "branch": null, "source": [], "expected_contains": [], "missing": "沒有寫馬桶的設備", "context": null},
+ {"id": "S04", "question": "我們自己帶紅酒要收多少，店裡有醒酒器可以借嗎", "expected_found": false, "kind": "多件", "branch": null, "source": [], "expected_contains": [], "missing": "沒有寫能不能借醒酒器", "context": null},
+ {"id": "S05", "question": "對了，結帳的時候可以打統編嗎", "expected_found": true, "kind": "", "branch": null, "source": ["store-info.md「發票與統編」"], "expected_contains": [], "missing": "", "context": {"date": "2026-12-20", "time": "19:00", "people": 6, "name": null, "phone": null}}
+]
