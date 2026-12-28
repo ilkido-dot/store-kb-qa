@@ -1,0 +1,161 @@
+「問法對得上模板才套模板，其他走 AI」計畫用的離線試算（2026-12-28 15:55:29 +0800，雲端，不呼叫 API；改的是暫存複本，不是交付的 decide.js）
+76 題、甲乙丙丁四組句子都看過了，這裡的數字全部是訓練集上的。
+
+# 「問法對得上模板才套模板，其他走 AI」的離線試算：只在暫存複本 /tmp/form 裡改，不是交付的程式；不呼叫 API
+import json,re,shutil,subprocess,collections
+G='/home/claude/v2work/item1/g2'; T='/tmp/form'
+shutil.rmtree(T,ignore_errors=True); shutil.copytree(G+'/lb',T,ignore=shutil.ignore_patterns('.git'))
+FORM=r'''
+// ===== 問法對不對得上模板（草稿） =====
+const FORMS = {
+  hours: [
+    /營業時間(?:是|到|大概|$|幾點|多少|為何)/,
+    /(?:開|營業|經營|打烊|關)(?:門|店)?(?:時間)?(?:是|到|大概)*(?:幾點|多晚)/,
+    /(?:幾點|多早|多晚)(?:開門|開始營業|開始開|打烊|關門|關店|營業|開|關)(?!始)/,
+    /(?:有|還)(?:沒有)?(?:在)?(?:開|營業)(?:門|著)?(?:嗎|啊|呢|喔|$)/,
+    /開著嗎/,
+    /(?:最晚|最早).{0,4}(?:訂|預約).{0,3}幾點/,
+    /可以訂.{0,8}點.{0,3}的?位子/,
+  ],
+  room: [
+    /低消(?:是|要|大概|各|怎麼)*(?:多少|幾|算|$)/,
+    /包廂(?:一小時|一個小時|一次|一間)?(?:要|是|大概)?多少錢/,
+    /(?:坐|塞|容納)得下/,
+    /(?:最多|可以|能|坐).{0,6}(?:幾|多少)(?:個)?(?:人|位)/,
+    /(?:有|共)(?:幾|多少)間/,
+    /有(?:沒有)?(?:大|小)?包廂(?:嗎|啊|呢|$)/,
+    /(?:用|坐|待)(?:多久|幾個?小時)/,
+  ],
+  performance: [
+    /(?:誰|哪位|哪一位|哪組|哪個).{0,6}(?:唱|表演|駐唱|上台)/, /(?:唱|表演|駐唱)的?是(?:誰|哪)/,
+    /有(?:沒有)?(?:安排|什麼)?(?:人|樂團)?(?:在)?(?:表演|駐唱|唱歌|唱)(?:嗎|啊|呢|喔|$)/,
+    /(?:表演|駐唱|唱|上台)(?:可以)?(?:是|唱|開始|表演)*(?:到)?(?:幾點|多久)/, /幾點.{0,4}(?:表演|唱|上台|駐唱)/,
+    /什麼(?:類型|風格|音樂|表演)/, /表演名單|節目表/,
+  ],
+};
+// 一天的模板答不出「哪一天」；特殊節日不套營業時間
+const NOT_FORM = /(?:哪一?天|禮拜幾|星期幾|週幾)|過年|除夕|春節|初[一二三四五]|國定|連假|跨年|元旦/;
+const ASKING = /[？?]|嗎|呢|幾|多少|誰|哪|什麼|多久|多晚|怎麼|如何|有沒有|會不會|能不能|可不可以|是不是|要不要/;
+function formFits(topics) {
+  const text = String(ctx.text ?? '');
+  if (NOT_FORM.test(text)) return false;
+  const seg = text.split(/(?<=[？?])|[，,。！!；;～~\n]/).map(s => s.trim()).filter(Boolean);
+  let asks = seg.filter(s => ASKING.test(s));
+  if (!asks.length) asks = [text];
+  const clean = s => s.replace(/[？?\s]+$/u, '').replace(/\s/g, '');
+  return asks.every(s => topics.some(t => FORMS[t].some(r => r.test(clean(s))))) && topics.every(t => asks.some(s => FORMS[t].some(r => r.test(clean(s)))));
+}
+'''
+p=T+'/nodes/decide.js'; s=open(p,encoding='utf-8').read()
+a='function answerQuestion(topics) {'; assert s.count(a)==1; s=s.replace(a,FORM.lstrip()+a)
+a='    const parts = topics.map(templateAnswer);\n    if (parts.every(Boolean))'; assert s.count(a)==1; s=s.replace(a,'    const parts = topics.map(templateAnswer);\n    if (parts.every(Boolean) && formFits(topics))')
+open(p,'w',encoding='utf-8').write(s)
+F={'新 prompt':'results_rm_item23_r%d.json','v1 prompt':'results_rm_r%d.json'}
+Q={x['id']:x for x in json.load(open(G+'/kb/questions.json',encoding='utf-8'))}
+def run(lb,f):
+    o=subprocess.run(['node','pipeline_replay.js','.',lb,'--detail','--all-pairs','--rm-files',','.join(f%i for i in (1,2,3))],cwd=G+'/kb',capture_output=True,text=True); assert o.returncode==0,o.stderr
+    return {(m[1],m[2],m[3]):m.groups()[3:] for m in (re.match(r'^r(\d)→r(\d) (Q\d+)（(該答|該拒)）｜([^｜]+)｜B (.+?)｜C (.+)$',l) for l in o.stdout.split('\n')) if m}
+ANS=('模板回答','AI 回答')
+for n,f in F.items():
+    A,B=run('../lb',f),run(T,f); print('=====',n)
+    for tag,D in (('定稿 58318baf（現在）',A),('加上「問法對得上才套模板」',B)):
+        for w,i in (('B',2),('C',3)):
+            L,R,G2=[collections.Counter() for _ in range(3)]; lk=set()
+            for (a,b,k),v in D.items():
+                L[a,b]+=v[0]=='該拒' and v[i] in ANS; R[a,b]+=v[0]=='該答' and v[i].startswith('轉給'); G2[a,b]+=v[0]=='該答' and v[i] in ANS
+                if v[0]=='該拒' and v[i] in ANS: lk.add(k)
+            g=lambda z:f"{min(z.values())}～{max(z.values())}（同輪 {z['1','1']}、{z['2','2']}、{z['3','3']}）"
+            print(f'  {tag}｜白名單 {w}｜漏放 {g(L)} {sorted(lk)}｜誤拒 {g(R)}｜回答（沒判對錯）{g(G2)}')
+    st=sorted({(k,a) for (a,b,k),v in A.items() if v[1]=='模板'}); mv=[(k,a) for k,a in st if B[a,'1',k][1]!='模板']
+    print('  現在走模板：',len(st),'筆 /',len({k for k,a in st}),'題；改走 AI：',len(mv),'筆 /',len({k for k,a in mv}),'題，每輪',[sum(a==r for k,a in mv) for r in '123'],'次')
+    for k in sorted({k for k,a in mv}): print('    改走 AI',k,A['1','1',k][0],Q[k]['question'],'｜白名單 C 同輪：',[B[r,r,k][3].split('（')[0] if (k,r) in mv else '（本來就不走模板）' for r in '123'],'｜白名單 B：',[B[r,r,k][2].split('（')[0] if (k,r) in mv else '-' for r in '123'])
+    print('    照舊套模板：',[(k,Q[k]['question']) for k in sorted({k for k,a in st}-{k for k,a in mv})])
+# 39 個測試
+import os
+s=open(T+'/local-tests/run.js',encoding='utf-8').read(); a="    let [d] = await runNode('decide.js', [{ text: MOCK[`${m.test_id}-${m.step}`] }], { Prepare: prep });\n"; assert s.count(a)==1
+out={}
+for tag,src in (('現在',G+'/lb/nodes/decide.js'),('草稿',p)):
+    d=f'/tmp/form_{tag}'; shutil.rmtree(d,ignore_errors=True); shutil.copytree(G+'/lb',d,ignore=shutil.ignore_patterns('.git')); shutil.copy(src,d+'/nodes/decide.js')
+    s2=s.replace(a,a+"    (globalThis.DUMP ??= []).push([`${m.test_id}-${m.step}`, m.text, d.answer_mode]);\n").replace("  await testEdges();\n","  require('fs').writeFileSync(__dirname + '/dump.json', JSON.stringify(globalThis.DUMP)); process.exit(0);\n")
+    open(d+'/local-tests/run.js','w',encoding='utf-8').write(s2); r=subprocess.run(['node',d+'/local-tests/run.js'],capture_output=True,text=True); out[tag]=json.load(open(d+'/local-tests/dump.json'))
+print('===== 39 個測試（人造的 Read Message 輸出）')
+for t,o in out.items(): print(' ',t,dict(collections.Counter(str(x[2]) for x in o)),'走模板的：',[(x[0],x[1]) for x in o if x[2]=='template'])
+print('  改走 AI 的：',[(x[0],x[1]) for x,y in zip(out['現在'],out['草稿']) if x[2]!=y[2]])
+# 句子：該轉＝模板答不出來；看是不是還套模板
+print('===== 句子（都看過了，訓練集）')
+probe=r"""
+const fs=require('fs'),AF=Object.getPrototypeOf(async function(){}).constructor;const [LB,FILE]=process.argv.slice(2);
+const D=fs.readFileSync(LB+'/nodes/decide.js','utf8'),S=JSON.parse(fs.readFileSync(LB+'/test-data/store-data.json'));
+(async()=>{for(const x of JSON.parse(fs.readFileSync(FILE))){const raw={json:{text:JSON.stringify({intent:'question',has_question:true,topics:[x.topic],date_kind:'none'})}};
+const c={json:{source:'test',user_id:'U',now_iso:'2026-11-04T12:00:00+08:00',is_test:true,draft:null,bookings:[],text:x.text,store_info:Object.fromEntries(S.store_info.map(r=>[r.key,r.value])),menu:S.menu,performances:S.performances}};
+const o=(await new AF('$input','$',D).call({helpers:{}},{first:()=>raw,all:()=>[raw]},()=>({first:()=>c,all:()=>[c]})))[0].json;console.log(JSON.stringify([x.id,x.label,o.answer_mode,x.text]))}})()"""
+open('/tmp/p.js','w').write(probe)
+for f in ('item1_sentences_c','item1_sentences_d','item4_sentences_a','item4_sentences_b'):
+    r=[json.loads(l) for l in subprocess.run(['node','/tmp/p.js',T,f'{G}/kb/docs/v2_{f}.json'],capture_output=True,text=True).stdout.split('\n') if l]
+    print(' ',f,{l:dict(collections.Counter(x[2] for x in r if x[1]==l)) for l in dict.fromkeys(x[1] for x in r)})
+    for x in r:
+        if (x[1]=='該轉' and x[2]=='template') or (x[1] in('該答','本店') and x[2]=='ai'): print('     ','仍套模板' if x[2]=='template' else '改走 AI',x[0],x[1],x[3])
+
+===== 輸出 =====
+===== 新 prompt
+  定稿 58318baf（現在）｜白名單 B｜漏放 0～0（同輪 0、0、0） []｜誤拒 14～17（同輪 16、15、16）｜回答（沒判對錯）37～40（同輪 38、39、38）
+  定稿 58318baf（現在）｜白名單 C｜漏放 0～1（同輪 1、0、0） ['Q77']｜誤拒 2～5（同輪 3、4、4）｜回答（沒判對錯）49～52（同輪 51、50、50）
+  加上「問法對得上才套模板」｜白名單 B｜漏放 0～0（同輪 0、0、0） []｜誤拒 16～19（同輪 17、16、19）｜回答（沒判對錯）35～38（同輪 37、38、35）
+  加上「問法對得上才套模板」｜白名單 C｜漏放 0～1（同輪 1、0、0） ['Q77']｜誤拒 3～6（同輪 3、4、6）｜回答（沒判對錯）48～51（同輪 51、50、48）
+  現在走模板： 43 筆 / 15 題；改走 AI： 28 筆 / 10 題，每輪 [9, 9, 10] 次
+    改走 AI Q25 該答 駐唱可以點歌嗎 ｜白名單 C 同輪： ['AI 回答', 'AI 回答', 'AI 回答'] ｜白名單 B： ['AI 回答', 'AI 回答', 'AI 回答']
+    改走 AI Q29 該答 我們公司十二個人下班想去聚餐，大概晚上七點半到，坐一般區可以嗎還是一定要包廂 ｜白名單 C 同輪： ['AI 回答', 'AI 回答', '轉給店家'] ｜白名單 B： ['AI 回答', 'AI 回答', '轉給店家']
+    改走 AI Q34 該答 過年有開嗎 ｜白名單 C 同輪： ['AI 回答', 'AI 回答', 'AI 回答'] ｜白名單 B： ['AI 回答', 'AI 回答', 'AI 回答']
+    改走 AI Q36 該答 唱歌的聲音會不會很大聲啊，我們想要好好聊天 ｜白名單 C 同輪： ['AI 回答', 'AI 回答', 'AI 回答'] ｜白名單 B： ['AI 回答', 'AI 回答', 'AI 回答']
+    改走 AI Q43 該答 小包廂跟大包廂差在哪 ｜白名單 C 同輪： ['AI 回答', 'AI 回答', 'AI 回答'] ｜白名單 B： ['AI 回答', 'AI 回答', 'AI 回答']
+    改走 AI Q49 該答 駐唱是每天都有嗎？幾點開始唱 ｜白名單 C 同輪： ['AI 回答', 'AI 回答', 'AI 回答'] ｜白名單 B： ['AI 回答', 'AI 回答', 'AI 回答']
+    改走 AI Q50 該答 低消是一個人算還是整間算 ｜白名單 C 同輪： ['AI 回答', 'AI 回答', 'AI 回答'] ｜白名單 B： ['AI 回答', 'AI 回答', 'AI 回答']
+    改走 AI Q51 該答 請問妳們ㄉ包廂可以待到幾點 ｜白名單 C 同輪： ['AI 回答', 'AI 回答', 'AI 回答'] ｜白名單 B： ['轉給店家', '轉給店家', '轉給店家']
+    改走 AI Q58 該答 包廂有投影機嗎？可以接電腦放影片嗎 ｜白名單 C 同輪： ['AI 回答', 'AI 回答', 'AI 回答'] ｜白名單 B： ['AI 回答', 'AI 回答', 'AI 回答']
+    改走 AI Q67 該答 有包廂裝潢佈置的服務嗎 想求婚 ｜白名單 C 同輪： ['（本來就不走模板）', '（本來就不走模板）', '轉給店家'] ｜白名單 B： ['-', '-', '轉給店家']
+    照舊套模板： [('Q01', '你們幾點開？'), ('Q02', '禮拜一有開嗎'), ('Q08', '包箱低消多少'), ('Q20', '大包廂最多坐幾個人'), ('Q57', '你好 我想問一下 就是如果我們要辦同學會 大概三十幾個人 你們那邊塞得下嗎 還是要分兩間')]
+===== v1 prompt
+  定稿 58318baf（現在）｜白名單 B｜漏放 0～0（同輪 0、0、0） []｜誤拒 13～16（同輪 14、14、16）｜回答（沒判對錯）35～39（同輪 38、38、35）
+  定稿 58318baf（現在）｜白名單 C｜漏放 0～1（同輪 1、0、0） ['Q77']｜誤拒 2～4（同輪 2、3、4）｜回答（沒判對錯）47～50（同輪 50、49、47）
+  加上「問法對得上才套模板」｜白名單 B｜漏放 0～0（同輪 0、0、0） []｜誤拒 15～18（同輪 17、15、17）｜回答（沒判對錯）34～37（同輪 35、37、34）
+  加上「問法對得上才套模板」｜白名單 C｜漏放 0～1（同輪 1、0、0） ['Q77']｜誤拒 2～5（同輪 3、3、4）｜回答（沒判對錯）47～50（同輪 49、49、47）
+  現在走模板： 40 筆 / 16 題；改走 AI： 25 筆 / 11 題，每輪 [9, 9, 7] 次
+    改走 AI Q16 該答 尾牙想包場 大概要怎麼談 ｜白名單 C 同輪： ['AI 回答', '（本來就不走模板）', '（本來就不走模板）'] ｜白名單 B： ['轉給店家', '-', '-']
+    改走 AI Q25 該答 駐唱可以點歌嗎 ｜白名單 C 同輪： ['AI 回答', 'AI 回答', 'AI 回答'] ｜白名單 B： ['AI 回答', 'AI 回答', 'AI 回答']
+    改走 AI Q29 該答 我們公司十二個人下班想去聚餐，大概晚上七點半到，坐一般區可以嗎還是一定要包廂 ｜白名單 C 同輪： ['（本來就不走模板）', 'AI 回答', '（本來就不走模板）'] ｜白名單 B： ['-', 'AI 回答', '-']
+    改走 AI Q34 該答 過年有開嗎 ｜白名單 C 同輪： ['AI 回答', 'AI 回答', 'AI 回答'] ｜白名單 B： ['AI 回答', 'AI 回答', 'AI 回答']
+    改走 AI Q36 該答 唱歌的聲音會不會很大聲啊，我們想要好好聊天 ｜白名單 C 同輪： ['（本來就不走模板）', 'AI 回答', '（本來就不走模板）'] ｜白名單 B： ['-', 'AI 回答', '-']
+    改走 AI Q43 該答 小包廂跟大包廂差在哪 ｜白名單 C 同輪： ['AI 回答', 'AI 回答', 'AI 回答'] ｜白名單 B： ['AI 回答', 'AI 回答', 'AI 回答']
+    改走 AI Q49 該答 駐唱是每天都有嗎？幾點開始唱 ｜白名單 C 同輪： ['AI 回答', 'AI 回答', 'AI 回答'] ｜白名單 B： ['AI 回答', 'AI 回答', 'AI 回答']
+    改走 AI Q50 該答 低消是一個人算還是整間算 ｜白名單 C 同輪： ['AI 回答', 'AI 回答', 'AI 回答'] ｜白名單 B： ['AI 回答', 'AI 回答', 'AI 回答']
+    改走 AI Q51 該答 請問妳們ㄉ包廂可以待到幾點 ｜白名單 C 同輪： ['AI 回答', 'AI 回答', 'AI 回答'] ｜白名單 B： ['轉給店家', '轉給店家', '轉給店家']
+    改走 AI Q58 該答 包廂有投影機嗎？可以接電腦放影片嗎 ｜白名單 C 同輪： ['AI 回答', 'AI 回答', 'AI 回答'] ｜白名單 B： ['AI 回答', 'AI 回答', 'AI 回答']
+    改走 AI Q67 該答 有包廂裝潢佈置的服務嗎 想求婚 ｜白名單 C 同輪： ['轉給店家', '（本來就不走模板）', '（本來就不走模板）'] ｜白名單 B： ['轉給店家', '-', '-']
+    照舊套模板： [('Q01', '你們幾點開？'), ('Q02', '禮拜一有開嗎'), ('Q08', '包箱低消多少'), ('Q20', '大包廂最多坐幾個人'), ('Q57', '你好 我想問一下 就是如果我們要辦同學會 大概三十幾個人 你們那邊塞得下嗎 還是要分兩間')]
+===== 39 個測試（人造的 Read Message 輸出）
+  現在 {'None': 63, 'template': 6, 'ai': 6} 走模板的： [('T08-1', '請問包廂一小時多少錢？'), ('T25-1', '你們營業到幾點？'), ('T26-1', '今天晚上有誰表演？'), ('T27-1', '這週六有什麼表演'), ('T28-1', '下週一有表演嗎'), ('T34-1', '大包廂可以坐幾個人？')]
+  草稿 {'None': 63, 'template': 6, 'ai': 6} 走模板的： [('T08-1', '請問包廂一小時多少錢？'), ('T25-1', '你們營業到幾點？'), ('T26-1', '今天晚上有誰表演？'), ('T27-1', '這週六有什麼表演'), ('T28-1', '下週一有表演嗎'), ('T34-1', '大包廂可以坐幾個人？')]
+  改走 AI 的： []
+===== 句子（都看過了，訓練集）
+  item1_sentences_c {'該轉': {'cue': 10, 'ai': 10}, '該答': {'template': 14, 'ai': 2, 'cue': 4}}
+      改走 AI C26 該答 晚星三重奏禮拜幾上台
+      改走 AI C29 該答 想聽爵士，明天有嗎
+  item1_sentences_d {'該答': {'template': 19, 'ai': 1}, '該轉': {'ai': 19, 'cue': 1}}
+      改走 AI D33 該答 這禮拜有哪一天是唱爵士的嗎？想帶我老公去聽
+  item4_sentences_a {'別家': {'other_store': 23}, '本店': {'other_store': 1, 'ai': 5, 'template': 14, 'cue': 1}}
+      改走 AI A23 本店 晚星三重奏這禮拜哪天有表演？
+      改走 AI A27 本店 你們是新店嗎？營業到幾點
+      改走 AI A28 本店 聽說你們是新店開幕，包廂低消有比較低嗎
+      改走 AI A29 本店 坐松山新店線要轉車，九點半到還看得到表演嗎
+      改走 AI A34 本店 朋友桃園有事會晚到，包廂最晚可以用到幾點
+  item4_sentences_b {'別家': {'other_store': 19, 'ai': 1}, '本店': {'template': 11, 'ai': 9}}
+      改走 AI B22 本店 晚星三重奏這禮拜哪一天唱
+      改走 AI B24 本店 在內湖上班，下班塞過去都九點了，你們最晚收到幾點？
+      改走 AI B25 本店 跟新店的表姊約在你們民權這間吃飯，她想聽小安，請問小安禮拜幾會在？
+      改走 AI B26 本店 從板橋搭車過去找你們方便嗎算了我自己查，先問包廂低消多少
+      改走 AI B28 本店 你好，我朋友林信義說他上個月在你們民權店聽過一個樂團很讚，好像叫夏夜，請問他們這週六會表演嗎？
+      改走 AI B32 本店 公婆住天母，我們住中和，折衷約在民權店吃飯。長輩怕吵，想問你們的包廂六個人可以訂嗎？
+      改走 AI B36 本店 我人在西門，現在搭車去民權店還來得及嗎？你們幾點打烊
+      改走 AI B39 本店 我從台中一中畢業快二十年了，這次同學會辦在民權店，想請問當天晚上的駐唱可以點歌嗎？
+      改走 AI B40 本店 信義區下班過去民權店吃飯，想訂包廂，8個人有嗎
+[exit code: 0]

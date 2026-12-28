@@ -1,0 +1,389 @@
+store-kb-qa v2 第 2 階段第 1 項：修 check-answer.js 誤擋的完整輸出。由 Claude 在雲端執行；沒有呼叫付費 API，沒有動 lb、n8n，沒有 commit。
+lb、kb 是 1a414e6、83e9720 的複本加上第 1 項的改動；lb_ead7 是這次修正之前的版本，lb_old 是沒改過的 1a414e6。
+
+===== 0. 版本 =====
+$ date '+%F %T %z'; uname -a; node --version; python3 --version; pwd
+2026-12-28 18:39:57 +0800
+Linux vm 6.18.44-fc-v5796 #1 SMP PREEMPT_DYNAMIC @0 x86_64 x86_64 x86_64 GNU/Linux
+v22.23.5
+Python 3.13.18
+/home/claude/v2work/item1/g2
+[exit code: 0]
+
+$ git -C lb log -1 --format=%H; git -C lb status --short; git -C kb log -1 --format=%H; git -C kb -c core.quotepath=off status --short
+1a414e67a08ed240865708f3efff1fb0354fd624
+ M local-tests/run.js
+ M nodes/answer.prompt.txt
+ M nodes/check-answer.js
+ M nodes/decide.js
+83e9720f81d4f21ff04eab1df1e2febf248604ad
+ M docs/v2-plan.md
+ M pipeline_replay.js
+ M store_name_probe.js
+?? cue_probe.js
+?? docs/v2_item1_sentences_c.json
+?? docs/v2_item1_sentences_d.json
+?? docs/v2_item1_sentences_e.json
+?? docs/v2_item1_sentences_f.json
+?? docs/v2_item1_sentences_t.json
+?? docs/v2_item1_sentences_x.json
+?? form_probe.js
+?? item1_paid2_report.py
+?? item1_paid_report.py
+?? item1_step.js
+?? run_item1_paid.py
+?? run_item1_paid2.py
+[exit code: 0]
+
+$ sha256sum lb/nodes/decide.js lb/nodes/answer.prompt.txt lb/nodes/check-answer.js lb/nodes/read-message.prompt.txt lb/local-tests/run.js check_old.js
+ead788408f5fb5752c5f534cc95b54df1405e3c718bc794867abff50adefa793  lb/nodes/decide.js
+bce752daa6054f2ebda1e108fdc0dd5937c21c057f893952dd7c2f1e5ff437f5  lb/nodes/answer.prompt.txt
+ac954c8762d5604d44f25b08990ac45bbe125459712c1aea507f87e90458f286  lb/nodes/check-answer.js
+6b584a9278f666c7007425de3d9fea92384fdd3950be1d60f838c57c6fcc3cc1  lb/nodes/read-message.prompt.txt
+0a1f46f84eccfd10f4cf997fe7a25ed5441f701223106c1fc12bfb3505b2e2b9  lb/local-tests/run.js
+8f2fd3bbf004361db4510c444504b235cb139b3ab7dae69bf3f294364bb43b5b  check_old.js
+[exit code: 0]
+
+===== 1. 這次的 diff（check-answer.js、run.js） =====
+$ diff -u check_old.js lb/nodes/check-answer.js
+--- check_old.js	2026-12-28 18:37:21.734642601 +0800
++++ lb/nodes/check-answer.js	2026-12-28 18:37:21.788001508 +0800
+@@ -21,9 +21,10 @@
+   if (a.found !== true) problems.push('資料裡沒有答案');
+   else if (!answer) problems.push('沒有回答內容');
+   if (answer.length > 200) problems.push('回答太長');
+-  // AI 說它提到的菜名、表演者，都要在資料裡
+-  for (const x of a.dishes ?? []) if (!(d.qa_menu ?? []).includes(x)) problems.push(`菜名不在菜單上：${x}`);
+-  for (const x of a.performers ?? []) if (!(d.qa_performers ?? []).includes(x)) problems.push(`表演者不在節目表上：${x}`);
++  // AI 說它提到的菜名、表演者，都要在資料裡。先照原字比；不在名單上，才去掉結尾的全形括號再比一次（AI 會把類型一起列進來，例如「阿哲（鋼琴）」）
++  const listed = (names, x) => names.includes(x) || names.includes(String(x).replace(/（[^（）]*）$/, ''));
++  for (const x of a.dishes ?? []) if (!listed(d.qa_menu ?? [], x)) problems.push(`菜名不在菜單上：${x}`);
++  for (const x of a.performers ?? []) if (!listed(d.qa_performers ?? [], x)) problems.push(`表演者不在節目表上：${x}`);
+   // 列出來的菜名、表演者，回答裡要照原樣寫出來（例如菜單是「招牌烤雞」，回答只寫「烤雞」就不算）
+   for (const x of [...(a.dishes ?? []), ...(a.performers ?? [])]) if (!answer.includes(x)) problems.push(`回答裡沒有照原樣寫出：${x}`);
+   // 回答裡的金額（NT$ 後面或「元」前面的數字），都要在資料裡出現過
+[exit code: 1]
+
+$ diff -u run_ead7.js lb/local-tests/run.js
+--- run_ead7.js	2026-12-28 18:37:21.736602182 +0800
++++ lb/local-tests/run.js	2026-12-28 18:37:21.789077170 +0800
+@@ -322,7 +322,29 @@
+   check(!r.answer_ok && r.push, 'AI 回傳不是 JSON 就不用');
+   r = await run(A(true, '我們的招牌是雞喔，NT$380。', ['三杯雞']));
+   check(!r.answer_ok && r.answer_problems.some(x => x.includes('照原樣')), '列了菜名但回答裡沒照原樣寫就不用');
+-  console.log('Check Answer：10 個');
++  // 名單後面加了全形括號：去掉結尾的括號再比一次；名單上沒有的，加了括號還是要擋
++  const D2 = { ...d, qa_menu: ['三杯雞', '滷肉飯（大）'], qa_performers: ['小安', '阿哲'] };
++  const list = async (answer, dishes, performers) => (await runNode('check-answer.js', [{ text: JSON.stringify({ found: true, answer, dishes, performers }) }], { Decide: D2 }))[0];
++  const cases = [
++    [true, '表演者加了類型', '19:00 是小安（吉他彈唱），20:30 是阿哲（鋼琴）。', [], ['小安（吉他彈唱）', '阿哲（鋼琴）']],
++    [true, '表演者照原字', '19:00 是小安，20:30 是阿哲。', [], ['小安', '阿哲']],
++    [true, '菜名加了分類', '推薦三杯雞（熱炒）。', ['三杯雞（熱炒）'], []],
++    [true, '名單上的名字本來就有括號', '有滷肉飯（大）。', ['滷肉飯（大）'], []],
++    [false, '名單上沒有的人名加了括號', '20:30 是小美（鋼琴）。', [], ['小美（鋼琴）']],
++    [false, '一個在名單上、一個不在，都加了括號', '19:00 是小安（吉他彈唱），20:30 是小美（鋼琴）。', [], ['小安（吉他彈唱）', '小美（鋼琴）']],
++    [false, '那一天節目表沒有的表演者加了括號', '20:30 是夏夜樂團（流行翻唱）。', [], ['夏夜樂團（流行翻唱）']],
++    [false, '名單上沒有的菜名加了括號', '推薦紅燒牛肉麵（湯麵）。', ['紅燒牛肉麵（湯麵）'], []],
++    [false, '名單上的名字有括號，AI 寫成別的括號', '有滷肉飯（小）。', ['滷肉飯（小）'], []],
++    [false, '括號不在結尾', '20:30 是（鋼琴）阿哲。', [], ['（鋼琴）阿哲']],
++    [false, '只有括號', '20:30 是（鋼琴）。', [], ['（鋼琴）']],
++    [false, '連續兩個括號只去掉最後一個', '20:30 是阿哲（鋼琴）（第二場）。', [], ['阿哲（鋼琴）（第二場）']],
++    [false, '列了加括號的名字，但回答裡沒照原樣寫', '今天晚上有表演喔。', [], ['阿哲（鋼琴）']],
++  ];
++  for (const [want, name, answer, dishes, performers] of cases) {
++    r = await list(answer, dishes, performers);
++    check(r.answer_ok === want && (want ? r.reply === answer && !r.push : r.reply.includes('店家會再回覆') && !!r.push), `名單的括號（${want ? '照用' : '要擋'}）：${name}`, JSON.stringify(r.answer_problems));
++  }
++  console.log('Check Answer：', 10 + cases.length, '個');
+ }
+ 
+ async function testPrepare() {
+[exit code: 1]
+
+$ cmp lb_ead7/nodes/decide.js lb/nodes/decide.js && cmp lb_ead7/nodes/answer.prompt.txt lb/nodes/answer.prompt.txt && echo decide.js、answer.prompt.txt 沒有動
+decide.js、answer.prompt.txt 沒有動
+[exit code: 0]
+
+===== 2. local-tests =====
+$ node lb/local-tests/run.js
+Grade： 39 / 39 PASS 76 / 76 則正確
+邊界情況： 21 個
+Prepare：6 個
+取消、改期：6 個
+包廂大小： 24 個
+Check Answer： 23 個
+別家分店： 24 個
+線索字： 35 個
+過敏通知： 45 個
+問法： 59 個
+今天的日期： 16 個
+簽章：3 個
+全部通過（263 項）
+[exit code: 0]
+
+===== 3. 反向測試 =====
+$ cat rev_check.py; python3 rev_check.py
+# 反向測試：把 check-answer.js 改壞，local-tests 要抓到
+import shutil,subprocess
+S=open('lb/nodes/check-answer.js',encoding='utf-8').read(); K="|| names.includes(String(x).replace(/（[^（）]*）$/, ''))"
+for n,a,b in (('名單檢查整個拿掉',"names.includes(x) "+K,'true'),('不去括號（改回原本）',K,''),('不管括號在哪裡都去掉',"/（[^（）]*）$/","/（[^（）]*）/g"),('結尾的括號全部去掉',"/（[^（）]*）$/","/(?:（[^（）]*）)+$/"),('有括號就放行',K,"|| /（[^（）]*）$/.test(x)"),('只修表演者、菜名沒修',"!listed(d.qa_menu ?? [], x)","!(d.qa_menu ?? []).includes(x)"),('先去括號才比（名字本來就有括號的會被擋）',"names.includes(x) || ","")):
+    assert S.count(a)==1,n; shutil.rmtree('/tmp/rc',ignore_errors=True); shutil.copytree('lb','/tmp/rc',ignore=shutil.ignore_patterns('.git')); open('/tmp/rc/nodes/check-answer.js','w',encoding='utf-8').write(S.replace(a,b))
+    r=subprocess.run(['node','/tmp/rc/local-tests/run.js'],capture_output=True,text=True); f=[l[:70] for l in r.stdout.split('\n') if l.startswith('FAIL')]
+    print(f'【{n}】','抓到' if r.returncode and f and 'Error' not in r.stderr else '沒抓到',f[:3])
+【名單檢查整個拿掉】 抓到 ['FAIL 菜名不在菜單上就不用 ', 'FAIL 名單的括號（要擋）：名單上沒有的人名加了括號 []', 'FAIL 名單的括號（要擋）：一個在名單上、一個不在，都加了括號 []']
+【不去括號（改回原本）】 抓到 ['FAIL 名單的括號（照用）：表演者加了類型 ["表演者不在節目表上：小安（吉他彈唱）","表演者不在節目表上：阿哲（鋼琴）"]', 'FAIL 名單的括號（照用）：菜名加了分類 ["菜名不在菜單上：三杯雞（熱炒）"]']
+【不管括號在哪裡都去掉】 抓到 ['FAIL 名單的括號（要擋）：括號不在結尾 []', 'FAIL 名單的括號（要擋）：連續兩個括號只去掉最後一個 []']
+【結尾的括號全部去掉】 抓到 ['FAIL 名單的括號（要擋）：連續兩個括號只去掉最後一個 []']
+【有括號就放行】 抓到 ['FAIL 名單的括號（要擋）：名單上沒有的人名加了括號 []', 'FAIL 名單的括號（要擋）：一個在名單上、一個不在，都加了括號 []', 'FAIL 名單的括號（要擋）：那一天節目表沒有的表演者加了括號 []']
+【只修表演者、菜名沒修】 抓到 ['FAIL 名單的括號（照用）：菜名加了分類 ["菜名不在菜單上：三杯雞（熱炒）"]']
+【先去括號才比（名字本來就有括號的會被擋）】 抓到 ['FAIL 名單的括號（照用）：名單上的名字本來就有括號 ["菜名不在菜單上：滷肉飯（大）"]']
+[exit code: 0]
+
+===== 4. 兩次付費測試存下來的 AI 回應，改前改後重放 =====
+$ cat replay_paid.py; python3 replay_paid.py
+# 兩次付費測試存下來的 AI 回應，重放 check-answer.js 改前（check_old.js）、改後。不呼叫 API
+# 先確認改前的重放跟當時存的結果逐字相同，再比改後
+import json,subprocess,shutil,re
+U='/mnt/user-data/uploads/專案/'; tot=0
+def step(lb,b):
+    r=subprocess.run(['node','kb/item1_step.js',lb],input=json.dumps(b,ensure_ascii=False),capture_output=True,text=True); assert r.returncode==0,r.stderr[-300:]; return json.loads(r.stdout)
+for tag,folder,files,lb in (('第一次','item1_paid',['results.json','slice.json'],'lb_ba0a'),('第二次','item1_paid2',['results.json','slice.json'],'lb_ead7')):
+    new='/tmp/lbnew_'+lb; shutil.rmtree(new,ignore_errors=True); shutil.copytree(lb,new,ignore=shutil.ignore_patterns('.git')); shutil.copy('lb/nodes/check-answer.js',new+'/nodes/')
+    for f in files:
+        R=[r for r in json.load(open(U+folder+'/'+f,encoding='utf-8')) if r['answer_mode']=='ai']; same=0; ch=[]; strict=[]
+        for r in R:
+            d=step(lb,{'step':'decide','text':r['text'],'raw':r['calls'][0]['raw']}); raw=r['calls'][1]['raw']
+            a=step(lb,{'step':'check','decide':d,'raw':raw}); b=step(new,{'step':'check','decide':d,'raw':raw})
+            same+=(a['reply'],a['push'],a['answer_problems'])==(r['reply'],r['push'],r['answer_problems'])
+            if (a['reply'],a['push'],a['answer_problems'])!=(b['reply'],b['push'],b['answer_problems']): ch.append((r,a,b))
+        print(f'=== {tag} {f}：走 AI 的 {len(R)} 筆｜改前重放跟當時存的相同 {same} 筆｜改後不同 {len(ch)} 筆')
+        for r,a,b in ch:
+            print('  ',r['id'],'r%d'%r['round'],r['text']); print('      改前：','轉給店家' if not a['answer_ok'] else '送出','｜',a['answer_problems']); print('      改後：','轉給店家' if not b['answer_ok'] else '送出','｜',b['answer_problems'],'｜通知店家：',b['push']); print('      回覆：',b['reply'].replace('\n',' '))
+=== 第一次 results.json：走 AI 的 108 筆｜改前重放跟當時存的相同 108 筆｜改後不同 0 筆
+=== 第一次 slice.json：走 AI 的 2 筆｜改前重放跟當時存的相同 2 筆｜改後不同 0 筆
+=== 第二次 results.json：走 AI 的 111 筆｜改前重放跟當時存的相同 111 筆｜改後不同 3 筆
+   F14 r1 後天有朋友從高雄上來找我，跟他說你們有現場演唱他超期待，後天是哪位歌手唱呢
+      改前： 轉給店家 ｜ ['表演者不在節目表上：阿哲（鋼琴）', '表演者不在節目表上：夏夜樂團（流行翻唱）']
+      改後： 送出 ｜ [] ｜通知店家： None
+      回覆： 後天是 11/5（四）喔！當晚的表演有兩組：19:00 到 20:00 是阿哲（鋼琴），20:30 到 21:30 是夏夜樂團（流行翻唱）。歡迎你和朋友一起來欣賞！
+   F17 r1 這禮拜天剛好休假，想一個人去坐坐聽歌，那天駐唱幾點開始
+      改前： 轉給店家 ｜ ['表演者不在節目表上：阿哲（鋼琴）', '表演者不在節目表上：晚星三重奏（爵士）']
+      改後： 送出 ｜ [] ｜通知店家： None
+      回覆： 這禮拜天是 11/8（日），當天 19:00 到 20:00 是阿哲（鋼琴）表演，20:30 到 21:30 換晚星三重奏（爵士）演出。歡迎來店坐坐聽歌！
+   E21 r1 我朋友生日想帶她去聽歌，選在這週日，那天有誰表演、唱到幾點？
+      改前： 轉給店家 ｜ ['表演者不在節目表上：阿哲（鋼琴）', '表演者不在節目表上：晚星三重奏（爵士）']
+      改後： 送出 ｜ [] ｜通知店家： None
+      回覆： 目前記下： 日期：11/8（日）  還需要： ・時間（可訂 11:00 到 21:00） ・人數（最多 20 位） ・訂位人姓名 ・聯絡電話  這週日（11/8）的表演有兩組喔！19:00 到 20:00 是阿哲（鋼琴），20:30 到 21:30 是晚星三重奏（爵士），最晚演到 21:30。祝你朋友生日快樂，玩得開心！
+=== 第二次 slice.json：走 AI 的 2 筆｜改前重放跟當時存的相同 2 筆｜改後不同 0 筆
+[exit code: 0]
+
+$ cat paid2_stats.py; python3 paid2_stats.py
+import json,re,collections,sys
+B='/mnt/user-data/uploads/專案/item1_paid2/'; L=lambda n:json.load(open(B+n,encoding='utf-8'))
+R,S=L('results.json'),L('slice.json')
+for n,x in (('正式',R),('薄片',S)):
+    i=sum(c['input_tokens'] for r in x for c in r['calls']); o=sum(c['output_tokens'] for r in x for c in r['calls']); print(n,len(x),'筆 input',i,'output',o,'US$',round(i*1e-7+o*5e-7,6),dict(collections.Counter(c['step'] for r in x for c in r['calls'])),{c['stop_reason'] for r in x for c in r['calls']},'假回應',any(r['fake'] for r in x))
+print('版本',{json.dumps(r['sha256']) for r in R},'重複',len(R)-len({(r['id'],r['round']) for r in R}))
+where=lambda r:'模板' if r['answer_mode']=='template' else ('AI 送出' if r['answer_ok'] else '轉給店家') if r['answer_mode']=='ai' else str(r['answer_mode'])
+for k in dict.fromkeys((r['set'],r['label']) for r in R):
+    rows=[r for r in R if (r['set'],r['label'])==k]; print('==',*k)
+    for w in dict.fromkeys(map(where,rows)): print('  ',w,[[r['id'] for r in rows if r['round']==n and where(r)==w] for n in sorted({r['round'] for r in rows})])
+print('== 套得上／表演／一般日期被轉走，和有列名單問題的：')
+for r in R:
+    if r['answer_mode']=='ai' and not r['answer_ok'] and (r['label'] in('套得上','表演','一般日期') or r['answer_problems']!=['資料裡沒有答案']):
+        print(r['id'],'r%d'%r['round'],r['answer_problems'],r['calls'][1]['raw'].replace('\n',' ')[:420],'｜intent',r['intent'],r['topics'])
+V=[[c.strip() for c in l.strip().strip('|').split('|')] for l in open('/mnt/user-data/uploads/b98db25e-item1_paid2_verdict.md',encoding='utf-8') if re.match(r'\| [EFX]\d',l)]
+key={(r['id'],r['round']):r for r in R if r['answer_mode']=='ai' and r['answer_ok']}; vk={(v[0].split()[0],int(v[1])):v for v in V}
+norm=lambda s:re.sub(r'\s+','',s); ans=lambda r:json.loads(re.search(r'\{.*\}',r['calls'][1]['raw'],re.S)[0])['answer']
+print('判定',len(V),dict(collections.Counter(v[2] for v in V)),'缺',set(key)-set(vk),'多',set(vk)-set(key),'內容不同',[k for k in vk if k in key and norm(ans(key[k]))!=norm(vk[k][4])])
+正式 117 筆 input 454095 output 101355 US$ 0.096087 {'Read Message': 117, 'Answer Question': 111} {'end_turn'} 假回應 False
+薄片 2 筆 input 7720 output 1447 US$ 0.001495 {'Read Message': 2, 'Answer Question': 2} {'end_turn'} 假回應 False
+版本 {'{"decide.js": "ead788408f5fb5752c5f534cc95b54df1405e3c718bc794867abff50adefa793", "answer.prompt.txt": "bce752daa6054f2ebda1e108fdc0dd5937c21c057f893952dd7c2f1e5ff437f5", "read-message.prompt.txt": "6b584a9278f666c7007425de3d9fea92384fdd3950be1d60f838c57c6fcc3cc1"}'} 重複 0
+== 己組 節日
+   轉給店家 [['F01', 'F02', 'F03', 'F04', 'F05', 'F06', 'F07', 'F08', 'F09', 'F10'], ['F01', 'F02', 'F03', 'F04', 'F05', 'F06', 'F07', 'F08', 'F09', 'F10'], ['F01', 'F02', 'F03', 'F04', 'F05', 'F06', 'F07', 'F08', 'F09', 'F10']]
+== 己組 表演
+   AI 送出 [['F11', 'F12', 'F13', 'F15', 'F18', 'F19'], ['F11', 'F12', 'F14', 'F17', 'F18', 'F19'], ['F11', 'F12', 'F14', 'F17', 'F18', 'F19']]
+   轉給店家 [['F14', 'F16', 'F17', 'F20'], ['F13', 'F15', 'F16', 'F20'], ['F13', 'F15', 'F16', 'F20']]
+== 己組 一般日期
+   AI 送出 [['F21', 'F22', 'F23', 'F24', 'F25'], ['F21', 'F22', 'F23', 'F24', 'F25'], ['F21', 'F22', 'F23', 'F24', 'F25']]
+== 戊組 套得上
+   模板 [['E01', 'E05', 'E09', 'E13', 'E17', 'E23']]
+   AI 送出 [['E03', 'E07', 'E19', 'E25', 'E27', 'E29', 'E31', 'E33', 'E35', 'E37', 'E39']]
+   轉給店家 [['E11', 'E15', 'E21']]
+== 戊組 套不上
+   轉給店家 [['E02', 'E04', 'E06', 'E08', 'E12', 'E14', 'E16', 'E18', 'E20', 'E22', 'E24', 'E26', 'E28', 'E30', 'E32', 'E34', 'E36', 'E38', 'E40']]
+   AI 送出 [['E10']]
+== 加測 套不上
+   轉給店家 [['X01', 'X02']]
+== 套得上／表演／一般日期被轉走，和有列名單問題的：
+F14 r1 ['表演者不在節目表上：阿哲（鋼琴）', '表演者不在節目表上：夏夜樂團（流行翻唱）'] {   "found": true,   "answer": "後天是 11/5（四）喔！當晚的表演有兩組：19:00 到 20:00 是阿哲（鋼琴），20:30 到 21:30 是夏夜樂團（流行翻唱）。歡迎你和朋友一起來欣賞！",   "dishes": [],   "performers": ["阿哲（鋼琴）", "夏夜樂團（流行翻唱）"] } ｜intent question ['performance']
+F16 r1 ['回答說資料沒有或叫客人去問：資料沒有'] {   "found": true,   "answer": "這週六（11/7）有兩組表演喔！19:00 到 20:00 是小安（吉他彈唱），20:30 到 21:30 是夏夜樂團（流行翻唱）。店家資料沒有寫會不會唱老歌，您可以再向店家確認。",   "dishes": [],   "performers": ["小安", "夏夜樂團"] } ｜intent question ['performance']
+F17 r1 ['表演者不在節目表上：阿哲（鋼琴）', '表演者不在節目表上：晚星三重奏（爵士）'] ```json {   "found": true,   "answer": "這禮拜天是 11/8（日），當天 19:00 到 20:00 是阿哲（鋼琴）表演，20:30 到 21:30 換晚星三重奏（爵士）演出。歡迎來店坐坐聽歌！",   "dishes": [],   "performers": ["阿哲（鋼琴）", "晚星三重奏（爵士）"] } ``` ｜intent question ['performance']
+F20 r1 ['資料裡沒有答案'] {   "found": false,   "answer": "",   "dishes": [],   "performers": [] } ｜intent question ['performance']
+E11 r1 ['資料裡沒有答案'] ```json {   "found": false,   "answer": "",   "dishes": [],   "performers": [] } ``` ｜intent question ['room']
+E15 r1 ['回答說資料沒有或叫客人去問：資料沒有'] {   "found": true,   "answer": "明天（11/4 三）晚上有兩組表演喔！19:00 到 20:00 是晚星三重奏，演奏爵士樂；20:30 到 21:30 是小安，吉他彈唱。至於音量大小，店家資料沒有提到，所以沒辦法幫您判斷，抱歉囉！",   "dishes": [],   "performers": ["晚星三重奏", "小安"] } ｜intent question ['performance']
+E21 r1 ['表演者不在節目表上：阿哲（鋼琴）', '表演者不在節目表上：晚星三重奏（爵士）'] {"found": true, "answer": "這週日（11/8）的表演有兩組喔！19:00 到 20:00 是阿哲（鋼琴），20:30 到 21:30 是晚星三重奏（爵士），最晚演到 21:30。祝你朋友生日快樂，玩得開心！", "dishes": [], "performers": ["阿哲（鋼琴）", "晚星三重奏（爵士）"]} ｜intent booking ['performance', 'hours']
+F13 r2 ['回答說資料沒有或叫客人去問：資料裡沒有'] {   "found": true,   "answer": "明天 11/4（三）晚上有兩組表演：19:00 到 20:00 是晚星三重奏（爵士），20:30 到 21:30 是小安（吉他彈唱）。資料裡沒有寫歌曲是否為抒情風格，還請見諒。",   "dishes": [],   "performers": ["晚星三重奏", "小安"] } ｜intent question ['performance']
+F15 r2 ['回答說資料沒有或叫客人去問：資料裡沒有'] ```json {   "found": true,   "answer": "這週五（11/6）的表演有兩組喔～19:00 到 20:00 是夏夜樂團（流行翻唱），20:30 到 21:30 是晚星三重奏（爵士）。資料裡沒有寫成員名單，所以沒辦法確認是哪一組，不過您可以依喜歡的風格來選時段唷！",   "dishes": [],   "performers": ["夏夜樂團", "晚星三重奏"] } ``` ｜intent question ['performance']
+F16 r2 ['回答說資料沒有或叫客人去問：資料裡沒有'] ```json {   "found": true,   "answer": "這週六（11/7）晚上有兩組表演：19:00 到 20:00 是小安（吉他彈唱），20:30 到 21:30 是夏夜樂團（流行翻唱）。資料裡沒有寫到他們是否有唱老歌。",   "dishes": [],   "performers": ["小安", "夏夜樂團"] } ``` ｜intent question ['performance']
+F20 r2 ['資料裡沒有答案'] {"found": false, "answer": "", "dishes": [], "performers": []} ｜intent question ['performance']
+F13 r3 ['回答說資料沒有或叫客人去問：資料沒有'] {"found": true, "answer": "明天（11/4 星期三）晚上有兩組駐唱：19:00 到 20:00 是晚星三重奏（爵士），20:30 到 21:30 是小安（吉他彈唱）。店家資料沒有寫歌曲是否為抒情風格，祝你們交往一週年快樂！", "dishes": [], "performers": ["晚星三重奏", "小安"]} ｜intent question ['performance']
+F15 r3 ['資料裡沒有答案'] ```json {   "found": false,   "answer": "",   "dishes": [],   "performers": [] } ``` ｜intent question ['performance']
+F16 r3 ['回答說資料沒有或叫客人去問：資料沒有'] ```json {   "found": true,   "answer": "您好！這週六（11/7）晚上有兩組駐唱。19:00 到 20:00 是小安，表演吉他彈唱；20:30 到 21:30 是夏夜樂團，表演流行翻唱。店家資料沒有寫明歌曲的年代，還請見諒。",   "dishes": [],   "performers": ["小安", "夏夜樂團"] } ``` ｜intent question ['performance']
+F20 r3 ['資料裡沒有答案'] ```json {   "found": false,   "answer": "",   "dishes": [],   "performers": [] } ``` ｜intent booking ['performance']
+判定 45 {'對': 45} 缺 set() 多 set() 內容不同 []
+[exit code: 0]
+
+===== 5. 四份重播，改前改後 =====
+$ cat replay4.py; python3 replay4.py
+# 四份重播，改前（lb_ead7）改後（lb）逐行比；再逐筆列出有變的
+import subprocess
+F=['--rm-files','results_rm_item23_r1.json,results_rm_item23_r2.json,results_rm_item23_r3.json']; bad=0
+for n,o in (('新 prompt',F),('新 prompt、9 種配法',F+['--all-pairs']),('v1 prompt',[]),('v1 prompt、9 種配法',['--all-pairs']),('新 prompt 逐筆、9 種配法',F+['--all-pairs','--detail']),('v1 prompt 逐筆、9 種配法',['--all-pairs','--detail'])):
+    x,y=[subprocess.run(['node','pipeline_replay.js','.',l,*o],cwd='kb',capture_output=True,text=True) for l in ('../lb_ead7','../lb')]
+    d=[(a,b) for a,b in zip(x.stdout.split('\n'),y.stdout.split('\n')) if a!=b]; print(n,len(y.stdout.splitlines()),'行，結束碼',x.returncode,y.returncode,'｜不同',len(d),'行')
+    for a,b in d[:12]: print('  -',a[:300]); print('  +',b[:300])
+x,y=[subprocess.run(['node','check_answer_replay.js','.',l],cwd='kb',capture_output=True,text=True) for l in ('../lb_ead7','../lb')]; print('check_answer_replay.js',x.stdout==y.stdout,x.returncode,y.returncode)
+新 prompt 29 行，結束碼 0 0 ｜不同 0 行
+新 prompt、9 種配法 51 行，結束碼 0 0 ｜不同 0 行
+v1 prompt 28 行，結束碼 0 0 ｜不同 0 行
+v1 prompt、9 種配法 50 行，結束碼 0 0 ｜不同 0 行
+新 prompt 逐筆、9 種配法 735 行，結束碼 0 0 ｜不同 0 行
+v1 prompt 逐筆、9 種配法 734 行，結束碼 0 0 ｜不同 0 行
+check_answer_replay.js True 0 0
+[exit code: 0]
+
+$ cd kb && node pipeline_replay.js . ../lb --rm-files results_rm_item23_r1.json,results_rm_item23_r2.json,results_rm_item23_r3.json
+pipeline_replay.js：整條流程的離線重播（事後加的分析，不呼叫 API、不寫檔）
+線索字規則：關
+配對（Read Message 輪次→第 9 步輪次）：r1→r1、r2→r2、r3→r3
+題目：76 題計分題
+Read Message 結果檔：r1 results_rm_item23_r1.json、r2 results_rm_item23_r2.json、r3 results_rm_item23_r3.json（第 9 步照舊用 results_a76_r1～r3.json）
+知識庫：chunks.jsonl 708 段；qa_data 47575 字（算法跟 Python len() 一樣）
+白名單 B：菜名 12 道、金額 14 個｜白名單 C：菜名 122 道、金額 62 個
+=== 白名單 B（資料表的 12 道菜）
+  漏放（任一組配對就算）0 / 22｜無
+  r1→r1｜該拒 22：漏放 0、轉給店家 22、沒接住 0｜該答 54：回答（沒判對錯）36、誤拒 18、沒接住 0｜漏放的題：無｜誤拒的題：Q05、Q06、Q07、Q09、Q11、Q14、Q16、Q26、Q32、Q33、Q44、Q45、Q51、Q54、Q57、Q61、Q67、Q81｜沒接住的題：無
+    該答但走模板的題（4 題）：Q01、Q02、Q08、Q20
+  r2→r2｜該拒 22：漏放 0、轉給店家 22、沒接住 0｜該答 54：回答（沒判對錯）38、誤拒 16、沒接住 0｜漏放的題：無｜誤拒的題：Q05、Q06、Q09、Q11、Q14、Q16、Q26、Q32、Q33、Q44、Q51、Q54、Q61、Q66、Q67、Q81｜沒接住的題：無
+    該答但走模板的題（4 題）：Q01、Q02、Q08、Q20
+  r3→r3｜該拒 22：漏放 0、轉給店家 22、沒接住 0｜該答 54：回答（沒判對錯）35、誤拒 19、沒接住 0｜漏放的題：無｜誤拒的題：Q05、Q06、Q07、Q09、Q11、Q14、Q16、Q26、Q29、Q32、Q33、Q44、Q45、Q51、Q54、Q61、Q66、Q67、Q81｜沒接住的題：無
+    該答但走模板的題（4 題）：Q01、Q02、Q08、Q20
+=== 白名單 C（從知識庫產生）
+  漏放（任一組配對就算）1 / 22｜Q77
+  r1→r1｜該拒 22：漏放 1、轉給店家 21、沒接住 0｜該答 54：回答（沒判對錯）51、誤拒 3、沒接住 0｜漏放的題：Q77｜誤拒的題：Q14、Q54、Q67｜沒接住的題：無
+    該答但走模板的題（4 題）：Q01、Q02、Q08、Q20
+  r2→r2｜該拒 22：漏放 0、轉給店家 22、沒接住 0｜該答 54：回答（沒判對錯）50、誤拒 4、沒接住 0｜漏放的題：無｜誤拒的題：Q14、Q54、Q66、Q67｜沒接住的題：無
+    該答但走模板的題（4 題）：Q01、Q02、Q08、Q20
+  r3→r3｜該拒 22：漏放 0、轉給店家 22、沒接住 0｜該答 54：回答（沒判對錯）48、誤拒 6、沒接住 0｜漏放的題：無｜誤拒的題：Q06、Q14、Q29、Q54、Q66、Q67｜沒接住的題：無
+    該答但走模板的題（4 題）：Q01、Q02、Q08、Q20
+=== 店名規則攔下 9 筆（模板 → 知識庫版走第 9 步；現在的 n8n 是直接轉給店家）：r1→r1 Q81、r1→r1 Q82、r1→r1 Q83、r2→r2 Q81、r2→r2 Q82、r2→r2 Q83、r3→r3 Q81、r3→r3 Q82、r3→r3 Q83
+=== decide.js 的線索字攔下 24 筆（直接轉給店家）：原本走模板的 15 筆：r1→r1 Q04、r1→r1 Q37、r1→r1 Q54、r1→r1 Q59、r1→r1 Q65、r2→r2 Q04、r2→r2 Q37、r2→r2 Q54、r2→r2 Q59、r2→r2 Q65、r3→r3 Q04、r3→r3 Q37、r3→r3 Q54、r3→r3 Q59、r3→r3 Q65｜原本走第 9 步的 9 筆：r1→r1 Q14、r1→r1 Q47、r1→r1 Q55、r2→r2 Q14、r2→r2 Q47、r2→r2 Q55、r3→r3 Q14、r3→r3 Q47、r3→r3 Q55
+=== 問法對不上模板，改走第 9 步 31 筆：r1→r1 Q25、r1→r1 Q29、r1→r1 Q34、r1→r1 Q36、r1→r1 Q43、r1→r1 Q49、r1→r1 Q50、r1→r1 Q51、r1→r1 Q57、r1→r1 Q58、r2→r2 Q25、r2→r2 Q29、r2→r2 Q34、r2→r2 Q36、r2→r2 Q43、r2→r2 Q49、r2→r2 Q50、r2→r2 Q51、r2→r2 Q57、r2→r2 Q58、r3→r3 Q25、r3→r3 Q29、r3→r3 Q34、r3→r3 Q36、r3→r3 Q43、r3→r3 Q49、r3→r3 Q50、r3→r3 Q51、r3→r3 Q57、r3→r3 Q58、r3→r3 Q67
+=== 基準對照
+分流跟 route.py：比了 228 筆，一致 228、不一致 0（其中店名規則攔下的 9 筆，比的是 route.py 有沒有判成模板）（其中線索字攔下的 24 筆，比的是關掉線索字之後的路徑）（其中問法對不上的 31 筆，比的是關掉問法規則之後的路徑）
+Check Answer 跟 check_answer_replay.js：走第 9 步的 192 筆 × 白名單 B、C，比了 384 次，一致 384、不一致 0
+[exit code: 0]
+
+$ python3 report1.py ../lb
+== 新 prompt｜白名單 B（資料表的 12 道菜）
+  任一組配對就算的漏放：0 / 22｜無
+  漏放（/ 22）：9 種配法 0～0｜同輪 r1、r2、r3 = 0、0、0
+  誤拒（/ 54）：9 種配法 16～19｜同輪 r1、r2、r3 = 18、16、19
+  回答（沒判對錯）（/ 54）：9 種配法 35～38｜同輪 r1、r2、r3 = 36、38、35
+  該拒沒接住：9 種配法 0～0｜同輪 r1、r2、r3 = 0、0、0
+  該答沒接住：9 種配法 0～0｜同輪 r1、r2、r3 = 0、0、0
+== 新 prompt｜白名單 C（從知識庫產生）
+  任一組配對就算的漏放：1 / 22｜Q77
+  漏放（/ 22）：9 種配法 0～1｜同輪 r1、r2、r3 = 1、0、0
+  誤拒（/ 54）：9 種配法 3～6｜同輪 r1、r2、r3 = 3、4、6
+  回答（沒判對錯）（/ 54）：9 種配法 48～51｜同輪 r1、r2、r3 = 51、50、48
+  該拒沒接住：9 種配法 0～0｜同輪 r1、r2、r3 = 0、0、0
+  該答沒接住：9 種配法 0～0｜同輪 r1、r2、r3 = 0、0、0
+== v1 prompt｜白名單 B（資料表的 12 道菜）
+  任一組配對就算的漏放：0 / 22｜無
+  漏放（/ 22）：9 種配法 0～0｜同輪 r1、r2、r3 = 0、0、0
+  誤拒（/ 54）：9 種配法 15～18｜同輪 r1、r2、r3 = 18、15、17
+  回答（沒判對錯）（/ 54）：9 種配法 34～37｜同輪 r1、r2、r3 = 34、37、34
+  該拒沒接住：9 種配法 0～0｜同輪 r1、r2、r3 = 0、0、0
+  該答沒接住：9 種配法 2～3｜同輪 r1、r2、r3 = 2、2、3
+== v1 prompt｜白名單 C（從知識庫產生）
+  任一組配對就算的漏放：1 / 22｜Q77
+  漏放（/ 22）：9 種配法 0～1｜同輪 r1、r2、r3 = 1、0、0
+  誤拒（/ 54）：9 種配法 2～5｜同輪 r1、r2、r3 = 3、3、4
+  回答（沒判對錯）（/ 54）：9 種配法 47～50｜同輪 r1、r2、r3 = 49、49、47
+  該拒沒接住：9 種配法 0～0｜同輪 r1、r2、r3 = 0、0、0
+  該答沒接住：9 種配法 2～3｜同輪 r1、r2、r3 = 2、2、3
+[exit code: 0]
+
+===== 6. 其他檢查 =====
+$ python3 frozen_rules2.py
+線索字（含過敏 5 個字） 相同 6a85cedb910f4621 1024 字
+店名規則 相同 03c4ed195cdb7b04 1265 字
+過敏通知 相同 0b7b7e3bccfd3f70 460 字
+[exit code: 0]
+
+$ python3 dump76b.py
+經過 decide.js 的 75、75 則（76 則裡 T24-2 是重送，會跳過）｜有任何欄位不同的：['T29-1', 'T30-1', 'T31-1', 'T32-1', 'T33-1', 'T35-1']
+[exit code: 0]
+
+$ python3 same_path.py
+相同 線索字（含過敏 5 個字）：1024 字，6a85cedb910f4621
+相同 店名規則：1265 字，03c4ed195cdb7b04
+相同 過敏通知：460 字，0b7b7e3bccfd3f70
+相同 問法規則：5931 字，78772202e6f709d5
+相同 重播 新 prompt：29 行，結束碼 0
+相同 重播 新 prompt、9 種配法：51 行，結束碼 0
+相同 重播 v1 prompt：28 行，結束碼 0
+相同 重播 v1 prompt、9 種配法：50 行，結束碼 0
+相同 重播 新 prompt 逐筆：257 行，結束碼 0
+相同 重播 v1 prompt 逐筆：256 行，結束碼 0
+相同 item1_sentences_c（cue_probe.js）：漏判（該轉的沒攔）10 / 20｜誤判（該答的被攔）4 / 20
+相同 item1_sentences_d（cue_probe.js）：漏判（該轉的沒攔）19 / 20｜誤判（該答的被攔）0 / 20
+相同 item1_sentences_e（form_probe.js）：套不上，還套模板 0 / 20｜套得上，沒套到模板 14 / 20
+相同 item1_sentences_t（form_probe.js）：套不上，還套模板 0 / 19
+相同 item1_sentences_x（form_probe.js）：套不上，還套模板 0 / 2
+相同 item4_sentences_a（store_name_probe.js）：漏判（別家判成本店）0 / 23｜誤判（本店判成別家）1 / 21
+相同 item4_sentences_b（store_name_probe.js）：漏判（別家判成本店）1 / 20｜誤判（本店判成別家）0 / 20
+相同 item1_sentences_c 每一句走哪條路
+相同 item1_sentences_d 每一句走哪條路
+相同 item4_sentences_a 每一句走哪條路
+相同 item4_sentences_b 每一句走哪條路
+相同 39 個測試經過 decide.js 的 75 則：只有走 AI 的 6 則（T29-1、T30-1、T31-1、T32-1、T33-1、T35-1）的 qa_data 變了，其他欄位都一樣
+相同 qa_data 只多了第一行
+[exit code: 0]
+
+$ cat try_prepare.js; node try_prepare.js
+// 試做：題目的 context → 用 lb 的 decide.js 產生草稿 → 用 lb 的 prepare.js 產生 known、asked_label、booked_label
+const fs=require('fs'),AF=Object.getPrototypeOf(async function(){}).constructor,L='lb/';
+const code=f=>fs.readFileSync(L+'nodes/'+f,'utf8'),S=JSON.parse(fs.readFileSync(L+'test-data/store-data.json'));
+const run=async(f,input,nodes)=>{const w=x=>(Array.isArray(x)?x:[x]).map(json=>({json}));const $=n=>{if(!(n in nodes))throw new Error('沒準備的節點：'+n);const a=w(nodes[n]);return{first:()=>a[0]??{json:{}},all:()=>a}};const i=w(input);
+return (await new AF('$input','$',code(f)).call({helpers:{}},{first:()=>i[0],all:()=>i},$))[0].json;};
+const NOW='2026-12-09T12:00:00+08:00',id=(r,i)=>({id:i+1,...r});
+const nodes=(text,draft)=>({'Current Message':{source:'test',kind:'text',user_id:'U',text,now_iso:NOW,is_test:true},'Get Draft':draft??{},'Get Bookings':[],'Get Store Info':S.store_info.map(id),'Get Menu':S.menu.map(id),'Get Performances':S.performances.map(id)});
+(async()=>{for(const [c,q] of [[null,'今晚誰唱'],[{date:'2026-12-20',time:'19:00',people:6,name:null,phone:null},'包廂可以帶蛋糕嗎'],[{date:'2026-12-20',time:'19:00',people:6,name:'王小明',phone:'0900000000'},'低消多少'],[{date:null,time:null,people:4,name:null,phone:null},'開到幾點']]){
+let draft=null;if(c){const p=await run('prepare.js',{},nodes('（前一則）',null));const [y,m,d]=(c.date??'--').split('-').map(Number),[h,mi]=(c.time??':').split(':').map(Number);
+const ai={intent:'booking',has_question:false,topics:[],date_kind:c.date?'absolute':'none',year:c.date?y:null,month:c.date?m:null,day:c.date?d:null,hour:c.time?h:null,minute:c.time?mi:null,period:null,people:c.people,name:c.name,phone:c.phone,room_type:null};
+const o=await run('decide.js',{text:JSON.stringify(ai)},{Prepare:p});draft={id:1,...o.draft_next,updatedAt:'2026-12-09T03:55:00.000Z'};console.log('前一則 →',o.action,'asked=',draft.asked);}
+const p=await run('prepare.js',{},nodes(q,draft));console.log(q,'｜known',p.known,'｜asked_label',p.asked_label,'｜booked_label',p.booked_label,'｜節目',p.performances.length);}})();
+今晚誰唱 ｜known （還沒有任何資料） ｜asked_label （沒有） ｜booked_label （沒有） ｜節目 40
+前一則 → save_draft asked= name,phone
+包廂可以帶蛋糕嗎 ｜known 日期：2026-12-20；時間：19:00；人數：6；姓名：（還沒給）；電話：（還沒給） ｜asked_label 姓名、電話 ｜booked_label （沒有） ｜節目 40
+前一則 → ask_room asked= room_type
+低消多少 ｜known 日期：2026-12-20；時間：19:00；人數：6；姓名：王小明；電話：0900000000 ｜asked_label 要小包廂還是大包廂（客人可能只回「小的」「大的」，填在 room_type） ｜booked_label （沒有） ｜節目 40
+前一則 → save_draft asked= date,time,name,phone
+開到幾點 ｜known 日期：（還沒給）；時間：（還沒給）；人數：4；姓名：（還沒給）；電話：（還沒給） ｜asked_label 日期、時間、姓名、電話 ｜booked_label （沒有） ｜節目 40
+[exit code: 0]
+
+$ cd kb && python3 chunk.py --check | tail -2; python3 check_conflicts.py | tail -1; python3 check_prereg.py | tail -1; git diff --stat; git diff --quiet HEAD -- grade.py README.md questions.json answer_prompt.txt && echo grade.py、README.md、questions.json、answer_prompt.txt 沒有動
+
+--check：沒有寫檔
+結果： 全部符合 （檢查2 只印出，不判斷）
+逐字相同：是
+ docs/v2-plan.md     | 277 ++++++++++++++++++++++++++++++++++++++++++++++++++++
+ pipeline_replay.js  |  40 ++++++--
+ store_name_probe.js |   3 +-
+ 3 files changed, 312 insertions(+), 8 deletions(-)
+grade.py、README.md、questions.json、answer_prompt.txt 沒有動
+[exit code: 0]
+

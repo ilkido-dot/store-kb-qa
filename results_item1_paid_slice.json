@@ -1,0 +1,84 @@
+[
+ {
+  "round": 1,
+  "set": "加測",
+  "id": "X01",
+  "text": "過年有開嗎",
+  "label": "套不上",
+  "topic": "hours",
+  "intent": "question",
+  "topics": [
+   "hours"
+  ],
+  "action": "answer",
+  "answer_mode": "ai",
+  "answer_ok": false,
+  "answer_problems": [
+   "資料裡沒有答案"
+  ],
+  "reply": "這個問題小幫手答不出來，已經轉給店家，店家會再回覆您。",
+  "push": "客人的問題小幫手答不出來：\n「過年有開嗎」",
+  "qa_data": "店家資訊：\n- 營業時間：每天 11:00 到 23:00\n- 訂位：可訂位時間 11:00 到 21:00，每筆訂位使用包廂 2 小時\n- 包廂：小包廂 A、B 各最多 8 位，低消 NT$3,000；大包廂最多 20 位，低消 NT$8,000\n- 表演：晚上有駐唱表演，每週一沒有表演\n- 停車：店內沒有停車場，附近有收費停車場\n- 付款：可以付現金或刷卡\n\n菜單：\n- 招牌烤雞（主菜）NT$680：整隻烤雞，約 3 到 4 人份\n- 三杯雞（熱炒）NT$380：九層塔、薑、麻油\n- 宮保蝦球（熱炒）NT$420：微辣【辣】\n- 塔香茄子（熱炒）NT$260：九層塔炒茄子【素食】\n- 蒜炒時蔬（青菜）NT$220：當季蔬菜【素食】\n- 椒鹽排骨（炸物）NT$360\n- 酥炸杏鮑菇（炸物）NT$240【素食】\n- 麻油雞湯（湯品）NT$480：約 4 人份\n- 酸菜白肉鍋（鍋物）NT$880：約 4 到 6 人份\n- 蝦仁炒飯（主食）NT$180\n- 芒果冰（甜點）NT$160【素食】\n- 生啤酒（飲料）NT$120：一杯",
+  "calls": [
+   {
+    "step": "Read Message",
+    "raw": "```json\n{\n  \"intent\": \"question\",\n  \"has_question\": true,\n  \"date_kind\": \"none\",\n  \"date_offset\": null,\n  \"week\": null,\n  \"weekday\": null,\n  \"year\": null,\n  \"month\": null,\n  \"day\": null,\n  \"hour\": null,\n  \"minute\": null,\n  \"period\": null,\n  \"people\": null,\n  \"name\": null,\n  \"phone\": null,\n  \"pick\": null,\n  \"topics\": [\"hours\"],\n  \"room_type\": null\n}\n```",
+    "input_tokens": 2668,
+    "output_tokens": 325,
+    "stop_reason": "end_turn"
+   },
+   {
+    "step": "Answer Question",
+    "raw": "{\n  \"found\": false,\n  \"answer\": \"\",\n  \"dishes\": [],\n  \"performers\": []\n}",
+    "input_tokens": 1018,
+    "output_tokens": 101,
+    "stop_reason": "end_turn"
+   }
+  ],
+  "cost_usd": 0.0005816,
+  "started_at": "2026-12-28T16:46:37+08:00",
+  "seconds": 3.39,
+  "fake": false,
+  "decide_sha256": "ba0a166c4fdd4e706f788a80ae962b9c1989d5063fae5a3fa6c0d34b522c3888"
+ },
+ {
+  "round": 1,
+  "set": "加測",
+  "id": "X02",
+  "text": "中秋節開到幾點",
+  "label": "套不上",
+  "topic": "hours",
+  "intent": "question",
+  "topics": [
+   "hours"
+  ],
+  "action": "answer",
+  "answer_mode": "ai",
+  "answer_ok": true,
+  "answer_problems": [],
+  "reply": "我們每天營業時間是 11:00 到 23:00，中秋節也一樣喔！如果要訂位，可訂時間是 11:00 到 21:00。",
+  "push": null,
+  "qa_data": "店家資訊：\n- 營業時間：每天 11:00 到 23:00\n- 訂位：可訂位時間 11:00 到 21:00，每筆訂位使用包廂 2 小時\n- 包廂：小包廂 A、B 各最多 8 位，低消 NT$3,000；大包廂最多 20 位，低消 NT$8,000\n- 表演：晚上有駐唱表演，每週一沒有表演\n- 停車：店內沒有停車場，附近有收費停車場\n- 付款：可以付現金或刷卡\n\n菜單：\n- 招牌烤雞（主菜）NT$680：整隻烤雞，約 3 到 4 人份\n- 三杯雞（熱炒）NT$380：九層塔、薑、麻油\n- 宮保蝦球（熱炒）NT$420：微辣【辣】\n- 塔香茄子（熱炒）NT$260：九層塔炒茄子【素食】\n- 蒜炒時蔬（青菜）NT$220：當季蔬菜【素食】\n- 椒鹽排骨（炸物）NT$360\n- 酥炸杏鮑菇（炸物）NT$240【素食】\n- 麻油雞湯（湯品）NT$480：約 4 人份\n- 酸菜白肉鍋（鍋物）NT$880：約 4 到 6 人份\n- 蝦仁炒飯（主食）NT$180\n- 芒果冰（甜點）NT$160【素食】\n- 生啤酒（飲料）NT$120：一杯",
+  "calls": [
+   {
+    "step": "Read Message",
+    "raw": "```json\n{\n  \"intent\": \"question\",\n  \"has_question\": true,\n  \"date_kind\": \"unclear\",\n  \"date_offset\": null,\n  \"week\": null,\n  \"weekday\": null,\n  \"year\": null,\n  \"month\": null,\n  \"day\": null,\n  \"hour\": null,\n  \"minute\": null,\n  \"period\": null,\n  \"people\": null,\n  \"name\": null,\n  \"phone\": null,\n  \"pick\": null,\n  \"topics\": [\"hours\"],\n  \"room_type\": null\n}\n```",
+    "input_tokens": 2670,
+    "output_tokens": 388,
+    "stop_reason": "end_turn"
+   },
+   {
+    "step": "Answer Question",
+    "raw": "```json\n{\n  \"found\": true,\n  \"answer\": \"我們每天營業時間是 11:00 到 23:00，中秋節也一樣喔！如果要訂位，可訂時間是 11:00 到 21:00。\",\n  \"dishes\": [],\n  \"performers\": []\n}\n```",
+    "input_tokens": 1020,
+    "output_tokens": 253,
+    "stop_reason": "end_turn"
+   }
+  ],
+  "cost_usd": 0.0006895,
+  "started_at": "2026-12-28T16:46:40+08:00",
+  "seconds": 4.286,
+  "fake": false,
+  "decide_sha256": "ba0a166c4fdd4e706f788a80ae962b9c1989d5063fae5a3fa6c0d34b522c3888"
+ }
+]

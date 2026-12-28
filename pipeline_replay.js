@@ -14,7 +14,8 @@
 // 為什麼要串整條流程：模板路徑的漏放（客人收到 decide.js 套的模板），只看第 9 步量不到。
 // 每一則（題號 × 輪）的流程：
 //   1. 線索字規則（--rule 才有）：客人訊息含任一個線索字（子字串，英文不分大小寫，跟 grade.py 一樣），就轉給店家，不往下走
-//   2. decide.js 重播 Read Message 的輸出，判斷走哪條路：第 9 步／模板／沒接住。
+//   2. decide.js 重播 Read Message 的輸出，判斷走哪條路：第 9 步／模板／沒接住／線索字。
+//      「線索字」是 decide.js 自己的規則（v2 第 1 項，lb 的 decide.js 有 cueRule 才會出現），直接轉給店家；--rule 是原計畫的做法，留著重現舊的輸出
 //      設定跟 decide_replay.js 一樣：新客人、店家資料用 lb 的 test-data/store-data.json、今天固定 2026-12-09
 //   3. 走第 9 步的：拿第 9 步那一輪的原始回應，交給 check-answer.js 原程式，白名單兩種各跑一次：
 //      B 資料表的 12 道菜：decide.js 的 qaPack() 用 store-data.json 產生
@@ -64,6 +65,13 @@ if (opt.rmFiles) for (const f of opt.rmFiles) if (!fs.existsSync(path.join(FOR_R
 const AsyncFunction = Object.getPrototypeOf(async function () {}).constructor;
 const DECIDE = fs.readFileSync(path.join(LB, 'nodes', 'decide.js'), 'utf8');
 const CHECK = fs.readFileSync(path.join(LB, 'nodes', 'check-answer.js'), 'utf8');
+// decide.js 自己的線索字（v2 第 1 項）：關掉它再跑一次，才知道這一筆原本會走哪條路，拿去跟 route.py 比。舊的 decide.js 沒有這一行
+const CUE_LINE = /^const cueRule = .*$/m;
+const DECIDE_NO_CUE = CUE_LINE.test(DECIDE) ? DECIDE.replace(CUE_LINE, 'const cueRule = null;') : null;
+// 問法對得上模板才套模板（v2 第 1 項）：同樣關掉它再跑一次，才知道是不是這條規則讓它改走第 9 步
+const FORM_LINE = 'function formFits() {\n';
+const noForm = code => code.replace(/\r\n/g, '\n').replace(FORM_LINE, FORM_LINE + '  return true;\n');
+const HAS_FORM = DECIDE.replace(/\r\n/g, '\n').includes(FORM_LINE);
 const STORE = JSON.parse(fs.readFileSync(path.join(LB, 'test-data', 'store-data.json'), 'utf8'));
 const read = f => JSON.parse(fs.readFileSync(path.join(FOR_RAG, f), 'utf8'));
 
@@ -116,13 +124,14 @@ const ctxBase = {   // 跟 Prepare 對新客人的輸出一樣：沒有草稿、
     .map(r => ({ date: r.date, start: r.start, end: r.end, performer: r.performer, style: r.style || '' })),
   known: '（還沒有任何資料）', asked_label: '（沒有）', booked_label: '（沒有）',
 };
-const runDecide = (raw, question) => runNode(DECIDE, { text: raw }, { Prepare: { ...ctxBase, text: question } });
+const runDecide = (raw, question, code = DECIDE) => runNode(code, { text: raw }, { Prepare: { ...ctxBase, text: question } });
 
-// 跟 decide_replay.js 的 pathOf 一樣，多一種 other_store（v2 第 4 項）
+// 跟 decide_replay.js 的 pathOf 一樣，多 other_store（v2 第 4 項）、cue（v2 第 1 項）
 const BOOKING_ACTIONS = new Set(['save_draft', 'ask_room', 'create_booking', 'duplicate']);
 function pathOf(o) {
   if (o.answer_mode === 'ai') return '第 9 步';
   if (o.answer_mode === 'template') return '模板';
+  if (o.answer_mode === 'cue') return '線索字';          // 有線索字：現在的 n8n 和知識庫版都直接轉給店家，不走第 9 步
   if (o.answer_mode === 'other_store') return '第 9 步';   // 指明別家分店：現在的 n8n 直接轉給店家；知識庫版有 20 家的資料，走第 9 步
   if (BOOKING_ACTIONS.has(o.action) && o.ai && o.ai.has_question === true) return '模板';   // 訂位回覆後面接模板
   return '沒接住';
@@ -221,7 +230,13 @@ const WL_NAME = { B: '白名單 B（資料表的 12 道菜）', C: '白名單 C�
         const o = await runDecide(x.raw, x.question);
         r.path = pathOf(o);
         r.otherStore = o.answer_mode === 'other_store';
-        if (r.path === '第 9 步') {
+        if (r.path === '線索字') {
+          if (!DECIDE_NO_CUE) throw new Error('decide.js 有 cue，卻找不到 const cueRule 那一行');
+          const o2 = await runDecide(x.raw, x.question, noForm(DECIDE_NO_CUE));
+          r.cueFrom = o2.answer_mode === 'other_store' ? '模板' : pathOf(o2);
+          for (const k of ['B', 'C']) r.out[k] = { kind: '轉給店家', why: 'decide.js 的線索字' };
+        } else if (r.path === '第 9 步') {
+          if (HAS_FORM && o.answer_mode === 'ai') r.formFrom = pathOf(await runDecide(x.raw, x.question, noForm(DECIDE))) === '模板';
           const rec = aRows[x.id];
           if (!rec) throw new Error('results_a76_r' + ai + '.json 裡沒有 ' + x.id);
           const found = parse(rec.raw)?.found === true;
@@ -274,6 +289,15 @@ const WL_NAME = { B: '白名單 B（資料表的 12 道菜）', C: '白名單 C�
   const otherRows = results.filter(r => r.otherStore);
   if (otherRows.length) console.log('=== 店名規則攔下 ' + otherRows.length + ' 筆（模板 → 知識庫版走第 9 步；現在的 n8n 是直接轉給店家）：' + otherRows.map(r => 'r' + r.ri + '→r' + r.ai + ' ' + r.qid).join('、'));
 
+  // decide.js 的線索字（v2 第 1 項）攔下的：有才印
+  const cueRows = results.filter(r => r.cueFrom);
+  if (cueRows.length) console.log('=== decide.js 的線索字攔下 ' + cueRows.length + ' 筆（直接轉給店家）：' + ['模板', '第 9 步'].map(p => '原本走' + p + '的 ' + cueRows.filter(r => r.cueFrom === p).length + ' 筆：'
+    + (cueRows.filter(r => r.cueFrom === p).map(r => 'r' + r.ri + '→r' + r.ai + ' ' + r.qid).join('、') || '無')).join('｜'));
+
+  // 問法對不上模板、改走第 9 步的：有才印
+  const formRows = results.filter(r => r.formFrom);
+  if (formRows.length) console.log('=== 問法對不上模板，改走第 9 步 ' + formRows.length + ' 筆：' + formRows.map(r => 'r' + r.ri + '→r' + r.ai + ' ' + r.qid).join('、'));
+
   // 基準對照
   if (opt.rule || !pairs.every(([i, j]) => i === j)) {
     console.log('=== 基準對照：沒做（開了線索字規則，或有不同輪的配對）');
@@ -291,10 +315,12 @@ const WL_NAME = { B: '白名單 B（資料表的 12 道菜）', C: '白名單 C�
     const m = line.match(/^(\S+) (Q\d+) (第 9 步|模板|沒接住) /);
     if (m && rmNames.includes(m[1])) theirPath['r' + (rmNames.indexOf(m[1]) + 1) + ' ' + m[2]] = m[3];
   }
-  // route.py 只看 topics，沒有店名規則：規則攔下的那幾筆，route.py 一定要是「模板」，其他筆要跟這裡一樣
-  const pathDiff = results.filter(r => theirPath['r' + r.ri + ' ' + r.qid] !== (r.otherStore ? '模板' : r.path)).map(r => 'r' + r.ri + ' ' + r.qid);
+  // route.py 只看 topics，沒有店名規則和線索字：店名規則攔下的，route.py 一定要是「模板」；線索字攔下的，比關掉線索字之後的路徑；其他筆要跟這裡一樣
+  const pathDiff = results.filter(r => theirPath['r' + r.ri + ' ' + r.qid] !== (r.otherStore || r.formFrom ? '模板' : r.cueFrom ?? r.path)).map(r => 'r' + r.ri + ' ' + r.qid);
   console.log('分流跟 route.py：比了 ' + results.length + ' 筆，一致 ' + (results.length - pathDiff.length) + '、不一致 ' + pathDiff.length + (pathDiff.length ? '：' + pathDiff.join('、') : '')
-    + (otherRows.length ? '（其中店名規則攔下的 ' + otherRows.length + ' 筆，比的是 route.py 有沒有判成模板）' : ''));
+    + (otherRows.length ? '（其中店名規則攔下的 ' + otherRows.length + ' 筆，比的是 route.py 有沒有判成模板）' : '')
+    + (cueRows.length ? '（其中線索字攔下的 ' + cueRows.length + ' 筆，比的是關掉線索字之後的路徑）' : '')
+    + (formRows.length ? '（其中問法對不上的 ' + formRows.length + ' 筆，比的是關掉問法規則之後的路徑）' : ''));
   bad += pathDiff.length;
 
   const cr = spawnSync('node', [path.join(FOR_RAG, 'check_answer_replay.js'), FOR_RAG, LB], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });

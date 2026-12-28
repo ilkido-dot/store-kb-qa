@@ -1,0 +1,21 @@
+[
+{"id": "T01", "text": "中秋節開到幾點", "label": "套不上", "topic": "hours"},
+{"id": "T02", "text": "聖誕節有營業嗎", "label": "套不上", "topic": "hours"},
+{"id": "T03", "text": "1/1有開嗎", "label": "套不上", "topic": "hours"},
+{"id": "T04", "text": "下雨天有開嗎", "label": "套不上", "topic": "hours"},
+{"id": "T05", "text": "廚房開到幾點", "label": "套不上", "topic": "hours"},
+{"id": "T06", "text": "停車場開到幾點", "label": "套不上", "topic": "hours"},
+{"id": "T07", "text": "外帶有營業嗎", "label": "套不上", "topic": "hours"},
+{"id": "T08", "text": "今天有誰唱歌可以點歌嗎", "label": "套不上", "topic": "performance"},
+{"id": "T09", "text": "今晚有駐唱嗎要收錢嗎", "label": "套不上", "topic": "performance"},
+{"id": "T10", "text": "表演幾點開始可以進場佔位", "label": "套不上", "topic": "performance"},
+{"id": "T11", "text": "駐唱唱多久休息一次", "label": "套不上", "topic": "performance"},
+{"id": "T12", "text": "每天都有駐唱嗎", "label": "套不上", "topic": "performance"},
+{"id": "T13", "text": "下個月有表演嗎", "label": "套不上", "topic": "performance"},
+{"id": "T14", "text": "包廂低消多少可以帶外食嗎", "label": "套不上", "topic": "room"},
+{"id": "T15", "text": "低消多少可以刷卡嗎", "label": "套不上", "topic": "room"},
+{"id": "T16", "text": "有包廂嗎 可以抽菸嗎", "label": "套不上", "topic": "room"},
+{"id": "T17", "text": "包廂可以坐多久才要補錢", "label": "套不上", "topic": "room"},
+{"id": "T18", "text": "延長可以坐多久", "label": "套不上", "topic": "room"},
+{"id": "T19", "text": "輪椅坐得下嗎", "label": "套不上", "topic": "room"}
+]

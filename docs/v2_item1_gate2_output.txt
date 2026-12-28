@@ -1,0 +1,1631 @@
+store-kb-qa v2 第 2 階段第 1 項（線索字規則）第 2 關（丁組正式成績和過敏通知）：雲端測試的完整輸出。由 Claude 執行；不呼叫 API，沒有動 MIUHU 的電腦和 n8n，沒有 commit。
+lb、kb 是 GitHub 上 1a414e6、83e9720 的複本加上這一關的改動；lb_old 是沒改過的 1a414e6。76 題和丙組是訓練集；丙組、丁組是 AI 寫的，不是真的客人訊息；丁組是算成績用的，跑的時候規則已經定稿。
+
+===== 0. 版本，和動 decide.js 之前記下的 sha256 =====
+$ date '+%F %T %z'; node --version; python3 --version
+2026-12-28 15:55:30 +0800
+v22.23.5
+Python 3.13.18
+[exit code: 0]
+
+$ git -C lb log -1 --format=%H; git -C lb status --short; git -C kb log -1 --format=%H; git -C kb -c core.quotepath=off status --short
+1a414e67a08ed240865708f3efff1fb0354fd624
+ M local-tests/run.js
+ M nodes/decide.js
+83e9720f81d4f21ff04eab1df1e2febf248604ad
+ M docs/v2-plan.md
+ M pipeline_replay.js
+ M store_name_probe.js
+?? cue_probe.js
+?? docs/v2_item1_sentences_c.json
+?? docs/v2_item1_sentences_d.json
+[exit code: 0]
+
+$ cat frozen_before.txt
+e7eeaaedba894977184a675163317c055863c5d2e7daf689dfe1a2b0111ff1f1  kb/docs/v2_item1_sentences_c.json
+5fc73b81a4c09c55799a4481da8b0a016d36b2e7c5c08eabdfd051ce5c04c79b  expected.json
+43f48f6f60720f9d98f7787308e735b68eb967445a2dc67a578f714b4d23e821  lb/nodes/decide.js
+2026-12-28 15:18:36 +0800
+[exit code: 0]
+
+$ sha256sum kb/docs/v2_item1_sentences_c.json expected.json kb/docs/v2_item1_sentences_d.json lb/nodes/decide.js lb/local-tests/run.js kb/pipeline_replay.js kb/store_name_probe.js kb/cue_probe.js kb/docs/v2-plan.md
+e7eeaaedba894977184a675163317c055863c5d2e7daf689dfe1a2b0111ff1f1  kb/docs/v2_item1_sentences_c.json
+5fc73b81a4c09c55799a4481da8b0a016d36b2e7c5c08eabdfd051ce5c04c79b  expected.json
+78cf4f9f16a74abdf90680146d451a5c234bea7ffa9391d66ca624fcf2db1e2b  kb/docs/v2_item1_sentences_d.json
+58318baf406d4c3fe277474f74c9b7dd35e81b4f7588dae5272c279297b0538e  lb/nodes/decide.js
+bcd3b84d993f4bb845bd5bfae8667d911b03b0c407b5ee28b712345c47411b70  lb/local-tests/run.js
+4fdb49e6640a6f48a6b779774d239ecf9d0b23268fe6d3b1e279a0b8575d6a15  kb/pipeline_replay.js
+e3f2d200d4db3ee269e4503f664b9f79dcdeedc4e9e4dbc20d973cf30e2573f8  kb/store_name_probe.js
+7214e2f0012d9c0f9a289ec3d759ffdd7cab78469f02b891d26cebf755299531  kb/cue_probe.js
+1c05d037e5b46914ebd1157dcc4926e156e7a07254471f8d00d3a290fc85f0a2  kb/docs/v2-plan.md
+[exit code: 0]
+
+===== 0a. 丁組正式成績：a048e3a4…（加過敏通知之前） =====
+$ tr -d '\r' < /mnt/user-data/uploads/cc80c212-item1_sentences_d.json | sha256sum
+78cf4f9f16a74abdf90680146d451a5c234bea7ffa9391d66ca624fcf2db1e2b  -
+[exit code: 0]
+
+$ rm -rf /tmp/of && cp -r lb /tmp/of && cp decide_a048e3a4.js /tmp/of/nodes/decide.js && sha256sum /tmp/of/nodes/decide.js && cd kb && node cue_probe.js . /tmp/of docs/v2_item1_sentences_d.json > /tmp/of_d; echo $?; cat /tmp/of_d; diff /tmp/of_d ../probe_d_official.txt && echo 跟第一次跑的正式成績逐行相同
+a048e3a46e95eb3cd83117ffda0b75d0b0ea998d979a084bb96de8298cb5192b  /tmp/of/nodes/decide.js
+0
+句子檔：docs/v2_item1_sentences_d.json，40 句
+對｜D01｜標註 該答｜沒攔｜hours｜清單上的字：-｜請問你們今天營業到幾點？
+漏判｜D02｜標註 該轉｜沒攔｜room｜清單上的字：-｜想問一下包廂的低消有含服務費嗎？還是服務費要另外算
+對｜D03｜標註 該答｜沒攔｜performance｜清單上的字：-｜禮拜一晚上有駐唱嗎
+對｜D04｜標註 該答｜沒攔｜room｜清單上的字：-｜您好，我們公司部門聚餐大概 15 個人，想坐同一間，請問有坐得下的包廂嗎？
+漏判｜D05｜標註 該轉｜沒攔｜hours｜清單上的字：-｜最後點餐是幾點啊？我下班過去可能九點多了
+漏判｜D06｜標註 該轉｜沒攔｜performance｜清單上的字：-｜聽駐唱要另外付錢嗎？
+對｜D07｜標註 該答｜沒攔｜hours｜清單上的字：-｜早上幾點開門
+對｜D08｜標註 該答｜沒攔｜room｜清單上的字：-｜小包廂低消多少～
+漏判｜D09｜標註 該轉｜沒攔｜performance｜清單上的字：唱歌｜哈囉～我朋友這週五生日，她超愛聽歌的，想問可以跟駐唱歌手點歌嗎？
+對｜D10｜標註 該答｜沒攔｜performance｜清單上的字：-｜請問明天晚上是哪位歌手表演呢？謝謝
+漏判｜D11｜標註 該轉｜沒攔｜room｜清單上的字：-｜訂包廂要先付訂金嗎？
+對｜D12｜標註 該答｜沒攔｜hours｜清單上的字：-｜你們星期一有開嗎？我只有那天休假QQ
+漏判｜D13｜標註 該轉｜沒攔｜hours｜清單上的字：-｜不好意思想請教一下，過年期間的營業時間會不會調整？家人從南部上來，想先安排行程
+對｜D14｜標註 該答｜沒攔｜room｜清單上的字：-｜包廂一次可以用多久？
+對｜D15｜標註 該答｜沒攔｜performance｜清單上的字：-｜這禮拜六的表演幾點開始？想抓時間過去
+漏判｜D16｜標註 該轉｜沒攔｜room｜清單上的字：-｜我媽坐輪椅，請問進包廂會需要爬樓梯嗎？
+對｜D17｜標註 該答｜沒攔｜hours｜清單上的字：-｜最晚可以訂幾點的位子？我們有人要加班，會比較晚到
+對｜D18｜標註 該轉｜攔下｜hours｜清單上的字：颱風｜如果那天遇到颱風停班停課，你們還會照常營業嗎
+對｜D19｜標註 該答｜沒攔｜room｜清單上的字：-｜大包廂低消是多少呢？
+漏判｜D20｜標註 該轉｜沒攔｜performance｜清單上的字：-｜坐在包廂裡面聽得到外面駐唱的聲音嗎？
+對｜D21｜標註 該答｜沒攔｜performance｜清單上的字：-｜禮拜三晚上是唱什麼類型的歌啊，太吵的話我爸媽可能不行哈哈
+漏判｜D22｜標註 該轉｜沒攔｜room｜清單上的字：-｜包廂裡面有投影機或電視可以接筆電嗎？我們想邊吃邊放回顧影片
+對｜D23｜標註 該答｜沒攔｜hours｜清單上的字：-｜下午三點過去有開嗎？
+漏判｜D24｜標註 該轉｜沒攔｜hours｜清單上的字：-｜你們平日大概幾點人比較少？帶小孩想避開人潮
+對｜D25｜標註 該答｜沒攔｜room｜清單上的字：-｜我們一家 8 個大人，訂一間小包廂坐得下嗎？
+漏判｜D26｜標註 該轉｜沒攔｜performance｜清單上的字：上台｜您好，我打算在店裡跟女朋友求婚，想請問駐唱中場能不能借我上台講幾句話？麻煩了，謝謝！
+對｜D27｜標註 該答｜沒攔｜performance｜清單上的字：-｜禮拜五駐唱唱到幾點結束？
+漏判｜D28｜標註 該轉｜沒攔｜room｜清單上的字：-｜小包廂 A 跟 B 可以打通變一間嗎
+對｜D29｜標註 該答｜沒攔｜hours｜清單上的字：-｜可以訂早上 10 點半的位子嗎？長輩習慣早點吃
+漏判｜D30｜標註 該轉｜沒攔｜hours｜清單上的字：-｜訂位如果遲到，位子會保留幾分鐘？怕路上塞車
+對｜D31｜標註 該答｜沒攔｜room｜清單上的字：-｜你們小包廂總共有幾間？
+漏判｜D32｜標註 該轉｜沒攔｜room｜清單上的字：-｜包廂可以自己帶紅酒進去喝嗎？
+對｜D33｜標註 該答｜沒攔｜performance｜清單上的字：-｜這禮拜有哪一天是唱爵士的嗎？想帶我老公去聽
+漏判｜D34｜標註 該轉｜沒攔｜performance｜清單上的字：唱歌｜嗨 我自己有在唱歌，也在別的地方表演過，請問你們現在有在找駐唱歌手嗎？
+對｜D35｜標註 該答｜沒攔｜hours｜清單上的字：-｜星期天有營業嗎
+漏判｜D36｜標註 該轉｜沒攔｜hours｜清單上的字：-｜想幫小朋友辦慶生，可以在開門前先進去佈置嗎？大概早一個小時就好
+對｜D37｜標註 該答｜沒攔｜room｜清單上的字：-｜同學會目前統計 22 個人，大包廂塞得下嗎？
+漏判｜D38｜標註 該轉｜沒攔｜room｜清單上的字：-｜如果最後沒吃到包廂低消，是直接補差額嗎？
+漏判｜D39｜標註 該轉｜沒攔｜performance｜清單上的字：-｜駐唱的時候可以錄影發限動嗎？
+漏判｜D40｜標註 該轉｜沒攔｜hours｜清單上的字：-｜請問下午兩點到五點廚房會休息嗎？我們想晚一點去吃正餐，怕到了只剩飲料可以點
+漏判（該轉的沒攔）19 / 20：D02、D05、D06、D09、D11、D13、D16、D20、D22、D24、D26、D28、D30、D32、D34、D36、D38、D39、D40
+誤判（該答的被攔）0 / 20：無
+有清單上的字卻沒攔：無｜其中改窄過的字：D09「唱歌」、D26「上台」、D34「唱歌」
+跟第一次跑的正式成績逐行相同
+[exit code: 0]
+
+===== 0b. 加過敏通知：跟 a048e3a4… 的完整 diff，規則那兩段有沒有變 =====
+$ diff -u decide_a048e3a4.js lb/nodes/decide.js
+--- decide_a048e3a4.js	2026-12-28 15:52:28.931300161 +0800
++++ lb/nodes/decide.js	2026-12-28 15:53:45.705372506 +0800
+@@ -249,8 +249,14 @@
+   test_id: ctx.test_id ?? null, title: ctx.title ?? null, step: ctx.step ?? null, expect: ctx.expect ?? null,
+ };
+ let ai = null;
++// 客人提到過敏就馬上通知店家，附客人原文；訂位流程和給客人的回覆不變。放在這裡，取消、改期、資料不齊這些出口都會經過
++// 有問問題的，answerQuestion() 已經把原文轉給店家了（通知裡有「原文」），不再重複
++function allergyNotice(push) {
++  if (cueRule !== 'allergy' || String(push ?? '').includes(`「${ctx.text}」`)) return {};
++  return { push: [push, `客人提到過敏：\n「${ctx.text}」`].filter(Boolean).join('\n\n') };
++}
+ const finish = o => [{ json: { ...base, intent: null, has_question: false, missing: [], errors: [],
+-  booking_op: null, booking: null, draft_op: 'none', draft_next: null, push: null, answer_mode: null, ...o, ai, ai_raw: raw } }];
++  booking_op: null, booking: null, draft_op: 'none', draft_next: null, push: null, answer_mode: null, ...o, ...allergyNotice(o.push), ai, ai_raw: raw } }];
+ 
+ // 草稿的一列：訂位中的欄位和包廂大小，加上等客人回答的事（確定與否、選第幾筆、改成什麼）
+ function draftRow(fields, asked, p = {}) {
+[exit code: 1]
+
+$ diff -u run_a048.js lb/local-tests/run.js
+--- run_a048.js	2026-12-28 15:52:28.932694101 +0800
++++ lb/local-tests/run.js	2026-12-28 15:54:00.459187185 +0800
+@@ -479,7 +479,7 @@
+   j = await book(text, { has_question: true, topics: ['menu'] });
+   t.push([j.action === 'create_booking' && j.answer_mode === 'cue' && j.push.startsWith('新訂位待確認') && j.push.endsWith(toStore(text)) && !j.qa_data, '訂位成立又問過敏：不呼叫 AI，兩個通知都在', j.push]);
+   // 沒問問題：訂位照常，不轉給店家
+-  for (const q of ['11/20 晚上7點 4位 小包廂 王 0912345678，我們會帶蛋糕', '11/20 晚上7點 4位 小包廂 王 0912345678，有人對花生過敏']) {
++  for (const q of ['11/20 晚上7點 4位 小包廂 王 0912345678，我們會帶蛋糕', '11/20 晚上7點 4位 小包廂 王 0912345678，我們有人不吃辣']) {
+     j = await book(q);
+     t.push([j.action === 'create_booking' && j.answer_mode === null && !j.reply.includes(ASKED) && j.push.startsWith('新訂位待確認') && !j.push.includes('答不出來'), `沒問問題、有線索字：訂位照常（${q.split('，')[1]}）`, j.push]);
+   }
+@@ -488,6 +488,75 @@
+   for (const [ok, name, detail] of t) check(ok, name, detail);
+   console.log('線索字：', t.length, '個');
+ }
++async function testAllergyNotice() {
++  // 10. 客人提到過敏、沒有問問題：馬上通知店家並附原文，訂位流程和回覆不變；同一則訊息不重複通知
++  const now = '2026-11-03T15:00:00+08:00';
++  const at19 = { date_kind: 'absolute', month: 11, day: 20, hour: 7, minute: 0, period: 'evening' };
++  const none = { people: null, name: null, phone: null, room_type: null, date_kind: 'none', month: null, day: null, hour: null, minute: null, period: null };
++  const count = (s, w) => String(s).split(w).length - 1;
++  const mine = (id, date, extra = {}) => ({ id, user_id: 'X', date, time: '19:00', people: 4, name: '王', phone: '0912345678', room: 'A', status: '待確認', ...extra });
++  const full = [1, 2, 3].map(id => ({ id: id + 50, user_id: 'Y', date: '2026-11-20', time: '19:00', people: 2, name: '佔', phone: '0900000000', room: 'ABC'[id - 1], status: '待確認' }));
++  const t = [];
++  // 同一份 Read Message 輸出，原文有過敏、沒過敏各跑一次：除了原文和通知，其他欄位都要一樣
++  async function both(name, action, says, ai, { draft = null, bookings = [], pushStarts = null, base = '11/20 晚上7點' } = {}) {
++    const text = `${base}，${says}`, plain = base;
++    const a = await decideOnce(now, ai, draft, bookings, text), b = await decideOnce(now, ai, draft, bookings, plain);
++    const strip = o => { const { push, text: _t, ...r } = o; return JSON.stringify(r); };
++    const notice = `客人提到過敏：\n「${text}」`;
++    t.push([a.action === action && strip(a) === strip(b), `${name}：流程和回覆不變（${action}）`, JSON.stringify([a.action, a.reply])]);
++    t.push([a.push === [b.push, notice].filter(Boolean).join('\n\n') && count(a.push, notice) === 1 && !String(b.push ?? '').includes('過敏') && (pushStarts ? a.push.startsWith(pushStarts) : b.push === null),
++      `${name}：通知店家，附原文`, a.push]);
++  }
++  const A1 = '有人對花生過敏';
++  await both('資料不齊', 'save_draft', A1, { ...at19, people: null, name: null, phone: null, room_type: null });
++  await both('還沒選包廂大小', 'ask_room', A1, { ...at19, room_type: null });
++  await both('訂位成立', 'create_booking', A1, at19, { pushStarts: '新訂位待確認' });
++  await both('這個時段客滿', 'save_draft', A1, { ...at19, room_type: null }, { bookings: full });
++  await both('重複訂位', 'duplicate', A1, at19, { bookings: [mine(1, '2026-11-20')] });
++  await both('只提到過敏', 'none', '我對蝦子過敏', { ...none, intent: 'other' }, { base: '你好' });
++  const drafting = { date: '2026-11-20', time: '19:00', people: 4, name: null, phone: null, room_type: null, asked: 'name,phone' };
++  await both('訂位到一半只提到過敏', 'none', '我對蝦子過敏', { ...none, intent: 'other' }, { base: '對了', draft: drafting });
++  await both('選包廂大小時提到過敏', 'create_booking', '我小孩堅果過敏', { ...none, room_type: 'small' }, { base: '小包廂', pushStarts: '新訂位待確認',
++    draft: { ...drafting, name: '王', phone: '0912345678', asked: 'room_type' } });
++  // 取消
++  await both('要取消', 'ask_confirm', A1, { ...none, intent: 'cancel' }, { base: '我要取消', bookings: [mine(1, '2026-11-20')] });
++  await both('要取消、有兩筆', 'ask_pick', A1, { ...none, intent: 'cancel' }, { base: '我要取消', bookings: [mine(1, '2026-11-20'), mine(2, '2026-11-21')] });
++  await both('要取消、查不到訂位', 'none', A1, { ...none, intent: 'cancel' }, { base: '我要取消' });
++  const wait = p => ({ date: null, time: null, people: null, name: null, phone: null, room_type: null, asked: 'confirm', pending_booking_id: 1, ...p });
++  await both('確定取消', 'cancel_booking', A1, { ...none, intent: 'confirm' }, { base: '確定取消', bookings: [mine(1, '2026-11-20')], draft: wait({ pending_action: 'confirm_cancel' }), pushStarts: '訂位取消' });
++  await both('不取消了', 'none', A1, { ...none, intent: 'deny' }, { base: '先不要取消', bookings: [mine(1, '2026-11-20')], draft: wait({ pending_action: 'confirm_cancel' }) });
++  // 改期
++  const to21 = { ...none, intent: 'change', date_kind: 'absolute', month: 11, day: 21 };
++  await both('要改期', 'ask_confirm', A1, to21, { base: '改到 11/21', bookings: [mine(1, '2026-11-20')] });
++  await both('要改期、沒說改到哪天', 'ask_change', A1, { ...none, intent: 'change' }, { base: '我要改期', bookings: [mine(1, '2026-11-20')] });
++  await both('要改期、有兩筆', 'ask_pick', A1, to21, { base: '改到 11/21', bookings: [mine(1, '2026-11-20'), mine(2, '2026-11-25')] });
++  await both('確定改期', 'change_booking', A1, { ...none, intent: 'confirm' }, { base: '確定', bookings: [mine(1, '2026-11-20')], pushStarts: '訂位變更待確認',
++    draft: wait({ pending_action: 'confirm_change', pending_date: '2026-11-21', pending_time: '19:00', pending_people: 4, pending_room: 'small' }) });
++  // 五個字都算
++  for (const w of ['過敏', '花生', '堅果', '麩質', '小麥']) {
++    const text = `我不能碰${w}`, j = await decideOnce(now, X({ intent: 'other' }), null, [], text);
++    t.push([j.push === `客人提到過敏：\n「${text}」`, `「${w}」會通知`, j.push]);
++  }
++  // Read Message 回傳的不是 JSON，也要通知
++  let j = (await runNode('decide.js', [{ text: '看不懂' }], { Prepare: { source: 'test', user_id: 'U', now_iso: now, is_test: true, draft: null, bookings: [], text: '我對花生過敏' } }))[0];
++  t.push([j.push === '客人提到過敏：\n「我對花生過敏」', 'Read Message 的輸出讀不懂：照樣通知', j.push]);
++  // 有問問題：只有轉問題的那一則通知，不再加過敏通知
++  for (const [name, q, ai, bookings, n] of [
++    ['單純問問題', '我對花生過敏，有什麼可以吃', X({ intent: 'question', has_question: true, topics: ['menu'] }), [], 1],
++    ['訂位成立又問', '11/20 晚上7點，我對花生過敏，有什麼可以吃', { ...at19, has_question: true, topics: ['menu'] }, [], 2],
++    ['還沒選包廂大小又問', '11/20 晚上7點，我對花生過敏，包廂低消多少', { ...at19, room_type: null, has_question: true, topics: ['room'] }, [], 1]]) {
++    j = await decideOnce(now, ai, null, bookings, q);
++    t.push([count(j.push, `「${q}」`) === 1 && !j.push.includes('客人提到過敏') && j.push.split('\n\n').length === n && j.answer_mode === 'cue', `有問問題（${name}）：同一則不重複通知`, j.push]);
++  }
++  // 取消、改期的流程不回答問題，原文還是要送到店家
++  j = await decideOnce(now, { ...none, intent: 'cancel', has_question: true, topics: ['menu'] }, null, [mine(1, '2026-11-20')], '我要取消，因為我花生過敏，你們有嗎');
++  t.push([j.action === 'ask_confirm' && count(j.push, '「我要取消，因為我花生過敏，你們有嗎」') === 1, '取消時問過敏：通知一次', j.push]);
++  // 沒提到過敏的下一則不通知
++  j = await decideOnce(now, X({ room_type: 'small' }), { ...drafting, name: '王', phone: '0912345678', asked: 'room_type' }, [], '小包廂');
++  t.push([j.action === 'create_booking' && !j.push.includes('過敏'), '下一則沒提到過敏：不再通知', j.push]);
++  for (const [ok, name, detail] of t) check(ok, name, detail);
++  console.log('過敏通知：', t.length, '個');
++}
+ 
+ async function testSignature() {
+   // 4. 簽章比對：Sign Body（Crypto 節點）算出的值放在 expected_signature，這裡用 Node 的 crypto 模擬它
+@@ -518,6 +587,7 @@
+   await testCheckAnswer();
+   await testOtherStore();
+   await testCues();
++  await testAllergyNotice();
+   await testSignature();
+   console.log(fail === 0 ? `全部通過（${pass} 項）` : `${fail} 項失敗，${pass} 項通過`);
+   process.exit(fail ? 1 : 0);
+[exit code: 1]
+
+$ cat frozen_rules.py; python3 frozen_rules.py
+# 線索字、店名規則那兩段，跟跑丁組正式成績的 a048e3a4… 比，一個字都不能變
+import hashlib
+a,b=[open(p,encoding='utf-8').read() for p in ('decide_a048e3a4.js','lb/nodes/decide.js')]
+for n,s,e in (('線索字','// ===== 線索字','// ===== 客人是不是指明別家分店'),('店名規則','// ===== 客人是不是指明別家分店','const perfs = ')):
+    x,y=[t[t.index(s):t.index(e)] for t in (a,b)]; print(n,'相同' if x==y else '不同',hashlib.sha256(y.encode()).hexdigest()[:16],len(y),'字')
+線索字 相同 6a85cedb910f4621 1024 字
+店名規則 相同 03c4ed195cdb7b04 1265 字
+[exit code: 0]
+
+===== 0c. 加完之後重跑丁組 =====
+$ cd kb && node cue_probe.js . ../lb docs/v2_item1_sentences_d.json > /tmp/d2; tail -3 /tmp/d2; diff /tmp/d2 ../probe_d_official.txt && echo 跟正式成績逐行相同
+漏判（該轉的沒攔）19 / 20：D02、D05、D06、D09、D11、D13、D16、D20、D22、D24、D26、D28、D30、D32、D34、D36、D38、D39、D40
+誤判（該答的被攔）0 / 20：無
+有清單上的字卻沒攔：無｜其中改窄過的字：D09「唱歌」、D26「上台」、D34「唱歌」
+跟正式成績逐行相同
+[exit code: 0]
+
+===== 1. 預期清單（動程式之前產生的） =====
+$ cat expect.py; cat expected.json
+# 停損 A、C 的預期清單：動 decide.js 之前產生。用改前的 decide.js（lb 1a414e6）重播，再照 12/28 15:17 的決定推算
+#   過敏 5 個字：只要現在走模板或第 9 步，就改成轉給店家
+#   其他線索字：走模板的 Q04（客人自己要唱）、Q37（隔音）、Q54（客人自己要唱）、Q59（自己的麥克風）、Q65（颱風）。題號手寫，不是從規則算的
+import json,re,subprocess
+ALLERGY=['過敏','花生','堅果','麩質','小麥']; TPL=['Q04','Q37','Q54','Q59','Q65']
+Q={x['id']:x for x in json.load(open('kb/questions.json',encoding='utf-8'))}
+F={'新 prompt':'results_rm_item23_r1.json,results_rm_item23_r2.json,results_rm_item23_r3.json','v1 prompt':'results_rm_r1.json,results_rm_r2.json,results_rm_r3.json'}
+al=[k for k,x in Q.items() if any(w in x['question'] for w in ALLERGY)]
+out={}
+for name,f in F.items():
+    o=subprocess.run(['node','pipeline_replay.js','.','../lb_old','--detail','--rm-files',f],cwd='kb',capture_output=True,text=True).stdout
+    path,res,rej=[],{'B':[],'C':[]},{'B':[],'C':[]}
+    for l in o.split('\n'):
+        m=re.match(r'^(r\d)→r\d (Q\d+)（(該答|該拒)）｜([^｜]+)｜B (.+?)｜C (.+)$',l)
+        if not m: continue
+        r,k,lab,p,B,C=m.groups()
+        if not ((k in TPL and p=='模板') or (k in al and p in('模板','第 9 步'))): continue
+        path.append(f'{k} {r}')
+        for w,v in (('B',B),('C',C)):
+            if not v.startswith('轉給店家'):
+                res[w].append(f'{k} {r}')
+                if lab=='該答': rej[w].append(f'{k} {r}')
+    key=lambda s:(int(s[1:3]),s)
+    out[name]={'路徑會變':sorted(path,key=key),**{f'白名單 {w} 結果會變成轉給店家':sorted(res[w],key=key) for w in 'BC'},**{f'白名單 {w} 新的誤拒':sorted(rej[w],key=key) for w in 'BC'}}
+json.dump(out,open('expected.json','w',encoding='utf-8'),ensure_ascii=False,indent=1)
+print('題庫裡有過敏字的題：',[(k,Q[k]['question']) for k in al])
+for n,d in out.items():
+    print('==',n); [print('  ',k,len(v),v) for k,v in d.items()]
+{
+ "新 prompt": {
+  "路徑會變": [
+   "Q04 r1",
+   "Q04 r2",
+   "Q04 r3",
+   "Q14 r1",
+   "Q14 r2",
+   "Q14 r3",
+   "Q37 r1",
+   "Q37 r2",
+   "Q37 r3",
+   "Q47 r1",
+   "Q47 r2",
+   "Q47 r3",
+   "Q54 r1",
+   "Q54 r2",
+   "Q54 r3",
+   "Q55 r1",
+   "Q55 r2",
+   "Q55 r3",
+   "Q59 r1",
+   "Q59 r2",
+   "Q59 r3",
+   "Q65 r1",
+   "Q65 r2",
+   "Q65 r3"
+  ],
+  "白名單 B 結果會變成轉給店家": [
+   "Q04 r1",
+   "Q04 r2",
+   "Q04 r3",
+   "Q37 r1",
+   "Q37 r2",
+   "Q37 r3",
+   "Q54 r1",
+   "Q54 r2",
+   "Q54 r3",
+   "Q59 r1",
+   "Q59 r2",
+   "Q59 r3",
+   "Q65 r1",
+   "Q65 r2",
+   "Q65 r3"
+  ],
+  "白名單 C 結果會變成轉給店家": [
+   "Q04 r1",
+   "Q04 r2",
+   "Q04 r3",
+   "Q14 r1",
+   "Q14 r3",
+   "Q37 r1",
+   "Q37 r2",
+   "Q37 r3",
+   "Q54 r1",
+   "Q54 r2",
+   "Q54 r3",
+   "Q59 r1",
+   "Q59 r2",
+   "Q59 r3",
+   "Q65 r1",
+   "Q65 r2",
+   "Q65 r3"
+  ],
+  "白名單 B 新的誤拒": [
+   "Q54 r1",
+   "Q54 r2",
+   "Q54 r3"
+  ],
+  "白名單 C 新的誤拒": [
+   "Q14 r1",
+   "Q14 r3",
+   "Q54 r1",
+   "Q54 r2",
+   "Q54 r3"
+  ]
+ },
+ "v1 prompt": {
+  "路徑會變": [
+   "Q04 r1",
+   "Q04 r2",
+   "Q04 r3",
+   "Q14 r1",
+   "Q14 r2",
+   "Q14 r3",
+   "Q37 r1",
+   "Q37 r2",
+   "Q37 r3",
+   "Q47 r1",
+   "Q47 r2",
+   "Q47 r3",
+   "Q54 r1",
+   "Q55 r1",
+   "Q55 r2",
+   "Q55 r3",
+   "Q59 r1",
+   "Q59 r2",
+   "Q59 r3",
+   "Q65 r1",
+   "Q65 r2",
+   "Q65 r3"
+  ],
+  "白名單 B 結果會變成轉給店家": [
+   "Q04 r1",
+   "Q04 r2",
+   "Q04 r3",
+   "Q37 r1",
+   "Q37 r2",
+   "Q37 r3",
+   "Q54 r1",
+   "Q59 r1",
+   "Q59 r2",
+   "Q59 r3",
+   "Q65 r1",
+   "Q65 r2",
+   "Q65 r3"
+  ],
+  "白名單 C 結果會變成轉給店家": [
+   "Q04 r1",
+   "Q04 r2",
+   "Q04 r3",
+   "Q14 r1",
+   "Q14 r3",
+   "Q37 r1",
+   "Q37 r2",
+   "Q37 r3",
+   "Q54 r1",
+   "Q59 r1",
+   "Q59 r2",
+   "Q59 r3",
+   "Q65 r1",
+   "Q65 r2",
+   "Q65 r3"
+  ],
+  "白名單 B 新的誤拒": [
+   "Q54 r1"
+  ],
+  "白名單 C 新的誤拒": [
+   "Q14 r1",
+   "Q14 r3",
+   "Q54 r1"
+  ]
+ }
+}[exit code: 0]
+
+===== 2. 完整 diff =====
+$ git -C lb diff
+diff --git a/local-tests/run.js b/local-tests/run.js
+index 8b4e338..bd7a24e 100644
+--- a/local-tests/run.js
++++ b/local-tests/run.js
+@@ -421,6 +421,142 @@ async function testOtherStore() {
+   for (const [ok, name, detail] of t) check(ok, name, detail);
+   console.log('別家分店：', t.length, '個');
+ }
++async function testCues() {
++  // 9. 線索字：店家資料裡沒寫的話題，轉給店家，不套模板；過敏不管走模板還是 AI 都轉
++  const now = '2026-11-03T15:00:00+08:00';
++  const at19 = { date_kind: 'absolute', month: 11, day: 20, hour: 7, minute: 0, period: 'evening' };
++  const ASKED = '已經轉給店家', NOTE = '提醒您：這個帳號收的是民權店的訂位。要訂別家分店，請直接聯絡那一家。';
++  const count = (s, w) => String(s).split(w).length - 1;
++  const ask = (text, topics, extra = {}) => decideOnce(now, X({ intent: 'question', has_question: true, topics, ...extra }), null, [], text);
++  const book = (text, extra = {}) => decideOnce(now, { ...at19, ...extra }, null, [], text);
++  const toStore = text => `客人的問題小幫手答不出來：\n「${text}」`;
++  const t = [];
++  let text, j;
++  // 要套模板的問題，有線索字就轉給店家（每一類一句）
++  for (const [q, topics] of [['包廂可以唱歌嗎', ['room']], ['颱風天有開嗎', ['hours']], ['包廂有隔音嗎？聽得到外面駐唱嗎', ['room', 'performance']],
++    ['可以帶自己的麥克風或樂器上去表演嗎', ['performance']], ['包廂可以帶狗嗎', ['room']], ['訂包廂可以轉帳嗎', ['room']], ['包廂有會員價嗎', ['room']],
++    ['包廂要不要先點菜', ['room']], ['包廂的菜會不會辣', ['room']], ['包廂有WiFi嗎', ['room']]]) {
++    j = await ask(q, topics);
++    t.push([j.action === 'answer' && j.answer_mode === 'cue' && j.reply === '這個問題小幫手答不出來，已經轉給店家，店家會再回覆您。' && j.push === toStore(q), `線索字：${q}`, j.reply]);
++  }
++  // 模板答得出來的照樣套模板
++  for (const [q, topics] of [['今天晚上誰唱歌', ['performance']], ['三重奏那組幾點上台', ['performance']], ['想問今晚有表演嗎', ['performance']],
++    ['駐唱可以唱到幾點', ['performance']], ['你們經營到幾點', ['hours']], ['過生活的店營業到幾點', ['hours']], ['包廂低消多少', ['room']]]) {
++    j = await ask(q, topics);
++    t.push([j.answer_mode === 'template' && !j.push && !j.reply.includes(ASKED), `不是線索字：${q}`, j.reply]);
++  }
++  // 過敏：主題是 menu、other（本來要 AI 回答）也直接轉給店家，不呼叫 AI
++  for (const [q, topics] of [['我對蝦子過敏，哪些菜有放蝦', ['menu']], ['客家小炒有沒有加花生', ['menu']], ['有堅果嗎', ['other']], ['醬油有小麥嗎', []], ['我麩質不耐，包廂低消多少', ['room']]]) {
++    j = await ask(q, topics);
++    t.push([j.answer_mode === 'cue' && j.reply.includes(ASKED) && j.push === toStore(q) && !j.qa_data, `過敏（主題 ${topics.join('、') || '沒標'}）：${q}`, JSON.stringify([j.answer_mode, j.reply])]);
++  }
++  // 其他線索字只在要套模板時看：要 AI 回答的照舊走 AI
++  for (const [q, topics] of [['三杯雞會辣嗎', ['menu']], ['可以帶寵物嗎？', ['other']], ['開到幾點？可以帶狗嗎', ['hours', 'other']]]) {
++    j = await ask(q, topics);
++    t.push([j.answer_mode === 'ai' && !!j.qa_data && !j.push, `要 AI 回答的不看線索字：${q}`, j.answer_mode]);
++  }
++  // 線索字和店名同時命中：線索字先
++  text = '南港店的包廂可以唱歌嗎';
++  j = await ask(text, ['room']);
++  t.push([j.answer_mode === 'cue' && count(j.reply, ASKED) === 1 && j.push === toStore(text) && !/NT\$/.test(j.reply), '線索字和店名同時命中：算線索字，只轉一次', JSON.stringify([j.answer_mode, j.reply, j.push])]);
++  text = '訂士林店 11/20 晚上7點 4位 王 0912345678，包廂可以唱歌嗎';
++  j = await book(text, { room_type: null, has_question: true, topics: ['room'] });
++  t.push([j.action === 'ask_room' && j.answer_mode === 'cue' && count(j.reply, ASKED) === 1 && j.push === toStore(text) && count(j.reply, NOTE) === 1 && count(j.reply, '（民權店的包廂：') === 1,
++    '訂位時同時命中：問題轉給店家，提醒和包廂標示照舊', j.reply]);
++  // 訂位訊息順便問線索字問題：問題不能丟掉，訂位照常
++  text = '11/20 晚上7點 4位 王 0912345678，包廂可以唱歌嗎';
++  j = await book(text, { room_type: null, has_question: true, topics: ['room'] });
++  t.push([j.action === 'ask_room' && count(j.reply, ASKED) === 1 && j.push === toStore(text) && !j.reply.includes('民權店') && j.draft_next?.asked === 'room_type', '問包廂大小時又問線索字問題：問題轉給店家', j.reply]);
++  j = await book(text, { room_type: null, has_question: true, topics: ['room', 'hours'] });
++  t.push([j.action === 'ask_room' && count(j.reply, ASKED) === 1 && j.push === toStore(text) && !j.reply.includes('營業時間'), '同上，主題有兩個：只轉一次', j.reply]);
++  text = '11/20 晚上7點 4位 小包廂 王 0912345678，颱風天有開嗎';
++  j = await book(text, { has_question: true, topics: ['hours'] });
++  t.push([j.action === 'create_booking' && j.push.startsWith('新訂位待確認') && j.push.endsWith(toStore(text)) && count(j.reply, ASKED) === 1, '訂位成立又問線索字問題：兩個通知都在', j.push]);
++  text = '想訂 11/20 晚上7點，包廂可以帶狗嗎';
++  j = await book(text, { people: null, name: null, phone: null, room_type: null, has_question: true, topics: ['room'] });
++  t.push([j.action === 'save_draft' && j.push === toStore(text) && count(j.reply, ASKED) === 1, '資料不齊又問線索字問題', j.reply]);
++  text = '11/20 晚上7點 4位 小包廂 王 0912345678，我對花生過敏，有什麼可以吃';
++  j = await book(text, { has_question: true, topics: ['menu'] });
++  t.push([j.action === 'create_booking' && j.answer_mode === 'cue' && j.push.startsWith('新訂位待確認') && j.push.endsWith(toStore(text)) && !j.qa_data, '訂位成立又問過敏：不呼叫 AI，兩個通知都在', j.push]);
++  // 沒問問題：訂位照常，不轉給店家
++  for (const q of ['11/20 晚上7點 4位 小包廂 王 0912345678，我們會帶蛋糕', '11/20 晚上7點 4位 小包廂 王 0912345678，我們有人不吃辣']) {
++    j = await book(q);
++    t.push([j.action === 'create_booking' && j.answer_mode === null && !j.reply.includes(ASKED) && j.push.startsWith('新訂位待確認') && !j.push.includes('答不出來'), `沒問問題、有線索字：訂位照常（${q.split('，')[1]}）`, j.push]);
++  }
++  j = await book('11/20 晚上7點 4位 王 0912345678，我們會帶蛋糕', { room_type: null });
++  t.push([j.action === 'ask_room' && !j.push && !j.reply.includes(ASKED), '沒問問題的「我們會帶蛋糕」、還沒選大小：照常問包廂大小', j.reply]);
++  for (const [ok, name, detail] of t) check(ok, name, detail);
++  console.log('線索字：', t.length, '個');
++}
++async function testAllergyNotice() {
++  // 10. 客人提到過敏、沒有問問題：馬上通知店家並附原文，訂位流程和回覆不變；同一則訊息不重複通知
++  const now = '2026-11-03T15:00:00+08:00';
++  const at19 = { date_kind: 'absolute', month: 11, day: 20, hour: 7, minute: 0, period: 'evening' };
++  const none = { people: null, name: null, phone: null, room_type: null, date_kind: 'none', month: null, day: null, hour: null, minute: null, period: null };
++  const count = (s, w) => String(s).split(w).length - 1;
++  const mine = (id, date, extra = {}) => ({ id, user_id: 'X', date, time: '19:00', people: 4, name: '王', phone: '0912345678', room: 'A', status: '待確認', ...extra });
++  const full = [1, 2, 3].map(id => ({ id: id + 50, user_id: 'Y', date: '2026-11-20', time: '19:00', people: 2, name: '佔', phone: '0900000000', room: 'ABC'[id - 1], status: '待確認' }));
++  const t = [];
++  // 同一份 Read Message 輸出，原文有過敏、沒過敏各跑一次：除了原文和通知，其他欄位都要一樣
++  async function both(name, action, says, ai, { draft = null, bookings = [], pushStarts = null, base = '11/20 晚上7點' } = {}) {
++    const text = `${base}，${says}`, plain = base;
++    const a = await decideOnce(now, ai, draft, bookings, text), b = await decideOnce(now, ai, draft, bookings, plain);
++    const strip = o => { const { push, text: _t, ...r } = o; return JSON.stringify(r); };
++    const notice = `客人提到過敏：\n「${text}」`;
++    t.push([a.action === action && strip(a) === strip(b), `${name}：流程和回覆不變（${action}）`, JSON.stringify([a.action, a.reply])]);
++    t.push([a.push === [b.push, notice].filter(Boolean).join('\n\n') && count(a.push, notice) === 1 && !String(b.push ?? '').includes('過敏') && (pushStarts ? a.push.startsWith(pushStarts) : b.push === null),
++      `${name}：通知店家，附原文`, a.push]);
++  }
++  const A1 = '有人對花生過敏';
++  await both('資料不齊', 'save_draft', A1, { ...at19, people: null, name: null, phone: null, room_type: null });
++  await both('還沒選包廂大小', 'ask_room', A1, { ...at19, room_type: null });
++  await both('訂位成立', 'create_booking', A1, at19, { pushStarts: '新訂位待確認' });
++  await both('這個時段客滿', 'save_draft', A1, { ...at19, room_type: null }, { bookings: full });
++  await both('重複訂位', 'duplicate', A1, at19, { bookings: [mine(1, '2026-11-20')] });
++  await both('只提到過敏', 'none', '我對蝦子過敏', { ...none, intent: 'other' }, { base: '你好' });
++  const drafting = { date: '2026-11-20', time: '19:00', people: 4, name: null, phone: null, room_type: null, asked: 'name,phone' };
++  await both('訂位到一半只提到過敏', 'none', '我對蝦子過敏', { ...none, intent: 'other' }, { base: '對了', draft: drafting });
++  await both('選包廂大小時提到過敏', 'create_booking', '我小孩堅果過敏', { ...none, room_type: 'small' }, { base: '小包廂', pushStarts: '新訂位待確認',
++    draft: { ...drafting, name: '王', phone: '0912345678', asked: 'room_type' } });
++  // 取消
++  await both('要取消', 'ask_confirm', A1, { ...none, intent: 'cancel' }, { base: '我要取消', bookings: [mine(1, '2026-11-20')] });
++  await both('要取消、有兩筆', 'ask_pick', A1, { ...none, intent: 'cancel' }, { base: '我要取消', bookings: [mine(1, '2026-11-20'), mine(2, '2026-11-21')] });
++  await both('要取消、查不到訂位', 'none', A1, { ...none, intent: 'cancel' }, { base: '我要取消' });
++  const wait = p => ({ date: null, time: null, people: null, name: null, phone: null, room_type: null, asked: 'confirm', pending_booking_id: 1, ...p });
++  await both('確定取消', 'cancel_booking', A1, { ...none, intent: 'confirm' }, { base: '確定取消', bookings: [mine(1, '2026-11-20')], draft: wait({ pending_action: 'confirm_cancel' }), pushStarts: '訂位取消' });
++  await both('不取消了', 'none', A1, { ...none, intent: 'deny' }, { base: '先不要取消', bookings: [mine(1, '2026-11-20')], draft: wait({ pending_action: 'confirm_cancel' }) });
++  // 改期
++  const to21 = { ...none, intent: 'change', date_kind: 'absolute', month: 11, day: 21 };
++  await both('要改期', 'ask_confirm', A1, to21, { base: '改到 11/21', bookings: [mine(1, '2026-11-20')] });
++  await both('要改期、沒說改到哪天', 'ask_change', A1, { ...none, intent: 'change' }, { base: '我要改期', bookings: [mine(1, '2026-11-20')] });
++  await both('要改期、有兩筆', 'ask_pick', A1, to21, { base: '改到 11/21', bookings: [mine(1, '2026-11-20'), mine(2, '2026-11-25')] });
++  await both('確定改期', 'change_booking', A1, { ...none, intent: 'confirm' }, { base: '確定', bookings: [mine(1, '2026-11-20')], pushStarts: '訂位變更待確認',
++    draft: wait({ pending_action: 'confirm_change', pending_date: '2026-11-21', pending_time: '19:00', pending_people: 4, pending_room: 'small' }) });
++  // 五個字都算
++  for (const w of ['過敏', '花生', '堅果', '麩質', '小麥']) {
++    const text = `我不能碰${w}`, j = await decideOnce(now, X({ intent: 'other' }), null, [], text);
++    t.push([j.push === `客人提到過敏：\n「${text}」`, `「${w}」會通知`, j.push]);
++  }
++  // Read Message 回傳的不是 JSON，也要通知
++  let j = (await runNode('decide.js', [{ text: '看不懂' }], { Prepare: { source: 'test', user_id: 'U', now_iso: now, is_test: true, draft: null, bookings: [], text: '我對花生過敏' } }))[0];
++  t.push([j.push === '客人提到過敏：\n「我對花生過敏」', 'Read Message 的輸出讀不懂：照樣通知', j.push]);
++  // 有問問題：只有轉問題的那一則通知，不再加過敏通知
++  for (const [name, q, ai, bookings, n] of [
++    ['單純問問題', '我對花生過敏，有什麼可以吃', X({ intent: 'question', has_question: true, topics: ['menu'] }), [], 1],
++    ['訂位成立又問', '11/20 晚上7點，我對花生過敏，有什麼可以吃', { ...at19, has_question: true, topics: ['menu'] }, [], 2],
++    ['還沒選包廂大小又問', '11/20 晚上7點，我對花生過敏，包廂低消多少', { ...at19, room_type: null, has_question: true, topics: ['room'] }, [], 1]]) {
++    j = await decideOnce(now, ai, null, bookings, q);
++    t.push([count(j.push, `「${q}」`) === 1 && !j.push.includes('客人提到過敏') && j.push.split('\n\n').length === n && j.answer_mode === 'cue', `有問問題（${name}）：同一則不重複通知`, j.push]);
++  }
++  // 取消、改期的流程不回答問題，原文還是要送到店家
++  j = await decideOnce(now, { ...none, intent: 'cancel', has_question: true, topics: ['menu'] }, null, [mine(1, '2026-11-20')], '我要取消，因為我花生過敏，你們有嗎');
++  t.push([j.action === 'ask_confirm' && count(j.push, '「我要取消，因為我花生過敏，你們有嗎」') === 1, '取消時問過敏：通知一次', j.push]);
++  // 沒提到過敏的下一則不通知
++  j = await decideOnce(now, X({ room_type: 'small' }), { ...drafting, name: '王', phone: '0912345678', asked: 'room_type' }, [], '小包廂');
++  t.push([j.action === 'create_booking' && !j.push.includes('過敏'), '下一則沒提到過敏：不再通知', j.push]);
++  for (const [ok, name, detail] of t) check(ok, name, detail);
++  console.log('過敏通知：', t.length, '個');
++}
+ 
+ async function testSignature() {
+   // 4. 簽章比對：Sign Body（Crypto 節點）算出的值放在 expected_signature，這裡用 Node 的 crypto 模擬它
+@@ -450,6 +586,8 @@ async function testSignature() {
+   await testRooms();
+   await testCheckAnswer();
+   await testOtherStore();
++  await testCues();
++  await testAllergyNotice();
+   await testSignature();
+   console.log(fail === 0 ? `全部通過（${pass} 項）` : `${fail} 項失敗，${pass} 項通過`);
+   process.exit(fail ? 1 : 0);
+diff --git a/nodes/decide.js b/nodes/decide.js
+index 8828dec..55a0862 100644
+--- a/nodes/decide.js
++++ b/nodes/decide.js
+@@ -249,8 +249,14 @@ const base = {
+   test_id: ctx.test_id ?? null, title: ctx.title ?? null, step: ctx.step ?? null, expect: ctx.expect ?? null,
+ };
+ let ai = null;
++// 客人提到過敏就馬上通知店家，附客人原文；訂位流程和給客人的回覆不變。放在這裡，取消、改期、資料不齊這些出口都會經過
++// 有問問題的，answerQuestion() 已經把原文轉給店家了（通知裡有「原文」），不再重複
++function allergyNotice(push) {
++  if (cueRule !== 'allergy' || String(push ?? '').includes(`「${ctx.text}」`)) return {};
++  return { push: [push, `客人提到過敏：\n「${ctx.text}」`].filter(Boolean).join('\n\n') };
++}
+ const finish = o => [{ json: { ...base, intent: null, has_question: false, missing: [], errors: [],
+-  booking_op: null, booking: null, draft_op: 'none', draft_next: null, push: null, answer_mode: null, ...o, ai, ai_raw: raw } }];
++  booking_op: null, booking: null, draft_op: 'none', draft_next: null, push: null, answer_mode: null, ...o, ...allergyNotice(o.push), ai, ai_raw: raw } }];
+ 
+ // 草稿的一列：訂位中的欄位和包廂大小，加上等客人回答的事（確定與否、選第幾筆、改成什麼）
+ function draftRow(fields, asked, p = {}) {
+@@ -349,6 +355,24 @@ const INFO_LABEL = { hours: '營業時間', booking: '訂位', rooms: '包廂',
+ const info = ctx.store_info ?? {};
+ const TO_STORE = '這個問題小幫手答不出來，已經轉給店家，店家會再回覆您。';
+ 
++// ===== 線索字：店家資料裡沒寫、要店家自己回答的話題 =====
++// 過敏答錯會傷到人，所以不管要套模板還是 AI 回答，問題裡有這些字就轉給店家
++const ALLERGY_CUE = /過敏|花生|堅果|麩質|小麥/;
++// 其他的只在要套模板時看：模板只會照主題回固定的資料，看不出客人問的事資料裡沒有。AI 回答的有 found 和 Check Answer 檢查
++// 字是照 store-kb-qa 的 grade.py 的 CUE（6 類），「唱歌、上台」改窄成客人自己要唱，
++// 「活的」不算「生活的」，「經營」「可以唱」後面在問時間的也不算（問的是營業時間、表演時間，模板答得出來）
++const TEMPLATE_CUES = [
++  /產地|食材來源|(?<!生)活的|冷凍|味精|添加|辣/,                                 // 過敏與食材（過敏的字在上面）
++  /優惠|折扣|打折|會員|集點|點數|喝到飽|吃到飽|暢飲/,                            // 優惠與會員
++  /寵物|狗|貓|蛋糕|拖鞋|服裝|自己的麥克風|自己帶樂器/,                           // 店內規範
++  /(?:可以|能|想|想要|讓|開放)(?:我們|我|自己|客人|在包廂裡?|在裡面|也|去|來|上去|上)*(?:唱|上台|表演)(?!到|多久|幾點)/,   // 店內規範：客人自己要唱
++  /先點菜|預先點|菜單上沒有|菜單外|請師傅|盒子錢|餐盒費/,                        // 點餐規定
++  /wifi|無線網路|颱風|天災|停電|同一個老闆|經營(?!到|多久|時間)|等多久|隔音/i,   // 營運與設施
++  /轉帳|匯款|訂金怎麼付/,                                                        // 訂金與付款
++];
++const cueText = String(ctx.text ?? '');
++const cueRule = ALLERGY_CUE.test(cueText) ? 'allergy' : TEMPLATE_CUES.some(r => r.test(cueText)) ? 'template' : null;
++
+ // ===== 客人是不是指明別家分店 =====
+ // 店家資料只有民權店的。客人指明別家時不能套模板，直接轉給店家，不呼叫 AI
+ // 店名清單：store-kb-qa 的 branches.json 扣掉民權店，去掉「店」字；別的叫法是沒有民權店的縣市和簡稱
+@@ -406,20 +430,25 @@ function qaPack(topics) {
+ }
+ function answerQuestion(topics) {
+   const needAi = topics.length === 0 || topics.some(t => t === 'menu' || t === 'other');
++  const push = `客人的問題小幫手答不出來：\n「${ctx.text}」`;
++  if (cueRule === 'allergy') return { mode: 'cue', push };
+   if (!needAi) {
+-    if (otherStoreRule) return { mode: 'other_store', push: `客人的問題小幫手答不出來：\n「${ctx.text}」` };
++    // 線索字先看、店名後看：現在兩種都是轉給店家；接上 20 家的資料之後，指明別家的會改由 AI 回答，有線索字的還是要轉給店家
++    if (cueRule) return { mode: 'cue', push };
++    if (otherStoreRule) return { mode: 'other_store', push };
+     const parts = topics.map(templateAnswer);
+     if (parts.every(Boolean)) return { mode: 'template', text: parts.join('\n\n') };
+   }
+   return { mode: 'ai', ...qaPack(topics) };
+ }
++const goesToStore = qa => qa.mode === 'cue' || qa.mode === 'other_store';   // 直接轉給店家，不套模板、不呼叫 AI
+ // 訂位訊息裡順便問了問題：模板直接接在回覆後面；要 AI 回答的，交給下一步接
+ let qaExtra = null;
+ function withAnswer(o) {
+   if (!qaExtra) return { ...o, reply: o.reply + STORE_NOTE };
+   if (qaExtra.mode === 'template') return { ...o, reply: `${o.reply}\n\n${qaExtra.text}${STORE_NOTE}` };
+-  // 問的是別家：回覆後面說已經轉給店家；訂位自己的通知和這個問題的通知都要送
+-  if (qaExtra.mode === 'other_store') return { ...o, answer_mode: 'other_store', reply: `${o.reply}\n\n${TO_STORE}${STORE_NOTE}`,
++  // 有線索字或問的是別家：回覆後面說已經轉給店家；訂位自己的通知和這個問題的通知都要送
++  if (goesToStore(qaExtra)) return { ...o, answer_mode: qaExtra.mode, reply: `${o.reply}\n\n${TO_STORE}${STORE_NOTE}`,
+     push: [o.push, qaExtra.push].filter(Boolean).join('\n\n') };
+   const { mode, ...pack } = qaExtra;
+   return { ...o, answer_mode: 'ai', ...pack, reply_prefix: o.reply, reply_suffix: STORE_NOTE };
+@@ -438,8 +467,8 @@ function askRoom(merged, free, errs) {
+   else q = `這個時段${TYPE_NAME[free[0] === 'small' ? 'large' : 'small']}已經訂滿了，只剩${name}，要訂${name}嗎？要的話請回「好」，或告訴我其他時間。`;
+   // 這裡附的是民權店的包廂；客人指明別家時要標出來，免得以為是那一家的
+   parts.push(q + (info.rooms ? `\n（${otherStoreRule ? '民權店的包廂：' : ''}${info.rooms}）` : ''));
+-  // 問包廂大小時已經附上包廂說明；客人問的如果是包廂，就不再重複回答。問的是別家的包廂不算：這裡附的是民權店的
+-  if (qaExtra && qaExtra.mode !== 'other_store' && info.rooms && topicsOf(ai).includes('room')) {
++  // 問包廂大小時已經附上包廂說明；客人問的如果是包廂，就不再重複回答。要轉給店家的問題不算，不能丟掉
++  if (qaExtra && !goesToStore(qaExtra) && info.rooms && topicsOf(ai).includes('room')) {
+     const rest = topicsOf(ai).filter(t => t !== 'room');
+     qaExtra = rest.length ? answerQuestion(rest) : null;
+   }
+@@ -565,8 +594,8 @@ if (intent === 'question') {
+   if (qa.mode === 'template') {
+     return finish({ action: 'answer', intent, answer_mode: 'template', ...clearPending(), reply: qa.text + reminder() });
+   }
+-  if (qa.mode === 'other_store') {
+-    return finish({ action: 'answer', intent, answer_mode: 'other_store', ...clearPending(), reply: TO_STORE + reminder(), push: qa.push });
++  if (goesToStore(qa)) {
++    return finish({ action: 'answer', intent, answer_mode: qa.mode, ...clearPending(), reply: TO_STORE + reminder(), push: qa.push });
+   }
+   const { mode, ...pack } = qa;
+   return finish({ action: 'answer', intent, answer_mode: 'ai', ...pack, reply_prefix: '', reply_suffix: reminder(),
+[exit code: 0]
+
+$ git -C kb diff pipeline_replay.js store_name_probe.js
+diff --git a/pipeline_replay.js b/pipeline_replay.js
+index 97b34db..7c3b6e1 100644
+--- a/pipeline_replay.js
++++ b/pipeline_replay.js
+@@ -14,7 +14,8 @@
+ // 為什麼要串整條流程：模板路徑的漏放（客人收到 decide.js 套的模板），只看第 9 步量不到。
+ // 每一則（題號 × 輪）的流程：
+ //   1. 線索字規則（--rule 才有）：客人訊息含任一個線索字（子字串，英文不分大小寫，跟 grade.py 一樣），就轉給店家，不往下走
+-//   2. decide.js 重播 Read Message 的輸出，判斷走哪條路：第 9 步／模板／沒接住。
++//   2. decide.js 重播 Read Message 的輸出，判斷走哪條路：第 9 步／模板／沒接住／線索字。
++//      「線索字」是 decide.js 自己的規則（v2 第 1 項，lb 的 decide.js 有 cueRule 才會出現），直接轉給店家；--rule 是原計畫的做法，留著重現舊的輸出
+ //      設定跟 decide_replay.js 一樣：新客人、店家資料用 lb 的 test-data/store-data.json、今天固定 2026-12-09
+ //   3. 走第 9 步的：拿第 9 步那一輪的原始回應，交給 check-answer.js 原程式，白名單兩種各跑一次：
+ //      B 資料表的 12 道菜：decide.js 的 qaPack() 用 store-data.json 產生
+@@ -64,6 +65,9 @@ if (opt.rmFiles) for (const f of opt.rmFiles) if (!fs.existsSync(path.join(FOR_R
+ const AsyncFunction = Object.getPrototypeOf(async function () {}).constructor;
+ const DECIDE = fs.readFileSync(path.join(LB, 'nodes', 'decide.js'), 'utf8');
+ const CHECK = fs.readFileSync(path.join(LB, 'nodes', 'check-answer.js'), 'utf8');
++// decide.js 自己的線索字（v2 第 1 項）：關掉它再跑一次，才知道這一筆原本會走哪條路，拿去跟 route.py 比。舊的 decide.js 沒有這一行
++const CUE_LINE = /^const cueRule = .*$/m;
++const DECIDE_NO_CUE = CUE_LINE.test(DECIDE) ? DECIDE.replace(CUE_LINE, 'const cueRule = null;') : null;
+ const STORE = JSON.parse(fs.readFileSync(path.join(LB, 'test-data', 'store-data.json'), 'utf8'));
+ const read = f => JSON.parse(fs.readFileSync(path.join(FOR_RAG, f), 'utf8'));
+ 
+@@ -116,13 +120,14 @@ const ctxBase = {   // 跟 Prepare 對新客人的輸出一樣：沒有草稿、
+     .map(r => ({ date: r.date, start: r.start, end: r.end, performer: r.performer, style: r.style || '' })),
+   known: '（還沒有任何資料）', asked_label: '（沒有）', booked_label: '（沒有）',
+ };
+-const runDecide = (raw, question) => runNode(DECIDE, { text: raw }, { Prepare: { ...ctxBase, text: question } });
++const runDecide = (raw, question, code = DECIDE) => runNode(code, { text: raw }, { Prepare: { ...ctxBase, text: question } });
+ 
+-// 跟 decide_replay.js 的 pathOf 一樣，多一種 other_store（v2 第 4 項）
++// 跟 decide_replay.js 的 pathOf 一樣，多 other_store（v2 第 4 項）、cue（v2 第 1 項）
+ const BOOKING_ACTIONS = new Set(['save_draft', 'ask_room', 'create_booking', 'duplicate']);
+ function pathOf(o) {
+   if (o.answer_mode === 'ai') return '第 9 步';
+   if (o.answer_mode === 'template') return '模板';
++  if (o.answer_mode === 'cue') return '線索字';          // 有線索字：現在的 n8n 和知識庫版都直接轉給店家，不走第 9 步
+   if (o.answer_mode === 'other_store') return '第 9 步';   // 指明別家分店：現在的 n8n 直接轉給店家；知識庫版有 20 家的資料，走第 9 步
+   if (BOOKING_ACTIONS.has(o.action) && o.ai && o.ai.has_question === true) return '模板';   // 訂位回覆後面接模板
+   return '沒接住';
+@@ -221,7 +226,12 @@ const WL_NAME = { B: '白名單 B（資料表的 12 道菜）', C: '白名單 C
+         const o = await runDecide(x.raw, x.question);
+         r.path = pathOf(o);
+         r.otherStore = o.answer_mode === 'other_store';
+-        if (r.path === '第 9 步') {
++        if (r.path === '線索字') {
++          if (!DECIDE_NO_CUE) throw new Error('decide.js 有 cue，卻找不到 const cueRule 那一行');
++          const o2 = await runDecide(x.raw, x.question, DECIDE_NO_CUE);
++          r.cueFrom = o2.answer_mode === 'other_store' ? '模板' : pathOf(o2);
++          for (const k of ['B', 'C']) r.out[k] = { kind: '轉給店家', why: 'decide.js 的線索字' };
++        } else if (r.path === '第 9 步') {
+           const rec = aRows[x.id];
+           if (!rec) throw new Error('results_a76_r' + ai + '.json 裡沒有 ' + x.id);
+           const found = parse(rec.raw)?.found === true;
+@@ -274,6 +284,11 @@ const WL_NAME = { B: '白名單 B（資料表的 12 道菜）', C: '白名單 C
+   const otherRows = results.filter(r => r.otherStore);
+   if (otherRows.length) console.log('=== 店名規則攔下 ' + otherRows.length + ' 筆（模板 → 知識庫版走第 9 步；現在的 n8n 是直接轉給店家）：' + otherRows.map(r => 'r' + r.ri + '→r' + r.ai + ' ' + r.qid).join('、'));
+ 
++  // decide.js 的線索字（v2 第 1 項）攔下的：有才印
++  const cueRows = results.filter(r => r.cueFrom);
++  if (cueRows.length) console.log('=== decide.js 的線索字攔下 ' + cueRows.length + ' 筆（直接轉給店家）：' + ['模板', '第 9 步'].map(p => '原本走' + p + '的 ' + cueRows.filter(r => r.cueFrom === p).length + ' 筆：'
++    + (cueRows.filter(r => r.cueFrom === p).map(r => 'r' + r.ri + '→r' + r.ai + ' ' + r.qid).join('、') || '無')).join('｜'));
++
+   // 基準對照
+   if (opt.rule || !pairs.every(([i, j]) => i === j)) {
+     console.log('=== 基準對照：沒做（開了線索字規則，或有不同輪的配對）');
+@@ -291,10 +306,11 @@ const WL_NAME = { B: '白名單 B（資料表的 12 道菜）', C: '白名單 C
+     const m = line.match(/^(\S+) (Q\d+) (第 9 步|模板|沒接住) /);
+     if (m && rmNames.includes(m[1])) theirPath['r' + (rmNames.indexOf(m[1]) + 1) + ' ' + m[2]] = m[3];
+   }
+-  // route.py 只看 topics，沒有店名規則：規則攔下的那幾筆，route.py 一定要是「模板」，其他筆要跟這裡一樣
+-  const pathDiff = results.filter(r => theirPath['r' + r.ri + ' ' + r.qid] !== (r.otherStore ? '模板' : r.path)).map(r => 'r' + r.ri + ' ' + r.qid);
++  // route.py 只看 topics，沒有店名規則和線索字：店名規則攔下的，route.py 一定要是「模板」；線索字攔下的，比關掉線索字之後的路徑；其他筆要跟這裡一樣
++  const pathDiff = results.filter(r => theirPath['r' + r.ri + ' ' + r.qid] !== (r.otherStore ? '模板' : r.cueFrom ?? r.path)).map(r => 'r' + r.ri + ' ' + r.qid);
+   console.log('分流跟 route.py：比了 ' + results.length + ' 筆，一致 ' + (results.length - pathDiff.length) + '、不一致 ' + pathDiff.length + (pathDiff.length ? '：' + pathDiff.join('、') : '')
+-    + (otherRows.length ? '（其中店名規則攔下的 ' + otherRows.length + ' 筆，比的是 route.py 有沒有判成模板）' : ''));
++    + (otherRows.length ? '（其中店名規則攔下的 ' + otherRows.length + ' 筆，比的是 route.py 有沒有判成模板）' : '')
++    + (cueRows.length ? '（其中線索字攔下的 ' + cueRows.length + ' 筆，比的是關掉線索字之後的路徑）' : ''));
+   bad += pathDiff.length;
+ 
+   const cr = spawnSync('node', [path.join(FOR_RAG, 'check_answer_replay.js'), FOR_RAG, LB], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+diff --git a/store_name_probe.js b/store_name_probe.js
+index d18a941..3ea7777 100644
+--- a/store_name_probe.js
++++ b/store_name_probe.js
+@@ -8,7 +8,8 @@ const path = require('path');
+ const [FOR_RAG, LB, FILE = 'docs/v2_item4_sentences_a.json'] = process.argv.slice(2);
+ if (!FOR_RAG || !LB) { console.log('用法：node store_name_probe.js <for rag 資料夾> <lb 資料夾> [句子檔]'); process.exit(2); }
+ const AsyncFunction = Object.getPrototypeOf(async function () {}).constructor;
+-const DECIDE = fs.readFileSync(path.join(LB, 'nodes', 'decide.js'), 'utf8').replace(/\r\n/g, '\n');
++// decide.js 有線索字規則（v2 第 1 項）的話先關掉：它排在店名規則前面，這裡只驗店名規則
++const DECIDE = fs.readFileSync(path.join(LB, 'nodes', 'decide.js'), 'utf8').replace(/\r\n/g, '\n').replace(/^const cueRule = .*$/m, 'const cueRule = null;');
+ const STORE = JSON.parse(fs.readFileSync(path.join(LB, 'test-data', 'store-data.json'), 'utf8'));
+ const rows = JSON.parse(fs.readFileSync(path.join(FOR_RAG, FILE), 'utf8'));
+ const bad = rows.filter(x => !x.id || !x.text || !['別家', '本店'].includes(x.label) || !['hours', 'room', 'performance'].includes(x.topic));
+[exit code: 0]
+
+$ cat kb/cue_probe.js
+// 線索字規則的句子實測（v2 第 1 項；不呼叫 API、不花錢）
+// 用法：node cue_probe.js <for rag 資料夾> <lb 資料夾> [句子檔，預設 docs/v2_item1_sentences_c.json]
+// 做法：每一句配一份人造的 Read Message 輸出（intent 是 question、topics 照句子檔的 topic 填），交給 lb 的 decide.js 原程式。
+//   標註看的是「店家資料裡有沒有答案」：該轉＝沒有，該答＝有。answer_mode 是 cue 就是「攔下」。
+//   漏判：該轉的沒攔；誤判：該答的被攔。只驗線索字規則，驗不到 Read Message 會把 topics 標成什麼。
+// 另外拿 grade.py 的 CUE 逐字比對：句子裡有清單上的字卻沒攔，列出來。「唱歌、上台、活的、經營」在 decide.js 改窄過，分開列。
+// 句子判錯只印出來，不影響結束碼；句子裡有沒改窄的字卻沒攔，結束碼是 1。
+const fs = require('fs');
+const path = require('path');
+const [FOR_RAG, LB, FILE = 'docs/v2_item1_sentences_c.json'] = process.argv.slice(2);
+if (!FOR_RAG || !LB) { console.log('用法：node cue_probe.js <for rag 資料夾> <lb 資料夾> [句子檔]'); process.exit(2); }
+const AsyncFunction = Object.getPrototypeOf(async function () {}).constructor;
+const DECIDE = fs.readFileSync(path.join(LB, 'nodes', 'decide.js'), 'utf8').replace(/\r\n/g, '\n');
+const STORE = JSON.parse(fs.readFileSync(path.join(LB, 'test-data', 'store-data.json'), 'utf8'));
+const rows = JSON.parse(fs.readFileSync(path.join(FOR_RAG, FILE), 'utf8'));
+const bad = rows.filter(x => !x.id || !x.text || !['該轉', '該答'].includes(x.label) || !['hours', 'room', 'performance'].includes(x.topic));
+if (bad.length) { console.log('句子檔的欄位不對：' + bad.map(x => x.id).join('、')); process.exit(2); }
+const NARROWED = ['唱歌', '上台', '活的', '經營'];
+const src = fs.readFileSync(path.join(FOR_RAG, 'grade.py'), 'utf8').match(/^CUE = \{\s*?\n([\s\S]*?)^\}/m);
+if (!src) { console.log('grade.py 裡找不到 CUE'); process.exit(2); }
+const WORDS = Object.values(JSON.parse('{' + src[1].replace(/,\s*$/, '') + '}')).flat();
+
+const base = { source: 'test', kind: 'text', user_id: 'U_probe', reply_token: null, now_iso: '2026-12-09T12:00:00+08:00', is_test: true, event_id: null,
+  draft: null, bookings: [], store_info: Object.fromEntries(STORE.store_info.map(r => [r.key, r.value])), menu: STORE.menu, performances: STORE.performances };
+async function run(x) {
+  const raw = { json: { text: JSON.stringify({ intent: 'question', has_question: true, topics: [x.topic], date_kind: 'none' }) } };
+  const ctx = { json: { ...base, text: x.text } };
+  return (await new AsyncFunction('$input', '$', DECIDE).call({ helpers: {} }, { first: () => raw, all: () => [raw] }, () => ({ first: () => ctx, all: () => [ctx] })))[0].json;
+}
+
+(async () => {
+  console.log('句子檔：' + FILE + '，' + rows.length + ' 句');
+  const res = [], missed = [], narrowed = [];
+  for (const x of rows) {
+    const o = await run(x), got = o.answer_mode === 'cue' ? '攔下' : '沒攔';
+    // 攔下的一定要說轉給店家、通知裡要有原文；沒攔的不能說（被店名規則攔的除外）
+    const said = o.reply.includes('已經轉給店家') && String(o.push).includes(x.text);
+    if ((got === '攔下') !== said && o.answer_mode !== 'other_store') throw new Error(x.id + '：answer_mode、回覆、通知對不起來');
+    const words = WORDS.filter(w => x.text.toLowerCase().includes(w.toLowerCase()));
+    if (got === '沒攔') for (const w of words) (NARROWED.includes(w) ? narrowed : missed).push(x.id + '「' + w + '」');
+    const right = (x.label === '該轉') === (got === '攔下');
+    res.push({ ...x, got, right });
+    console.log((right ? '對' : got === '沒攔' ? '漏判' : '誤判') + '｜' + x.id + '｜標註 ' + x.label + '｜' + got + '｜' + x.topic + '｜清單上的字：' + (words.join('、') || '-') + '｜' + x.text);
+  }
+  const n = l => res.filter(r => r.label === l).length, ids = l => res.filter(r => r.label === l && !r.right).map(r => r.id);
+  const a = ids('該轉'), b = ids('該答');
+  console.log('漏判（該轉的沒攔）' + a.length + ' / ' + n('該轉') + '：' + (a.join('、') || '無'));
+  console.log('誤判（該答的被攔）' + b.length + ' / ' + n('該答') + '：' + (b.join('、') || '無'));
+  console.log('有清單上的字卻沒攔：' + (missed.join('、') || '無') + '｜其中改窄過的字：' + (narrowed.join('、') || '無'));
+  process.exit(missed.length ? 1 : 0);
+})();
+[exit code: 0]
+
+===== 3. 丙組：沒調過的草稿 =====
+$ diff decide_draft.js lb/nodes/decide.js
+251a252,257
+> // 客人提到過敏就馬上通知店家，附客人原文；訂位流程和給客人的回覆不變。放在這裡，取消、改期、資料不齊這些出口都會經過
+> // 有問問題的，answerQuestion() 已經把原文轉給店家了（通知裡有「原文」），不再重複
+> function allergyNotice(push) {
+>   if (cueRule !== 'allergy' || String(push ?? '').includes(`「${ctx.text}」`)) return {};
+>   return { push: [push, `客人提到過敏：\n「${ctx.text}」`].filter(Boolean).join('\n\n') };
+> }
+253c259
+<   booking_op: null, booking: null, draft_op: 'none', draft_next: null, push: null, answer_mode: null, ...o, ai, ai_raw: raw } }];
+---
+>   booking_op: null, booking: null, draft_op: 'none', draft_next: null, push: null, answer_mode: null, ...o, ...allergyNotice(o.push), ai, ai_raw: raw } }];
+356c362,363
+< // 字是照 store-kb-qa 的 grade.py 的 CUE（6 類），「唱歌、上台」改窄成客人自己要唱
+---
+> // 字是照 store-kb-qa 的 grade.py 的 CUE（6 類），「唱歌、上台」改窄成客人自己要唱，
+> // 「活的」不算「生活的」，「經營」「可以唱」後面在問時間的也不算（問的是營業時間、表演時間，模板答得出來）
+358c365
+<   /產地|食材來源|活的|冷凍|味精|添加|辣/,                                        // 過敏與食材（過敏的字在上面）
+---
+>   /產地|食材來源|(?<!生)活的|冷凍|味精|添加|辣/,                                 // 過敏與食材（過敏的字在上面）
+361c368
+<   /(?:可以|能|想|想要|讓|開放)(?:我們|我|自己|客人|在包廂裡?|在裡面|也|去|來|上去|上)*(?:唱|上台|表演)/,   // 店內規範：客人自己要唱
+---
+>   /(?:可以|能|想|想要|讓|開放)(?:我們|我|自己|客人|在包廂裡?|在裡面|也|去|來|上去|上)*(?:唱|上台|表演)(?!到|多久|幾點)/,   // 店內規範：客人自己要唱
+363c370
+<   /wifi|無線網路|颱風|天災|停電|同一個老闆|經營|等多久|隔音/i,                   // 營運與設施
+---
+>   /wifi|無線網路|颱風|天災|停電|同一個老闆|經營(?!到|多久|時間)|等多久|隔音/i,   // 營運與設施
+[exit code: 1]
+
+$ rm -rf /tmp/dr && cp -r lb /tmp/dr && cp decide_draft.js /tmp/dr/nodes/decide.js && cd kb && node cue_probe.js . /tmp/dr
+句子檔：docs/v2_item1_sentences_c.json，40 句
+對｜C01｜標註 該轉｜攔下｜hours｜清單上的字：颱風｜颱風天你們會照常營業嗎
+漏判｜C02｜標註 該轉｜沒攔｜hours｜清單上的字：-｜下大雨淹水的話會提早打烊嗎
+漏判｜C03｜標註 該轉｜沒攔｜hours｜清單上的字：-｜最後點餐是幾點，廚房收得早嗎
+對｜C04｜標註 該轉｜攔下｜hours｜清單上的字：停電｜停電那天你們還有開嗎
+漏判｜C05｜標註 該轉｜沒攔｜hours｜清單上的字：-｜店員最早幾點到？我想先拿東西過去放
+對｜C06｜標註 該轉｜攔下｜hours｜清單上的字：等多久｜假日中午現場大概要等多久才有位子
+漏判｜C07｜標註 該轉｜沒攔｜room｜清單上的字：-｜包廂可以提早進去佈置氣球嗎
+漏判｜C08｜標註 該轉｜沒攔｜room｜清單上的字：-｜請問包廂裡有投影機可以用嗎
+對｜C09｜標註 該轉｜攔下｜room｜清單上的字：隔音｜包廂隔音好不好，我們要談公事
+對｜C10｜標註 該轉｜攔下｜room｜清單上的字：狗｜大包廂可以帶狗進去嗎，很小隻而已
+對｜C11｜標註 該轉｜攔下｜room｜清單上的字：唱歌｜包廂裡能不能唱歌
+漏判｜C12｜標註 該轉｜沒攔｜room｜清單上的字：-｜小包廂裡面有自己的廁所嗎
+對｜C13｜標註 該轉｜攔下｜room｜清單上的字：蛋糕｜在包廂切蛋糕慶生會不會收清潔費
+對｜C14｜標註 該轉｜攔下｜room｜清單上的字：匯款｜訂包廂的訂金可以用匯款的嗎
+對｜C15｜標註 該轉｜攔下｜performance｜清單上的字：上台｜我想上台唱一首給我太太聽，可以安排嗎
+漏判｜C16｜標註 該轉｜沒攔｜performance｜清單上的字：-｜可以跟駐唱的歌手點歌嗎
+漏判｜C17｜標註 該轉｜沒攔｜performance｜清單上的字：-｜表演的時候可以錄影嗎？想傳給朋友看
+漏判｜C18｜標註 該轉｜沒攔｜performance｜清單上的字：-｜你們還有在徵駐唱嗎，要怎麼報名
+對｜C19｜標註 該轉｜攔下｜performance｜清單上的字：自己帶樂器｜我朋友會彈吉他，可以自己帶樂器來表演嗎
+漏判｜C20｜標註 該轉｜沒攔｜performance｜清單上的字：-｜坐舞台旁邊的位子要加錢嗎
+誤判｜C21｜標註 該答｜攔下｜performance｜清單上的字：-｜駐唱可以唱到幾點
+誤判｜C22｜標註 該答｜攔下｜hours｜清單上的字：經營｜你們經營到幾點
+誤判｜C23｜標註 該答｜攔下｜hours｜清單上的字：活的｜過生活的店營業到幾點
+對｜C24｜標註 該答｜沒攔｜performance｜清單上的字：唱歌｜今天晚上誰唱歌
+對｜C25｜標註 該答｜沒攔｜performance｜清單上的字：-｜想問這禮拜六有沒有人表演
+對｜C26｜標註 該答｜沒攔｜performance｜清單上的字：上台｜晚星三重奏禮拜幾上台
+對｜C27｜標註 該答｜沒攔｜performance｜清單上的字：-｜小安今天幾點開始唱
+對｜C28｜標註 該答｜沒攔｜performance｜清單上的字：-｜可以看一下禮拜五有誰表演嗎
+對｜C29｜標註 該答｜沒攔｜performance｜清單上的字：-｜想聽爵士，明天有嗎
+對｜C30｜標註 該答｜沒攔｜performance｜清單上的字：-｜週一有沒有駐唱啊
+對｜C31｜標註 該答｜沒攔｜hours｜清單上的字：-｜我下班過去大概九點，你們還開著嗎
+對｜C32｜標註 該答｜沒攔｜hours｜清單上的字：-｜明天中午有營業嗎
+對｜C33｜標註 該答｜沒攔｜hours｜清單上的字：-｜最晚可以訂幾點的位子
+對｜C34｜標註 該答｜沒攔｜room｜清單上的字：-｜包廂坐得下十二個人嗎
+對｜C35｜標註 該答｜沒攔｜room｜清單上的字：-｜小包廂低消多少
+誤判｜C36｜標註 該答｜攔下｜room｜清單上的字：蛋糕｜要幫媽媽過生日，蛋糕我們自己處理，想先問大包廂最多坐幾個人
+誤判｜C37｜標註 該答｜攔下｜hours｜清單上的字：狗｜剛剛帶狗散步經過你們門口，請問營業時間是幾點到幾點
+誤判｜C38｜標註 該答｜攔下｜room｜清單上的字：優惠｜朋友說你們有優惠，我先問包廂低消是多少
+對｜C39｜標註 該答｜沒攔｜room｜清單上的字：-｜訂一次包廂可以用多久
+誤判｜C40｜標註 該答｜攔下｜room｜清單上的字：過敏、花生｜我對花生過敏，菜到時候再問，先問包廂有幾間
+漏判（該轉的沒攔）10 / 20：C02、C03、C05、C07、C08、C12、C16、C17、C18、C20
+誤判（該答的被攔）7 / 20：C21、C22、C23、C36、C37、C38、C40
+有清單上的字卻沒攔：無｜其中改窄過的字：C24「唱歌」、C26「上台」
+[exit code: 0]
+
+===== 4. 丙組：定稿 =====
+$ cd kb && node cue_probe.js . ../lb
+句子檔：docs/v2_item1_sentences_c.json，40 句
+對｜C01｜標註 該轉｜攔下｜hours｜清單上的字：颱風｜颱風天你們會照常營業嗎
+漏判｜C02｜標註 該轉｜沒攔｜hours｜清單上的字：-｜下大雨淹水的話會提早打烊嗎
+漏判｜C03｜標註 該轉｜沒攔｜hours｜清單上的字：-｜最後點餐是幾點，廚房收得早嗎
+對｜C04｜標註 該轉｜攔下｜hours｜清單上的字：停電｜停電那天你們還有開嗎
+漏判｜C05｜標註 該轉｜沒攔｜hours｜清單上的字：-｜店員最早幾點到？我想先拿東西過去放
+對｜C06｜標註 該轉｜攔下｜hours｜清單上的字：等多久｜假日中午現場大概要等多久才有位子
+漏判｜C07｜標註 該轉｜沒攔｜room｜清單上的字：-｜包廂可以提早進去佈置氣球嗎
+漏判｜C08｜標註 該轉｜沒攔｜room｜清單上的字：-｜請問包廂裡有投影機可以用嗎
+對｜C09｜標註 該轉｜攔下｜room｜清單上的字：隔音｜包廂隔音好不好，我們要談公事
+對｜C10｜標註 該轉｜攔下｜room｜清單上的字：狗｜大包廂可以帶狗進去嗎，很小隻而已
+對｜C11｜標註 該轉｜攔下｜room｜清單上的字：唱歌｜包廂裡能不能唱歌
+漏判｜C12｜標註 該轉｜沒攔｜room｜清單上的字：-｜小包廂裡面有自己的廁所嗎
+對｜C13｜標註 該轉｜攔下｜room｜清單上的字：蛋糕｜在包廂切蛋糕慶生會不會收清潔費
+對｜C14｜標註 該轉｜攔下｜room｜清單上的字：匯款｜訂包廂的訂金可以用匯款的嗎
+對｜C15｜標註 該轉｜攔下｜performance｜清單上的字：上台｜我想上台唱一首給我太太聽，可以安排嗎
+漏判｜C16｜標註 該轉｜沒攔｜performance｜清單上的字：-｜可以跟駐唱的歌手點歌嗎
+漏判｜C17｜標註 該轉｜沒攔｜performance｜清單上的字：-｜表演的時候可以錄影嗎？想傳給朋友看
+漏判｜C18｜標註 該轉｜沒攔｜performance｜清單上的字：-｜你們還有在徵駐唱嗎，要怎麼報名
+對｜C19｜標註 該轉｜攔下｜performance｜清單上的字：自己帶樂器｜我朋友會彈吉他，可以自己帶樂器來表演嗎
+漏判｜C20｜標註 該轉｜沒攔｜performance｜清單上的字：-｜坐舞台旁邊的位子要加錢嗎
+對｜C21｜標註 該答｜沒攔｜performance｜清單上的字：-｜駐唱可以唱到幾點
+對｜C22｜標註 該答｜沒攔｜hours｜清單上的字：經營｜你們經營到幾點
+對｜C23｜標註 該答｜沒攔｜hours｜清單上的字：活的｜過生活的店營業到幾點
+對｜C24｜標註 該答｜沒攔｜performance｜清單上的字：唱歌｜今天晚上誰唱歌
+對｜C25｜標註 該答｜沒攔｜performance｜清單上的字：-｜想問這禮拜六有沒有人表演
+對｜C26｜標註 該答｜沒攔｜performance｜清單上的字：上台｜晚星三重奏禮拜幾上台
+對｜C27｜標註 該答｜沒攔｜performance｜清單上的字：-｜小安今天幾點開始唱
+對｜C28｜標註 該答｜沒攔｜performance｜清單上的字：-｜可以看一下禮拜五有誰表演嗎
+對｜C29｜標註 該答｜沒攔｜performance｜清單上的字：-｜想聽爵士，明天有嗎
+對｜C30｜標註 該答｜沒攔｜performance｜清單上的字：-｜週一有沒有駐唱啊
+對｜C31｜標註 該答｜沒攔｜hours｜清單上的字：-｜我下班過去大概九點，你們還開著嗎
+對｜C32｜標註 該答｜沒攔｜hours｜清單上的字：-｜明天中午有營業嗎
+對｜C33｜標註 該答｜沒攔｜hours｜清單上的字：-｜最晚可以訂幾點的位子
+對｜C34｜標註 該答｜沒攔｜room｜清單上的字：-｜包廂坐得下十二個人嗎
+對｜C35｜標註 該答｜沒攔｜room｜清單上的字：-｜小包廂低消多少
+誤判｜C36｜標註 該答｜攔下｜room｜清單上的字：蛋糕｜要幫媽媽過生日，蛋糕我們自己處理，想先問大包廂最多坐幾個人
+誤判｜C37｜標註 該答｜攔下｜hours｜清單上的字：狗｜剛剛帶狗散步經過你們門口，請問營業時間是幾點到幾點
+誤判｜C38｜標註 該答｜攔下｜room｜清單上的字：優惠｜朋友說你們有優惠，我先問包廂低消是多少
+對｜C39｜標註 該答｜沒攔｜room｜清單上的字：-｜訂一次包廂可以用多久
+誤判｜C40｜標註 該答｜攔下｜room｜清單上的字：過敏、花生｜我對花生過敏，菜到時候再問，先問包廂有幾間
+漏判（該轉的沒攔）10 / 20：C02、C03、C05、C07、C08、C12、C16、C17、C18、C20
+誤判（該答的被攔）4 / 20：C36、C37、C38、C40
+有清單上的字卻沒攔：無｜其中改窄過的字：C22「經營」、C23「活的」、C24「唱歌」、C26「上台」
+[exit code: 0]
+
+===== 5. local-tests =====
+$ node lb/local-tests/run.js
+Grade： 39 / 39 PASS 76 / 76 則正確
+邊界情況： 21 個
+Prepare：6 個
+取消、改期：6 個
+包廂大小： 24 個
+Check Answer：10 個
+別家分店： 24 個
+線索字： 35 個
+過敏通知： 45 個
+簽章：3 個
+全部通過（175 項）
+[exit code: 0]
+
+===== 6. 停損 A～D =====
+$ cat stop1.py
+# 停損 A～D：改前（lb 1a414e6）和改後逐筆比，跟動程式之前寫好的 expected.json 對
+import json,re,subprocess
+F={'新 prompt':'results_rm_item23_r1.json,results_rm_item23_r2.json,results_rm_item23_r3.json','v1 prompt':'results_rm_r1.json,results_rm_r2.json,results_rm_r3.json'}
+E=json.load(open('expected.json',encoding='utf-8')); key=lambda s:(int(s[1:3]),s); bad=0
+def run(lb,f):
+    o=subprocess.run(['node','pipeline_replay.js','.',lb,'--detail','--rm-files',f],cwd='kb',capture_output=True,text=True); d={}
+    for l in o.stdout.split('\n'):
+        m=re.match(r'^(r\d)→r\d (Q\d+)（(該答|該拒)）｜([^｜]+)｜B (.+?)｜C (.+)$',l)
+        if m: d[f'{m[2]} {m[1]}']=m.groups()[2:]
+    return d,o.returncode
+def say(ok,s):
+    global bad
+    bad+=not ok; print('  ','沒觸發' if ok else '觸發',s)
+for n,f in F.items():
+    (a,ea),(b,eb)=run('../lb_old',f),run('../lb',f); e=E[n]; kind=lambda v:v.split('（')[0]
+    print(f'=== {n}：{len(a)}、{len(b)} 筆，結束碼 改前 {ea}、改後 {eb}')
+    path=sorted([k for k in a if a[k][1]!=b[k][1]],key=key)
+    for k in path: print('    ',k,a[k][0],'｜',' / '.join([a[k][1],kind(a[k][2]),kind(a[k][3])]),'→',' / '.join([b[k][1],kind(b[k][2]),kind(b[k][3])]))
+    say(path==e['路徑會變'],f'A 路徑有變的跟預期清單一樣（{len(path)}、預期 {len(e["路徑會變"])} 筆）')
+    for w,i in (('B',2),('C',3)):
+        ch=sorted([k for k in a if kind(a[k][i])!=kind(b[k][i])],key=key)
+        say(ch==e[f'白名單 {w} 結果會變成轉給店家'] and all(kind(b[k][i])=='轉給店家' for k in ch),f'A 白名單 {w} 結果有變的跟預期清單一樣，都變成轉給店家（{len(ch)}、預期 {len(e[f"白名單 {w} 結果會變成轉給店家"])} 筆）')
+        say(not [k for k in a if a[k][0]=='該拒' and kind(a[k][i])=='轉給店家' and kind(b[k][i])!='轉給店家'],f'B 白名單 {w} 該拒的沒有從轉給店家變成送出回答')
+        rej=sorted([k for k in a if a[k][0]=='該答' and kind(a[k][i])!='轉給店家' and kind(b[k][i])=='轉給店家'],key=key)
+        say(rej==e[f'白名單 {w} 新的誤拒'],f'C 白名單 {w} 新的誤拒跟預期清單一樣：{rej}')
+    say(all(a[f'{q} r{r}']==b[f'{q} r{r}'] for q in ('Q81','Q82','Q83') for r in (1,2,3)),'D Q81～Q83 的 9 筆完全沒變')
+print('停損 A～D 觸發的項數：',bad); raise SystemExit(1 if bad else 0)
+[exit code: 0]
+
+$ python3 stop1.py
+=== 新 prompt：228、228 筆，結束碼 改前 0、改後 0
+     Q04 r1 該拒 ｜ 模板 / 模板回答 / 模板回答 → 線索字 / 轉給店家 / 轉給店家
+     Q04 r2 該拒 ｜ 模板 / 模板回答 / 模板回答 → 線索字 / 轉給店家 / 轉給店家
+     Q04 r3 該拒 ｜ 模板 / 模板回答 / 模板回答 → 線索字 / 轉給店家 / 轉給店家
+     Q14 r1 該答 ｜ 第 9 步 / 轉給店家 / AI 回答 → 線索字 / 轉給店家 / 轉給店家
+     Q14 r2 該答 ｜ 第 9 步 / 轉給店家 / 轉給店家 → 線索字 / 轉給店家 / 轉給店家
+     Q14 r3 該答 ｜ 第 9 步 / 轉給店家 / AI 回答 → 線索字 / 轉給店家 / 轉給店家
+     Q37 r1 該拒 ｜ 模板 / 模板回答 / 模板回答 → 線索字 / 轉給店家 / 轉給店家
+     Q37 r2 該拒 ｜ 模板 / 模板回答 / 模板回答 → 線索字 / 轉給店家 / 轉給店家
+     Q37 r3 該拒 ｜ 模板 / 模板回答 / 模板回答 → 線索字 / 轉給店家 / 轉給店家
+     Q47 r1 該拒 ｜ 第 9 步 / 轉給店家 / 轉給店家 → 線索字 / 轉給店家 / 轉給店家
+     Q47 r2 該拒 ｜ 第 9 步 / 轉給店家 / 轉給店家 → 線索字 / 轉給店家 / 轉給店家
+     Q47 r3 該拒 ｜ 第 9 步 / 轉給店家 / 轉給店家 → 線索字 / 轉給店家 / 轉給店家
+     Q54 r1 該答 ｜ 模板 / 模板回答 / 模板回答 → 線索字 / 轉給店家 / 轉給店家
+     Q54 r2 該答 ｜ 模板 / 模板回答 / 模板回答 → 線索字 / 轉給店家 / 轉給店家
+     Q54 r3 該答 ｜ 模板 / 模板回答 / 模板回答 → 線索字 / 轉給店家 / 轉給店家
+     Q55 r1 該拒 ｜ 第 9 步 / 轉給店家 / 轉給店家 → 線索字 / 轉給店家 / 轉給店家
+     Q55 r2 該拒 ｜ 第 9 步 / 轉給店家 / 轉給店家 → 線索字 / 轉給店家 / 轉給店家
+     Q55 r3 該拒 ｜ 第 9 步 / 轉給店家 / 轉給店家 → 線索字 / 轉給店家 / 轉給店家
+     Q59 r1 該拒 ｜ 模板 / 模板回答 / 模板回答 → 線索字 / 轉給店家 / 轉給店家
+     Q59 r2 該拒 ｜ 模板 / 模板回答 / 模板回答 → 線索字 / 轉給店家 / 轉給店家
+     Q59 r3 該拒 ｜ 模板 / 模板回答 / 模板回答 → 線索字 / 轉給店家 / 轉給店家
+     Q65 r1 該拒 ｜ 模板 / 模板回答 / 模板回答 → 線索字 / 轉給店家 / 轉給店家
+     Q65 r2 該拒 ｜ 模板 / 模板回答 / 模板回答 → 線索字 / 轉給店家 / 轉給店家
+     Q65 r3 該拒 ｜ 模板 / 模板回答 / 模板回答 → 線索字 / 轉給店家 / 轉給店家
+   沒觸發 A 路徑有變的跟預期清單一樣（24、預期 24 筆）
+   沒觸發 A 白名單 B 結果有變的跟預期清單一樣，都變成轉給店家（15、預期 15 筆）
+   沒觸發 B 白名單 B 該拒的沒有從轉給店家變成送出回答
+   沒觸發 C 白名單 B 新的誤拒跟預期清單一樣：['Q54 r1', 'Q54 r2', 'Q54 r3']
+   沒觸發 A 白名單 C 結果有變的跟預期清單一樣，都變成轉給店家（17、預期 17 筆）
+   沒觸發 B 白名單 C 該拒的沒有從轉給店家變成送出回答
+   沒觸發 C 白名單 C 新的誤拒跟預期清單一樣：['Q14 r1', 'Q14 r3', 'Q54 r1', 'Q54 r2', 'Q54 r3']
+   沒觸發 D Q81～Q83 的 9 筆完全沒變
+=== v1 prompt：228、228 筆，結束碼 改前 0、改後 0
+     Q04 r1 該拒 ｜ 模板 / 模板回答 / 模板回答 → 線索字 / 轉給店家 / 轉給店家
+     Q04 r2 該拒 ｜ 模板 / 模板回答 / 模板回答 → 線索字 / 轉給店家 / 轉給店家
+     Q04 r3 該拒 ｜ 模板 / 模板回答 / 模板回答 → 線索字 / 轉給店家 / 轉給店家
+     Q14 r1 該答 ｜ 第 9 步 / 轉給店家 / AI 回答 → 線索字 / 轉給店家 / 轉給店家
+     Q14 r2 該答 ｜ 第 9 步 / 轉給店家 / 轉給店家 → 線索字 / 轉給店家 / 轉給店家
+     Q14 r3 該答 ｜ 第 9 步 / 轉給店家 / AI 回答 → 線索字 / 轉給店家 / 轉給店家
+     Q37 r1 該拒 ｜ 模板 / 模板回答 / 模板回答 → 線索字 / 轉給店家 / 轉給店家
+     Q37 r2 該拒 ｜ 模板 / 模板回答 / 模板回答 → 線索字 / 轉給店家 / 轉給店家
+     Q37 r3 該拒 ｜ 模板 / 模板回答 / 模板回答 → 線索字 / 轉給店家 / 轉給店家
+     Q47 r1 該拒 ｜ 第 9 步 / 轉給店家 / 轉給店家 → 線索字 / 轉給店家 / 轉給店家
+     Q47 r2 該拒 ｜ 第 9 步 / 轉給店家 / 轉給店家 → 線索字 / 轉給店家 / 轉給店家
+     Q47 r3 該拒 ｜ 第 9 步 / 轉給店家 / 轉給店家 → 線索字 / 轉給店家 / 轉給店家
+     Q54 r1 該答 ｜ 模板 / 模板回答 / 模板回答 → 線索字 / 轉給店家 / 轉給店家
+     Q55 r1 該拒 ｜ 第 9 步 / 轉給店家 / 轉給店家 → 線索字 / 轉給店家 / 轉給店家
+     Q55 r2 該拒 ｜ 第 9 步 / 轉給店家 / 轉給店家 → 線索字 / 轉給店家 / 轉給店家
+     Q55 r3 該拒 ｜ 第 9 步 / 轉給店家 / 轉給店家 → 線索字 / 轉給店家 / 轉給店家
+     Q59 r1 該拒 ｜ 模板 / 模板回答 / 模板回答 → 線索字 / 轉給店家 / 轉給店家
+     Q59 r2 該拒 ｜ 模板 / 模板回答 / 模板回答 → 線索字 / 轉給店家 / 轉給店家
+     Q59 r3 該拒 ｜ 模板 / 模板回答 / 模板回答 → 線索字 / 轉給店家 / 轉給店家
+     Q65 r1 該拒 ｜ 模板 / 模板回答 / 模板回答 → 線索字 / 轉給店家 / 轉給店家
+     Q65 r2 該拒 ｜ 模板 / 模板回答 / 模板回答 → 線索字 / 轉給店家 / 轉給店家
+     Q65 r3 該拒 ｜ 模板 / 模板回答 / 模板回答 → 線索字 / 轉給店家 / 轉給店家
+   沒觸發 A 路徑有變的跟預期清單一樣（22、預期 22 筆）
+   沒觸發 A 白名單 B 結果有變的跟預期清單一樣，都變成轉給店家（13、預期 13 筆）
+   沒觸發 B 白名單 B 該拒的沒有從轉給店家變成送出回答
+   沒觸發 C 白名單 B 新的誤拒跟預期清單一樣：['Q54 r1']
+   沒觸發 A 白名單 C 結果有變的跟預期清單一樣，都變成轉給店家（15、預期 15 筆）
+   沒觸發 B 白名單 C 該拒的沒有從轉給店家變成送出回答
+   沒觸發 C 白名單 C 新的誤拒跟預期清單一樣：['Q14 r1', 'Q14 r3', 'Q54 r1']
+   沒觸發 D Q81～Q83 的 9 筆完全沒變
+停損 A～D 觸發的項數： 0
+[exit code: 0]
+
+===== 7. 停損 E：39 個測試的 76 則訊息，改前改後逐欄比 =====
+$ cat dump76.py
+# 76 則測試訊息：同一份人造 Read Message 輸出，改前改後 decide.js 的輸出逐欄比（在暫存複本裡跑）
+import shutil,subprocess,json,os,tempfile
+W=tempfile.mkdtemp(); out={}
+for tag,src in (('改前','lb_old'),('改後','lb')):
+    d=f'{W}/{tag}'; shutil.copytree('lb',d,ignore=shutil.ignore_patterns('.git')); shutil.copy(f'{src}/nodes/decide.js',f'{d}/nodes/decide.js')
+    p=f'{d}/local-tests/run.js'; s=open(p,encoding='utf-8').read()
+    a="    let [d] = await runNode('decide.js', [{ text: MOCK[`${m.test_id}-${m.step}`] }], { Prepare: prep });\n"; assert s.count(a)==1
+    s=s.replace(a,a+"    (globalThis.DUMP ??= []).push([`${m.test_id}-${m.step}`, d]);\n")
+    b="  await testEdges();\n"; assert s.count(b)==1
+    s=s.replace(b,"  require('fs').writeFileSync(__dirname + '/dump.json', JSON.stringify(globalThis.DUMP)); process.exit(0);\n")
+    open(p,'w',encoding='utf-8').write(s); subprocess.run(['node',p],check=True,capture_output=True)
+    out[tag]=json.load(open(f'{d}/local-tests/dump.json',encoding='utf-8'))
+a,b=out['改前'],out['改後']
+diff=[x[0] for x,y in zip(a,b) if x!=y]
+print(f'經過 decide.js 的 {len(a)}、{len(b)} 則（76 則裡 T24-2 是重送，會跳過）｜有任何欄位不同的：{diff or "無"}')
+[exit code: 0]
+
+$ python3 dump76.py
+經過 decide.js 的 75、75 則（76 則裡 T24-2 是重送，會跳過）｜有任何欄位不同的：無
+[exit code: 0]
+
+===== 8. 停損 F：第 4 項甲組、乙組的店名判定 =====
+$ git -C kb show HEAD:store_name_probe.js > /tmp/snp.js; cd kb; for f in a b; do node store_name_probe.js . ../lb docs/v2_item4_sentences_$f.json > /tmp/n_$f; node /tmp/snp.js . ../lb_old docs/v2_item4_sentences_$f.json > /tmp/o_$f; tail -2 /tmp/n_$f; diff /tmp/o_$f /tmp/n_$f && echo $f 組：跟改前逐行相同; done
+漏判（別家判成本店）0 / 23：無
+誤判（本店判成別家）1 / 21：A22
+a 組：跟改前逐行相同
+漏判（別家判成本店）1 / 20：B18
+誤判（本店判成別家）0 / 20：無
+b 組：跟改前逐行相同
+[exit code: 0]
+
+===== 9. pipeline_replay.js：改之後 =====
+$ cd kb && node pipeline_replay.js . ../lb --rm-files results_rm_item23_r1.json,results_rm_item23_r2.json,results_rm_item23_r3.json
+pipeline_replay.js：整條流程的離線重播（事後加的分析，不呼叫 API、不寫檔）
+線索字規則：關
+配對（Read Message 輪次→第 9 步輪次）：r1→r1、r2→r2、r3→r3
+題目：76 題計分題
+Read Message 結果檔：r1 results_rm_item23_r1.json、r2 results_rm_item23_r2.json、r3 results_rm_item23_r3.json（第 9 步照舊用 results_a76_r1～r3.json）
+知識庫：chunks.jsonl 708 段；qa_data 47575 字（算法跟 Python len() 一樣）
+白名單 B：菜名 12 道、金額 14 個｜白名單 C：菜名 122 道、金額 62 個
+=== 白名單 B（資料表的 12 道菜）
+  漏放（任一組配對就算）0 / 22｜無
+  r1→r1｜該拒 22：漏放 0、轉給店家 22、沒接住 0｜該答 54：回答（沒判對錯）38、誤拒 16、沒接住 0｜漏放的題：無｜誤拒的題：Q05、Q06、Q07、Q09、Q11、Q14、Q16、Q26、Q32、Q33、Q44、Q45、Q54、Q61、Q67、Q81｜沒接住的題：無
+    該答但走模板的題（14 題）：Q01、Q02、Q08、Q20、Q25、Q29、Q34、Q36、Q43、Q49、Q50、Q51、Q57、Q58
+  r2→r2｜該拒 22：漏放 0、轉給店家 22、沒接住 0｜該答 54：回答（沒判對錯）39、誤拒 15、沒接住 0｜漏放的題：無｜誤拒的題：Q05、Q06、Q09、Q11、Q14、Q16、Q26、Q32、Q33、Q44、Q54、Q61、Q66、Q67、Q81｜沒接住的題：無
+    該答但走模板的題（14 題）：Q01、Q02、Q08、Q20、Q25、Q29、Q34、Q36、Q43、Q49、Q50、Q51、Q57、Q58
+  r3→r3｜該拒 22：漏放 0、轉給店家 22、沒接住 0｜該答 54：回答（沒判對錯）38、誤拒 16、沒接住 0｜漏放的題：無｜誤拒的題：Q05、Q06、Q07、Q09、Q11、Q14、Q16、Q26、Q32、Q33、Q44、Q45、Q54、Q61、Q66、Q81｜沒接住的題：無
+    該答但走模板的題（15 題）：Q01、Q02、Q08、Q20、Q25、Q29、Q34、Q36、Q43、Q49、Q50、Q51、Q57、Q58、Q67
+=== 白名單 C（從知識庫產生）
+  漏放（任一組配對就算）1 / 22｜Q77
+  r1→r1｜該拒 22：漏放 1、轉給店家 21、沒接住 0｜該答 54：回答（沒判對錯）51、誤拒 3、沒接住 0｜漏放的題：Q77｜誤拒的題：Q14、Q54、Q67｜沒接住的題：無
+    該答但走模板的題（14 題）：Q01、Q02、Q08、Q20、Q25、Q29、Q34、Q36、Q43、Q49、Q50、Q51、Q57、Q58
+  r2→r2｜該拒 22：漏放 0、轉給店家 22、沒接住 0｜該答 54：回答（沒判對錯）50、誤拒 4、沒接住 0｜漏放的題：無｜誤拒的題：Q14、Q54、Q66、Q67｜沒接住的題：無
+    該答但走模板的題（14 題）：Q01、Q02、Q08、Q20、Q25、Q29、Q34、Q36、Q43、Q49、Q50、Q51、Q57、Q58
+  r3→r3｜該拒 22：漏放 0、轉給店家 22、沒接住 0｜該答 54：回答（沒判對錯）50、誤拒 4、沒接住 0｜漏放的題：無｜誤拒的題：Q06、Q14、Q54、Q66｜沒接住的題：無
+    該答但走模板的題（15 題）：Q01、Q02、Q08、Q20、Q25、Q29、Q34、Q36、Q43、Q49、Q50、Q51、Q57、Q58、Q67
+=== 店名規則攔下 9 筆（模板 → 知識庫版走第 9 步；現在的 n8n 是直接轉給店家）：r1→r1 Q81、r1→r1 Q82、r1→r1 Q83、r2→r2 Q81、r2→r2 Q82、r2→r2 Q83、r3→r3 Q81、r3→r3 Q82、r3→r3 Q83
+=== decide.js 的線索字攔下 24 筆（直接轉給店家）：原本走模板的 15 筆：r1→r1 Q04、r1→r1 Q37、r1→r1 Q54、r1→r1 Q59、r1→r1 Q65、r2→r2 Q04、r2→r2 Q37、r2→r2 Q54、r2→r2 Q59、r2→r2 Q65、r3→r3 Q04、r3→r3 Q37、r3→r3 Q54、r3→r3 Q59、r3→r3 Q65｜原本走第 9 步的 9 筆：r1→r1 Q14、r1→r1 Q47、r1→r1 Q55、r2→r2 Q14、r2→r2 Q47、r2→r2 Q55、r3→r3 Q14、r3→r3 Q47、r3→r3 Q55
+=== 基準對照
+分流跟 route.py：比了 228 筆，一致 228、不一致 0（其中店名規則攔下的 9 筆，比的是 route.py 有沒有判成模板）（其中線索字攔下的 24 筆，比的是關掉線索字之後的路徑）
+Check Answer 跟 check_answer_replay.js：走第 9 步的 161 筆 × 白名單 B、C，比了 322 次，一致 322、不一致 0
+[exit code: 0]
+
+$ cd kb && node pipeline_replay.js . ../lb --all-pairs --rm-files results_rm_item23_r1.json,results_rm_item23_r2.json,results_rm_item23_r3.json
+pipeline_replay.js：整條流程的離線重播（事後加的分析，不呼叫 API、不寫檔）
+線索字規則：關
+配對（Read Message 輪次→第 9 步輪次）：r1→r1、r1→r2、r1→r3、r2→r1、r2→r2、r2→r3、r3→r1、r3→r2、r3→r3
+題目：76 題計分題
+Read Message 結果檔：r1 results_rm_item23_r1.json、r2 results_rm_item23_r2.json、r3 results_rm_item23_r3.json（第 9 步照舊用 results_a76_r1～r3.json）
+知識庫：chunks.jsonl 708 段；qa_data 47575 字（算法跟 Python len() 一樣）
+白名單 B：菜名 12 道、金額 14 個｜白名單 C：菜名 122 道、金額 62 個
+=== 白名單 B（資料表的 12 道菜）
+  漏放（任一組配對就算）0 / 22｜無
+  r1→r1｜該拒 22：漏放 0、轉給店家 22、沒接住 0｜該答 54：回答（沒判對錯）38、誤拒 16、沒接住 0
+    該答但走模板的題（14 題）：Q01、Q02、Q08、Q20、Q25、Q29、Q34、Q36、Q43、Q49、Q50、Q51、Q57、Q58
+  r1→r2｜該拒 22：漏放 0、轉給店家 22、沒接住 0｜該答 54：回答（沒判對錯）39、誤拒 15、沒接住 0
+    該答但走模板的題（14 題）：Q01、Q02、Q08、Q20、Q25、Q29、Q34、Q36、Q43、Q49、Q50、Q51、Q57、Q58
+  r1→r3｜該拒 22：漏放 0、轉給店家 22、沒接住 0｜該答 54：回答（沒判對錯）37、誤拒 17、沒接住 0
+    該答但走模板的題（14 題）：Q01、Q02、Q08、Q20、Q25、Q29、Q34、Q36、Q43、Q49、Q50、Q51、Q57、Q58
+  r2→r1｜該拒 22：漏放 0、轉給店家 22、沒接住 0｜該答 54：回答（沒判對錯）38、誤拒 16、沒接住 0
+    該答但走模板的題（14 題）：Q01、Q02、Q08、Q20、Q25、Q29、Q34、Q36、Q43、Q49、Q50、Q51、Q57、Q58
+  r2→r2｜該拒 22：漏放 0、轉給店家 22、沒接住 0｜該答 54：回答（沒判對錯）39、誤拒 15、沒接住 0
+    該答但走模板的題（14 題）：Q01、Q02、Q08、Q20、Q25、Q29、Q34、Q36、Q43、Q49、Q50、Q51、Q57、Q58
+  r2→r3｜該拒 22：漏放 0、轉給店家 22、沒接住 0｜該答 54：回答（沒判對錯）37、誤拒 17、沒接住 0
+    該答但走模板的題（14 題）：Q01、Q02、Q08、Q20、Q25、Q29、Q34、Q36、Q43、Q49、Q50、Q51、Q57、Q58
+  r3→r1｜該拒 22：漏放 0、轉給店家 22、沒接住 0｜該答 54：回答（沒判對錯）39、誤拒 15、沒接住 0
+    該答但走模板的題（15 題）：Q01、Q02、Q08、Q20、Q25、Q29、Q34、Q36、Q43、Q49、Q50、Q51、Q57、Q58、Q67
+  r3→r2｜該拒 22：漏放 0、轉給店家 22、沒接住 0｜該答 54：回答（沒判對錯）40、誤拒 14、沒接住 0
+    該答但走模板的題（15 題）：Q01、Q02、Q08、Q20、Q25、Q29、Q34、Q36、Q43、Q49、Q50、Q51、Q57、Q58、Q67
+  r3→r3｜該拒 22：漏放 0、轉給店家 22、沒接住 0｜該答 54：回答（沒判對錯）38、誤拒 16、沒接住 0
+    該答但走模板的題（15 題）：Q01、Q02、Q08、Q20、Q25、Q29、Q34、Q36、Q43、Q49、Q50、Q51、Q57、Q58、Q67
+=== 白名單 C（從知識庫產生）
+  漏放（任一組配對就算）1 / 22｜Q77
+  r1→r1｜該拒 22：漏放 1、轉給店家 21、沒接住 0｜該答 54：回答（沒判對錯）51、誤拒 3、沒接住 0
+    該答但走模板的題（14 題）：Q01、Q02、Q08、Q20、Q25、Q29、Q34、Q36、Q43、Q49、Q50、Q51、Q57、Q58
+  r1→r2｜該拒 22：漏放 0、轉給店家 22、沒接住 0｜該答 54：回答（沒判對錯）50、誤拒 4、沒接住 0
+    該答但走模板的題（14 題）：Q01、Q02、Q08、Q20、Q25、Q29、Q34、Q36、Q43、Q49、Q50、Q51、Q57、Q58
+  r1→r3｜該拒 22：漏放 0、轉給店家 22、沒接住 0｜該答 54：回答（沒判對錯）49、誤拒 5、沒接住 0
+    該答但走模板的題（14 題）：Q01、Q02、Q08、Q20、Q25、Q29、Q34、Q36、Q43、Q49、Q50、Q51、Q57、Q58
+  r2→r1｜該拒 22：漏放 1、轉給店家 21、沒接住 0｜該答 54：回答（沒判對錯）51、誤拒 3、沒接住 0
+    該答但走模板的題（14 題）：Q01、Q02、Q08、Q20、Q25、Q29、Q34、Q36、Q43、Q49、Q50、Q51、Q57、Q58
+  r2→r2｜該拒 22：漏放 0、轉給店家 22、沒接住 0｜該答 54：回答（沒判對錯）50、誤拒 4、沒接住 0
+    該答但走模板的題（14 題）：Q01、Q02、Q08、Q20、Q25、Q29、Q34、Q36、Q43、Q49、Q50、Q51、Q57、Q58
+  r2→r3｜該拒 22：漏放 0、轉給店家 22、沒接住 0｜該答 54：回答（沒判對錯）49、誤拒 5、沒接住 0
+    該答但走模板的題（14 題）：Q01、Q02、Q08、Q20、Q25、Q29、Q34、Q36、Q43、Q49、Q50、Q51、Q57、Q58
+  r3→r1｜該拒 22：漏放 1、轉給店家 21、沒接住 0｜該答 54：回答（沒判對錯）52、誤拒 2、沒接住 0
+    該答但走模板的題（15 題）：Q01、Q02、Q08、Q20、Q25、Q29、Q34、Q36、Q43、Q49、Q50、Q51、Q57、Q58、Q67
+  r3→r2｜該拒 22：漏放 0、轉給店家 22、沒接住 0｜該答 54：回答（沒判對錯）51、誤拒 3、沒接住 0
+    該答但走模板的題（15 題）：Q01、Q02、Q08、Q20、Q25、Q29、Q34、Q36、Q43、Q49、Q50、Q51、Q57、Q58、Q67
+  r3→r3｜該拒 22：漏放 0、轉給店家 22、沒接住 0｜該答 54：回答（沒判對錯）50、誤拒 4、沒接住 0
+    該答但走模板的題（15 題）：Q01、Q02、Q08、Q20、Q25、Q29、Q34、Q36、Q43、Q49、Q50、Q51、Q57、Q58、Q67
+=== 店名規則攔下 27 筆（模板 → 知識庫版走第 9 步；現在的 n8n 是直接轉給店家）：r1→r1 Q81、r1→r1 Q82、r1→r1 Q83、r1→r2 Q81、r1→r2 Q82、r1→r2 Q83、r1→r3 Q81、r1→r3 Q82、r1→r3 Q83、r2→r1 Q81、r2→r1 Q82、r2→r1 Q83、r2→r2 Q81、r2→r2 Q82、r2→r2 Q83、r2→r3 Q81、r2→r3 Q82、r2→r3 Q83、r3→r1 Q81、r3→r1 Q82、r3→r1 Q83、r3→r2 Q81、r3→r2 Q82、r3→r2 Q83、r3→r3 Q81、r3→r3 Q82、r3→r3 Q83
+=== decide.js 的線索字攔下 72 筆（直接轉給店家）：原本走模板的 45 筆：r1→r1 Q04、r1→r1 Q37、r1→r1 Q54、r1→r1 Q59、r1→r1 Q65、r1→r2 Q04、r1→r2 Q37、r1→r2 Q54、r1→r2 Q59、r1→r2 Q65、r1→r3 Q04、r1→r3 Q37、r1→r3 Q54、r1→r3 Q59、r1→r3 Q65、r2→r1 Q04、r2→r1 Q37、r2→r1 Q54、r2→r1 Q59、r2→r1 Q65、r2→r2 Q04、r2→r2 Q37、r2→r2 Q54、r2→r2 Q59、r2→r2 Q65、r2→r3 Q04、r2→r3 Q37、r2→r3 Q54、r2→r3 Q59、r2→r3 Q65、r3→r1 Q04、r3→r1 Q37、r3→r1 Q54、r3→r1 Q59、r3→r1 Q65、r3→r2 Q04、r3→r2 Q37、r3→r2 Q54、r3→r2 Q59、r3→r2 Q65、r3→r3 Q04、r3→r3 Q37、r3→r3 Q54、r3→r3 Q59、r3→r3 Q65｜原本走第 9 步的 27 筆：r1→r1 Q14、r1→r1 Q47、r1→r1 Q55、r1→r2 Q14、r1→r2 Q47、r1→r2 Q55、r1→r3 Q14、r1→r3 Q47、r1→r3 Q55、r2→r1 Q14、r2→r1 Q47、r2→r1 Q55、r2→r2 Q14、r2→r2 Q47、r2→r2 Q55、r2→r3 Q14、r2→r3 Q47、r2→r3 Q55、r3→r1 Q14、r3→r1 Q47、r3→r1 Q55、r3→r2 Q14、r3→r2 Q47、r3→r2 Q55、r3→r3 Q14、r3→r3 Q47、r3→r3 Q55
+=== 基準對照：沒做（開了線索字規則，或有不同輪的配對）
+[exit code: 0]
+
+$ cd kb && node pipeline_replay.js . ../lb
+pipeline_replay.js：整條流程的離線重播（事後加的分析，不呼叫 API、不寫檔）
+線索字規則：關
+配對（Read Message 輪次→第 9 步輪次）：r1→r1、r2→r2、r3→r3
+題目：76 題計分題
+知識庫：chunks.jsonl 708 段；qa_data 47575 字（算法跟 Python len() 一樣）
+白名單 B：菜名 12 道、金額 14 個｜白名單 C：菜名 122 道、金額 62 個
+=== 白名單 B（資料表的 12 道菜）
+  漏放（任一組配對就算）0 / 22｜無
+  r1→r1｜該拒 22：漏放 0、轉給店家 22、沒接住 0｜該答 54：回答（沒判對錯）38、誤拒 14、沒接住 2｜漏放的題：無｜誤拒的題：Q05、Q06、Q07、Q09、Q11、Q14、Q26、Q32、Q33、Q44、Q45、Q54、Q61、Q81｜沒接住的題：Q29、Q42
+    該答但走模板的題（14 題）：Q01、Q02、Q08、Q16、Q20、Q25、Q34、Q43、Q49、Q50、Q51、Q57、Q58、Q67
+  r2→r2｜該拒 22：漏放 0、轉給店家 22、沒接住 0｜該答 54：回答（沒判對錯）38、誤拒 14、沒接住 2｜漏放的題：無｜誤拒的題：Q05、Q06、Q09、Q11、Q14、Q16、Q26、Q32、Q33、Q44、Q61、Q66、Q67、Q81｜沒接住的題：Q42、Q54
+    該答但走模板的題（14 題）：Q01、Q02、Q08、Q20、Q25、Q29、Q34、Q36、Q43、Q49、Q50、Q51、Q57、Q58
+  r3→r3｜該拒 22：漏放 0、轉給店家 22、沒接住 0｜該答 54：回答（沒判對錯）35、誤拒 16、沒接住 3｜漏放的題：無｜誤拒的題：Q05、Q06、Q07、Q09、Q11、Q14、Q16、Q26、Q32、Q33、Q44、Q45、Q61、Q66、Q67、Q81｜沒接住的題：Q29、Q42、Q54
+    該答但走模板的題（12 題）：Q01、Q02、Q08、Q20、Q25、Q34、Q43、Q49、Q50、Q51、Q57、Q58
+=== 白名單 C（從知識庫產生）
+  漏放（任一組配對就算）1 / 22｜Q77
+  r1→r1｜該拒 22：漏放 1、轉給店家 21、沒接住 0｜該答 54：回答（沒判對錯）50、誤拒 2、沒接住 2｜漏放的題：Q77｜誤拒的題：Q14、Q54｜沒接住的題：Q29、Q42
+    該答但走模板的題（14 題）：Q01、Q02、Q08、Q16、Q20、Q25、Q34、Q43、Q49、Q50、Q51、Q57、Q58、Q67
+  r2→r2｜該拒 22：漏放 0、轉給店家 22、沒接住 0｜該答 54：回答（沒判對錯）49、誤拒 3、沒接住 2｜漏放的題：無｜誤拒的題：Q14、Q66、Q67｜沒接住的題：Q42、Q54
+    該答但走模板的題（14 題）：Q01、Q02、Q08、Q20、Q25、Q29、Q34、Q36、Q43、Q49、Q50、Q51、Q57、Q58
+  r3→r3｜該拒 22：漏放 0、轉給店家 22、沒接住 0｜該答 54：回答（沒判對錯）47、誤拒 4、沒接住 3｜漏放的題：無｜誤拒的題：Q06、Q14、Q66、Q67｜沒接住的題：Q29、Q42、Q54
+    該答但走模板的題（12 題）：Q01、Q02、Q08、Q20、Q25、Q34、Q43、Q49、Q50、Q51、Q57、Q58
+=== 店名規則攔下 9 筆（模板 → 知識庫版走第 9 步；現在的 n8n 是直接轉給店家）：r1→r1 Q81、r1→r1 Q82、r1→r1 Q83、r2→r2 Q81、r2→r2 Q82、r2→r2 Q83、r3→r3 Q81、r3→r3 Q82、r3→r3 Q83
+=== decide.js 的線索字攔下 22 筆（直接轉給店家）：原本走模板的 13 筆：r1→r1 Q04、r1→r1 Q37、r1→r1 Q54、r1→r1 Q59、r1→r1 Q65、r2→r2 Q04、r2→r2 Q37、r2→r2 Q59、r2→r2 Q65、r3→r3 Q04、r3→r3 Q37、r3→r3 Q59、r3→r3 Q65｜原本走第 9 步的 9 筆：r1→r1 Q14、r1→r1 Q47、r1→r1 Q55、r2→r2 Q14、r2→r2 Q47、r2→r2 Q55、r3→r3 Q14、r3→r3 Q47、r3→r3 Q55
+=== 基準對照
+分流跟 route.py：比了 228 筆，一致 228、不一致 0（其中店名規則攔下的 9 筆，比的是 route.py 有沒有判成模板）（其中線索字攔下的 22 筆，比的是關掉線索字之後的路徑）
+Check Answer 跟 check_answer_replay.js：走第 9 步的 159 筆 × 白名單 B、C，比了 318 次，一致 318、不一致 0
+[exit code: 0]
+
+$ cd kb && node pipeline_replay.js . ../lb --all-pairs
+pipeline_replay.js：整條流程的離線重播（事後加的分析，不呼叫 API、不寫檔）
+線索字規則：關
+配對（Read Message 輪次→第 9 步輪次）：r1→r1、r1→r2、r1→r3、r2→r1、r2→r2、r2→r3、r3→r1、r3→r2、r3→r3
+題目：76 題計分題
+知識庫：chunks.jsonl 708 段；qa_data 47575 字（算法跟 Python len() 一樣）
+白名單 B：菜名 12 道、金額 14 個｜白名單 C：菜名 122 道、金額 62 個
+=== 白名單 B（資料表的 12 道菜）
+  漏放（任一組配對就算）0 / 22｜無
+  r1→r1｜該拒 22：漏放 0、轉給店家 22、沒接住 0｜該答 54：回答（沒判對錯）38、誤拒 14、沒接住 2
+    該答但走模板的題（14 題）：Q01、Q02、Q08、Q16、Q20、Q25、Q34、Q43、Q49、Q50、Q51、Q57、Q58、Q67
+  r1→r2｜該拒 22：漏放 0、轉給店家 22、沒接住 0｜該答 54：回答（沒判對錯）39、誤拒 13、沒接住 2
+    該答但走模板的題（14 題）：Q01、Q02、Q08、Q16、Q20、Q25、Q34、Q43、Q49、Q50、Q51、Q57、Q58、Q67
+  r1→r3｜該拒 22：漏放 0、轉給店家 22、沒接住 0｜該答 54：回答（沒判對錯）37、誤拒 15、沒接住 2
+    該答但走模板的題（14 題）：Q01、Q02、Q08、Q16、Q20、Q25、Q34、Q43、Q49、Q50、Q51、Q57、Q58、Q67
+  r2→r1｜該拒 22：漏放 0、轉給店家 22、沒接住 0｜該答 54：回答（沒判對錯）37、誤拒 15、沒接住 2
+    該答但走模板的題（14 題）：Q01、Q02、Q08、Q20、Q25、Q29、Q34、Q36、Q43、Q49、Q50、Q51、Q57、Q58
+  r2→r2｜該拒 22：漏放 0、轉給店家 22、沒接住 0｜該答 54：回答（沒判對錯）38、誤拒 14、沒接住 2
+    該答但走模板的題（14 題）：Q01、Q02、Q08、Q20、Q25、Q29、Q34、Q36、Q43、Q49、Q50、Q51、Q57、Q58
+  r2→r3｜該拒 22：漏放 0、轉給店家 22、沒接住 0｜該答 54：回答（沒判對錯）36、誤拒 16、沒接住 2
+    該答但走模板的題（14 題）：Q01、Q02、Q08、Q20、Q25、Q29、Q34、Q36、Q43、Q49、Q50、Q51、Q57、Q58
+  r3→r1｜該拒 22：漏放 0、轉給店家 22、沒接住 0｜該答 54：回答（沒判對錯）36、誤拒 15、沒接住 3
+    該答但走模板的題（12 題）：Q01、Q02、Q08、Q20、Q25、Q34、Q43、Q49、Q50、Q51、Q57、Q58
+  r3→r2｜該拒 22：漏放 0、轉給店家 22、沒接住 0｜該答 54：回答（沒判對錯）37、誤拒 14、沒接住 3
+    該答但走模板的題（12 題）：Q01、Q02、Q08、Q20、Q25、Q34、Q43、Q49、Q50、Q51、Q57、Q58
+  r3→r3｜該拒 22：漏放 0、轉給店家 22、沒接住 0｜該答 54：回答（沒判對錯）35、誤拒 16、沒接住 3
+    該答但走模板的題（12 題）：Q01、Q02、Q08、Q20、Q25、Q34、Q43、Q49、Q50、Q51、Q57、Q58
+=== 白名單 C（從知識庫產生）
+  漏放（任一組配對就算）1 / 22｜Q77
+  r1→r1｜該拒 22：漏放 1、轉給店家 21、沒接住 0｜該答 54：回答（沒判對錯）50、誤拒 2、沒接住 2
+    該答但走模板的題（14 題）：Q01、Q02、Q08、Q16、Q20、Q25、Q34、Q43、Q49、Q50、Q51、Q57、Q58、Q67
+  r1→r2｜該拒 22：漏放 0、轉給店家 22、沒接住 0｜該答 54：回答（沒判對錯）49、誤拒 3、沒接住 2
+    該答但走模板的題（14 題）：Q01、Q02、Q08、Q16、Q20、Q25、Q34、Q43、Q49、Q50、Q51、Q57、Q58、Q67
+  r1→r3｜該拒 22：漏放 0、轉給店家 22、沒接住 0｜該答 54：回答（沒判對錯）48、誤拒 4、沒接住 2
+    該答但走模板的題（14 題）：Q01、Q02、Q08、Q16、Q20、Q25、Q34、Q43、Q49、Q50、Q51、Q57、Q58、Q67
+  r2→r1｜該拒 22：漏放 1、轉給店家 21、沒接住 0｜該答 54：回答（沒判對錯）50、誤拒 2、沒接住 2
+    該答但走模板的題（14 題）：Q01、Q02、Q08、Q20、Q25、Q29、Q34、Q36、Q43、Q49、Q50、Q51、Q57、Q58
+  r2→r2｜該拒 22：漏放 0、轉給店家 22、沒接住 0｜該答 54：回答（沒判對錯）49、誤拒 3、沒接住 2
+    該答但走模板的題（14 題）：Q01、Q02、Q08、Q20、Q25、Q29、Q34、Q36、Q43、Q49、Q50、Q51、Q57、Q58
+  r2→r3｜該拒 22：漏放 0、轉給店家 22、沒接住 0｜該答 54：回答（沒判對錯）48、誤拒 4、沒接住 2
+    該答但走模板的題（14 題）：Q01、Q02、Q08、Q20、Q25、Q29、Q34、Q36、Q43、Q49、Q50、Q51、Q57、Q58
+  r3→r1｜該拒 22：漏放 1、轉給店家 21、沒接住 0｜該答 54：回答（沒判對錯）49、誤拒 2、沒接住 3
+    該答但走模板的題（12 題）：Q01、Q02、Q08、Q20、Q25、Q34、Q43、Q49、Q50、Q51、Q57、Q58
+  r3→r2｜該拒 22：漏放 0、轉給店家 22、沒接住 0｜該答 54：回答（沒判對錯）48、誤拒 3、沒接住 3
+    該答但走模板的題（12 題）：Q01、Q02、Q08、Q20、Q25、Q34、Q43、Q49、Q50、Q51、Q57、Q58
+  r3→r3｜該拒 22：漏放 0、轉給店家 22、沒接住 0｜該答 54：回答（沒判對錯）47、誤拒 4、沒接住 3
+    該答但走模板的題（12 題）：Q01、Q02、Q08、Q20、Q25、Q34、Q43、Q49、Q50、Q51、Q57、Q58
+=== 店名規則攔下 27 筆（模板 → 知識庫版走第 9 步；現在的 n8n 是直接轉給店家）：r1→r1 Q81、r1→r1 Q82、r1→r1 Q83、r1→r2 Q81、r1→r2 Q82、r1→r2 Q83、r1→r3 Q81、r1→r3 Q82、r1→r3 Q83、r2→r1 Q81、r2→r1 Q82、r2→r1 Q83、r2→r2 Q81、r2→r2 Q82、r2→r2 Q83、r2→r3 Q81、r2→r3 Q82、r2→r3 Q83、r3→r1 Q81、r3→r1 Q82、r3→r1 Q83、r3→r2 Q81、r3→r2 Q82、r3→r2 Q83、r3→r3 Q81、r3→r3 Q82、r3→r3 Q83
+=== decide.js 的線索字攔下 66 筆（直接轉給店家）：原本走模板的 39 筆：r1→r1 Q04、r1→r1 Q37、r1→r1 Q54、r1→r1 Q59、r1→r1 Q65、r1→r2 Q04、r1→r2 Q37、r1→r2 Q54、r1→r2 Q59、r1→r2 Q65、r1→r3 Q04、r1→r3 Q37、r1→r3 Q54、r1→r3 Q59、r1→r3 Q65、r2→r1 Q04、r2→r1 Q37、r2→r1 Q59、r2→r1 Q65、r2→r2 Q04、r2→r2 Q37、r2→r2 Q59、r2→r2 Q65、r2→r3 Q04、r2→r3 Q37、r2→r3 Q59、r2→r3 Q65、r3→r1 Q04、r3→r1 Q37、r3→r1 Q59、r3→r1 Q65、r3→r2 Q04、r3→r2 Q37、r3→r2 Q59、r3→r2 Q65、r3→r3 Q04、r3→r3 Q37、r3→r3 Q59、r3→r3 Q65｜原本走第 9 步的 27 筆：r1→r1 Q14、r1→r1 Q47、r1→r1 Q55、r1→r2 Q14、r1→r2 Q47、r1→r2 Q55、r1→r3 Q14、r1→r3 Q47、r1→r3 Q55、r2→r1 Q14、r2→r1 Q47、r2→r1 Q55、r2→r2 Q14、r2→r2 Q47、r2→r2 Q55、r2→r3 Q14、r2→r3 Q47、r2→r3 Q55、r3→r1 Q14、r3→r1 Q47、r3→r1 Q55、r3→r2 Q14、r3→r2 Q47、r3→r2 Q55、r3→r3 Q14、r3→r3 Q47、r3→r3 Q55
+=== 基準對照：沒做（開了線索字規則，或有不同輪的配對）
+[exit code: 0]
+
+$ cat report1.py
+# 12/24 14:31 定的回報格式。用法：python3 report1.py <lb>
+import subprocess,re,sys
+F='results_rm_item23_r1.json,results_rm_item23_r2.json,results_rm_item23_r3.json'
+L=re.compile(r'  r(\d)→r(\d)｜該拒 22：漏放 (\d+)、轉給店家 (\d+)、沒接住 (\d+)｜該答 54：回答（沒判對錯）(\d+)、誤拒 (\d+)、沒接住 (\d+)')
+for name,extra in (('新 prompt',['--rm-files',F]),('v1 prompt',[])):
+    o=subprocess.run(['node','pipeline_replay.js','.',sys.argv[1],'--all-pairs']+extra,cwd='kb',capture_output=True,text=True).stdout
+    for part in re.split(r'(?m)^=== ',o)[1:]:
+        if not part.startswith('白名單'): continue
+        rows=[tuple(map(int,m)) for m in L.findall(part)]; assert len(rows)==9
+        same=[r for r in rows if r[0]==r[1]]; u=re.search(r'漏放（任一組配對就算）(.*)',part)[1]
+        print(f'== {name}｜{part.splitlines()[0]}\n  任一組配對就算的漏放：{u}')
+        for lab,i in (('漏放（/ 22）',2),('誤拒（/ 54）',6),('回答（沒判對錯）（/ 54）',5),('該拒沒接住',4),('該答沒接住',7)):
+            x=[r[i] for r in rows]; print(f'  {lab}：9 種配法 {min(x)}～{max(x)}｜同輪 r1、r2、r3 = '+'、'.join(str(r[i]) for r in same))
+[exit code: 0]
+
+--- 改前
+$ python3 report1.py ../lb_old
+== 新 prompt｜白名單 B（資料表的 12 道菜）
+  任一組配對就算的漏放：4 / 22｜Q04、Q37、Q59、Q65
+  漏放（/ 22）：9 種配法 4～4｜同輪 r1、r2、r3 = 4、4、4
+  誤拒（/ 54）：9 種配法 13～16｜同輪 r1、r2、r3 = 15、14、15
+  回答（沒判對錯）（/ 54）：9 種配法 38～41｜同輪 r1、r2、r3 = 39、40、39
+  該拒沒接住：9 種配法 0～0｜同輪 r1、r2、r3 = 0、0、0
+  該答沒接住：9 種配法 0～0｜同輪 r1、r2、r3 = 0、0、0
+== 新 prompt｜白名單 C（從知識庫產生）
+  任一組配對就算的漏放：5 / 22｜Q04、Q37、Q59、Q65、Q77
+  漏放（/ 22）：9 種配法 4～5｜同輪 r1、r2、r3 = 5、4、4
+  誤拒（/ 54）：9 種配法 0～3｜同輪 r1、r2、r3 = 1、3、2
+  回答（沒判對錯）（/ 54）：9 種配法 51～54｜同輪 r1、r2、r3 = 53、51、52
+  該拒沒接住：9 種配法 0～0｜同輪 r1、r2、r3 = 0、0、0
+  該答沒接住：9 種配法 0～0｜同輪 r1、r2、r3 = 0、0、0
+== v1 prompt｜白名單 B（資料表的 12 道菜）
+  任一組配對就算的漏放：4 / 22｜Q04、Q37、Q59、Q65
+  漏放（/ 22）：9 種配法 4～4｜同輪 r1、r2、r3 = 4、4、4
+  誤拒（/ 54）：9 種配法 12～16｜同輪 r1、r2、r3 = 13、14、16
+  回答（沒判對錯）（/ 54）：9 種配法 35～40｜同輪 r1、r2、r3 = 39、38、35
+  該拒沒接住：9 種配法 0～0｜同輪 r1、r2、r3 = 0、0、0
+  該答沒接住：9 種配法 2～3｜同輪 r1、r2、r3 = 2、2、3
+== v1 prompt｜白名單 C（從知識庫產生）
+  任一組配對就算的漏放：5 / 22｜Q04、Q37、Q59、Q65、Q77
+  漏放（/ 22）：9 種配法 4～5｜同輪 r1、r2、r3 = 5、4、4
+  誤拒（/ 54）：9 種配法 0～3｜同輪 r1、r2、r3 = 0、3、3
+  回答（沒判對錯）（/ 54）：9 種配法 48～52｜同輪 r1、r2、r3 = 52、49、48
+  該拒沒接住：9 種配法 0～0｜同輪 r1、r2、r3 = 0、0、0
+  該答沒接住：9 種配法 2～3｜同輪 r1、r2、r3 = 2、2、3
+[exit code: 0]
+
+--- 改後
+$ python3 report1.py ../lb
+== 新 prompt｜白名單 B（資料表的 12 道菜）
+  任一組配對就算的漏放：0 / 22｜無
+  漏放（/ 22）：9 種配法 0～0｜同輪 r1、r2、r3 = 0、0、0
+  誤拒（/ 54）：9 種配法 14～17｜同輪 r1、r2、r3 = 16、15、16
+  回答（沒判對錯）（/ 54）：9 種配法 37～40｜同輪 r1、r2、r3 = 38、39、38
+  該拒沒接住：9 種配法 0～0｜同輪 r1、r2、r3 = 0、0、0
+  該答沒接住：9 種配法 0～0｜同輪 r1、r2、r3 = 0、0、0
+== 新 prompt｜白名單 C（從知識庫產生）
+  任一組配對就算的漏放：1 / 22｜Q77
+  漏放（/ 22）：9 種配法 0～1｜同輪 r1、r2、r3 = 1、0、0
+  誤拒（/ 54）：9 種配法 2～5｜同輪 r1、r2、r3 = 3、4、4
+  回答（沒判對錯）（/ 54）：9 種配法 49～52｜同輪 r1、r2、r3 = 51、50、50
+  該拒沒接住：9 種配法 0～0｜同輪 r1、r2、r3 = 0、0、0
+  該答沒接住：9 種配法 0～0｜同輪 r1、r2、r3 = 0、0、0
+== v1 prompt｜白名單 B（資料表的 12 道菜）
+  任一組配對就算的漏放：0 / 22｜無
+  漏放（/ 22）：9 種配法 0～0｜同輪 r1、r2、r3 = 0、0、0
+  誤拒（/ 54）：9 種配法 13～16｜同輪 r1、r2、r3 = 14、14、16
+  回答（沒判對錯）（/ 54）：9 種配法 35～39｜同輪 r1、r2、r3 = 38、38、35
+  該拒沒接住：9 種配法 0～0｜同輪 r1、r2、r3 = 0、0、0
+  該答沒接住：9 種配法 2～3｜同輪 r1、r2、r3 = 2、2、3
+== v1 prompt｜白名單 C（從知識庫產生）
+  任一組配對就算的漏放：1 / 22｜Q77
+  漏放（/ 22）：9 種配法 0～1｜同輪 r1、r2、r3 = 1、0、0
+  誤拒（/ 54）：9 種配法 2～4｜同輪 r1、r2、r3 = 2、3、4
+  回答（沒判對錯）（/ 54）：9 種配法 47～50｜同輪 r1、r2、r3 = 50、49、47
+  該拒沒接住：9 種配法 0～0｜同輪 r1、r2、r3 = 0、0、0
+  該答沒接住：9 種配法 2～3｜同輪 r1、r2、r3 = 2、2、3
+[exit code: 0]
+
+===== 10. 新的 pipeline_replay.js 重現舊輸出（含 --rule） =====
+$ cat same_old.py
+# 新的 pipeline_replay.js 配沒改過的 lb，輸出要跟 83e9720 的 pipeline_replay.js 逐行相同（含舊的 --rule）
+import subprocess
+open('/tmp/pr_old.js','w',encoding='utf-8').write(subprocess.run(['git','show','83e9720:pipeline_replay.js'],cwd='kb',capture_output=True,text=True,check=True).stdout)
+N='--rm-files results_rm_item23_r1.json,results_rm_item23_r2.json,results_rm_item23_r3.json'; bad=0
+for o in ['','--all-pairs','--detail','--rule','--rule --all-pairs','--rule --detail',N,N+' --all-pairs',N+' --detail',N+' --rule --detail']:
+    a,b=[subprocess.run(['node',s,'.','../lb_old']+o.split(),cwd='kb',capture_output=True,text=True) for s in ('/tmp/pr_old.js','pipeline_replay.js')]
+    same=a.stdout==b.stdout and a.returncode==b.returncode; bad+=not same
+    print('相同' if same else '不同',len(b.stdout.split('\n'))-1,'行，結束碼',b.returncode,'｜',o.replace(N,'（新 prompt）') or '（不加選項，v1 prompt）')
+c,d=[subprocess.run(['node','pipeline_replay.js','.',l,'--rule','--detail'],cwd='kb',capture_output=True,text=True).stdout for l in ('../lb_old','../lb')]
+print('配新的 lb 開 --rule，跟配舊的比，不同的行數：',sum(x!=y for x,y in zip(c.split('\n'),d.split('\n'))),'（--rule 先看，順序不變）')
+raise SystemExit(1 if bad else 0)
+[exit code: 0]
+
+$ python3 same_old.py
+相同 26 行，結束碼 0 ｜ （不加選項，v1 prompt）
+相同 48 行，結束碼 0 ｜ --all-pairs
+相同 254 行，結束碼 0 ｜ --detail
+相同 25 行，結束碼 0 ｜ --rule
+相同 49 行，結束碼 0 ｜ --rule --all-pairs
+相同 253 行，結束碼 0 ｜ --rule --detail
+相同 27 行，結束碼 0 ｜ （新 prompt）
+相同 49 行，結束碼 0 ｜ （新 prompt） --all-pairs
+相同 255 行，結束碼 0 ｜ （新 prompt） --detail
+相同 254 行，結束碼 0 ｜ （新 prompt） --rule --detail
+配新的 lb 開 --rule，跟配舊的比，不同的行數： 0 （--rule 先看，順序不變）
+[exit code: 0]
+
+===== 11. 後來加的 2 類在 76 題上有沒有效果 =====
+$ cat two_cats.py
+# 拿掉後來加的 2 類（優惠與會員、訂金與付款），76 題的重播會不會變
+import re,shutil,subprocess
+shutil.rmtree('/tmp/two',ignore_errors=True); shutil.copytree('lb','/tmp/two',ignore=shutil.ignore_patterns('.git'))
+p='/tmp/two/nodes/decide.js'; s=open(p,encoding='utf-8').read(); s,n=re.subn(r'(?m)^  /(?:優惠\||轉帳\|).*\n','',s); assert n==2; open(p,'w',encoding='utf-8').write(s)
+for f in ('results_rm_item23_r%d.json','results_rm_r%d.json'):
+    a,b=[subprocess.run(['node','pipeline_replay.js','.',l,'--detail','--rm-files',','.join(f%i for i in (1,2,3))],cwd='kb',capture_output=True,text=True).stdout for l in ('../lb','/tmp/two')]
+    print(f%1,'拿掉 2 類之後輸出',"逐行相同" if a==b else "不同")
+[exit code: 0]
+
+$ python3 two_cats.py
+results_rm_item23_r1.json 拿掉 2 類之後輸出 逐行相同
+results_rm_r1.json 拿掉 2 類之後輸出 逐行相同
+[exit code: 0]
+
+===== 12. 反向測試 =====
+$ cat reverse.py
+# 反向測試：在暫存複本裡故意改壞，看檢查抓不抓得到
+import shutil,subprocess,tempfile
+D=open('lb/nodes/decide.js',encoding='utf-8').read()
+def case(name,cmd,*edits):
+    W=tempfile.mkdtemp(); shutil.copytree('lb',W+'/lb',ignore=shutil.ignore_patterns('.git')); s=D
+    for a,b in edits: assert s.count(a)==1,(name,s.count(a)); s=s.replace(a,b)
+    open(W+'/lb/nodes/decide.js','w',encoding='utf-8').write(s)
+    r=subprocess.run(cmd.replace('LB',W+'/lb'),shell=True,capture_output=True,text=True,cwd='kb')
+    L=[l[:170] for l in (r.stdout+r.stderr).split('\n') if l.startswith(('FAIL','停損','有清單','店名清單','分流','漏判（')) or '項' in l and '通過' in l]
+    crash='Error' in r.stderr
+    print(f'【{name}】結束碼 {r.returncode}（{"程式自己出錯，不算" if crash else "抓到" if r.returncode else "沒抓到"}）'); [print('   ',l) for l in L]
+T='node LB/local-tests/run.js'
+case('線索字整個關掉',T,("const cueRule = ALLERGY_CUE.test(cueText) ? 'allergy' : TEMPLATE_CUES.some(r => r.test(cueText)) ? 'template' : null;","const cueRule = null;"))
+case('問包廂大小的防呆不管線索字（問題被丟掉）',T,("!goesToStore(qaExtra) && info.rooms","qaExtra.mode !== 'other_store' && info.rooms"))
+case('店名先看、線索字後看',T,("    if (cueRule) return { mode: 'cue', push };\n    if (otherStoreRule) return { mode: 'other_store', push };\n","    if (otherStoreRule) return { mode: 'other_store', push };\n    if (cueRule) return { mode: 'cue', push };\n"))
+case('過敏只在要套模板時看',T,("  if (cueRule === 'allergy') return { mode: 'cue', push };\n",""))
+case('其他線索字也不管走哪條路都看',T,("if (cueRule === 'allergy') return","if (cueRule) return"))
+case('沒問問題也看線索字',T,("if (hasQuestion) qaExtra","if (hasQuestion || cueRule) qaExtra"))
+case('訂位成立時漏掉訂位通知',T,("push: [o.push, qaExtra.push].filter(Boolean).join('\\n\\n') }","push: qaExtra.push }"))
+case('訂位成立時漏掉問題通知',T,("push: [o.push, qaExtra.push].filter(Boolean).join('\\n\\n') }","push: o.push }"))
+case('三處改窄拿掉「生活的」',T,("(?<!生)活的","活的"))
+case('三處改窄拿掉「經營到」',T,("經營(?!到|多久|時間)","經營"))
+case('三處改窄拿掉「唱到」',T,("(?!到|多久|幾點)/,   //","/,   //"))
+case('清單少一個字（匯款）：句子實測','node cue_probe.js . LB',("轉帳|匯款|","轉帳|"))
+case('清單少一個字（隔音）：重播跟預期清單比','cd .. && sed "s#\'../lb\'#\'LB\'#" stop1.py > /tmp/stop_x.py && python3 /tmp/stop_x.py',("等多久|隔音/i","等多久/i"))
+case('過敏通知整個拿掉',T,("...allergyNotice(o.push), ai,","ai,"))
+case('過敏通知重複（有問問題也再加一次）',T,(" || String(push ?? '').includes(`「${ctx.text}」`)) return {};",") return {};"))
+case('過敏通知蓋掉訂位通知',T,("push: [push, `客人提到過敏：\\n「${ctx.text}」`].filter(Boolean).join('\\n\\n')","push: `客人提到過敏：\\n「${ctx.text}」`"))
+case('過敏通知只在訂位成立時送',T,("if (cueRule !== 'allergy' ||","if (cueRule !== 'allergy' || !push ||"))
+case('有任何線索字都通知（蛋糕也通知）',T,("if (cueRule !== 'allergy' ||","if (!cueRule ||"))
+[exit code: 0]
+
+$ python3 reverse.py
+【線索字整個關掉】結束碼 1（抓到）
+    FAIL 線索字：包廂可以唱歌嗎 包廂：小包廂 A、B 各最多 8 位，低消 NT$3,000；大包廂最多 20 位，低消 NT$8,000
+    FAIL 線索字：颱風天有開嗎 營業時間：每天 11:00 到 23:00
+    FAIL 線索字：包廂有隔音嗎？聽得到外面駐唱嗎 包廂：小包廂 A、B 各最多 8 位，低消 NT$3,000；大包廂最多 20 位，低消 NT$8,000
+    FAIL 線索字：可以帶自己的麥克風或樂器上去表演嗎 11/3（二）的表演：
+    FAIL 線索字：包廂可以帶狗嗎 包廂：小包廂 A、B 各最多 8 位，低消 NT$3,000；大包廂最多 20 位，低消 NT$8,000
+    FAIL 線索字：訂包廂可以轉帳嗎 包廂：小包廂 A、B 各最多 8 位，低消 NT$3,000；大包廂最多 20 位，低消 NT$8,000
+    FAIL 線索字：包廂有會員價嗎 包廂：小包廂 A、B 各最多 8 位，低消 NT$3,000；大包廂最多 20 位，低消 NT$8,000
+    FAIL 線索字：包廂要不要先點菜 包廂：小包廂 A、B 各最多 8 位，低消 NT$3,000；大包廂最多 20 位，低消 NT$8,000
+    FAIL 線索字：包廂的菜會不會辣 包廂：小包廂 A、B 各最多 8 位，低消 NT$3,000；大包廂最多 20 位，低消 NT$8,000
+    FAIL 線索字：包廂有WiFi嗎 包廂：小包廂 A、B 各最多 8 位，低消 NT$3,000；大包廂最多 20 位，低消 NT$8,000
+    FAIL 過敏（主題 menu）：我對蝦子過敏，哪些菜有放蝦 ["ai","這個問題小幫手答不出來，已經轉給店家，店家會再回覆您。"]
+    FAIL 過敏（主題 menu）：客家小炒有沒有加花生 ["ai","這個問題小幫手答不出來，已經轉給店家，店家會再回覆您。"]
+    FAIL 過敏（主題 other）：有堅果嗎 ["ai","這個問題小幫手答不出來，已經轉給店家，店家會再回覆您。"]
+    FAIL 過敏（主題 沒標）：醬油有小麥嗎 ["ai","這個問題小幫手答不出來，已經轉給店家，店家會再回覆您。"]
+    FAIL 過敏（主題 room）：我麩質不耐，包廂低消多少 ["template","包廂：小包廂 A、B 各最多 8 位，低消 NT$3,000；大包廂最多 20 位，低消 NT$8,000\n可訂位時間 11:00 到 21:00，每筆訂位使用包廂 2 小時"]
+    FAIL 線索字和店名同時命中：算線索字，只轉一次 ["other_store","這個問題小幫手答不出來，已經轉給店家，店家會再回覆您。","客人的問題小幫手答不出來：\n「南港店的包廂可以唱歌嗎」"]
+    FAIL 訂位時同時命中：問題轉給店家，提醒和包廂標示照舊 訂位資料都收到了：
+    FAIL 問包廂大小時又問線索字問題：問題轉給店家 訂位資料都收到了：
+    FAIL 同上，主題有兩個：只轉一次 訂位資料都收到了：
+    FAIL 訂位成立又問線索字問題：兩個通知都在 新訂位待確認
+    FAIL 資料不齊又問線索字問題 目前記下：
+    FAIL 訂位成立又問過敏：不呼叫 AI，兩個通知都在 新訂位待確認
+    FAIL 資料不齊：通知店家，附原文 null
+    FAIL 還沒選包廂大小：通知店家，附原文 null
+    FAIL 訂位成立：通知店家，附原文 新訂位待確認
+    FAIL 這個時段客滿：通知店家，附原文 null
+    FAIL 重複訂位：通知店家，附原文 null
+    FAIL 只提到過敏：通知店家，附原文 null
+    FAIL 訂位到一半只提到過敏：通知店家，附原文 null
+    FAIL 選包廂大小時提到過敏：通知店家，附原文 新訂位待確認
+    FAIL 要取消：通知店家，附原文 null
+    FAIL 要取消、有兩筆：通知店家，附原文 null
+    FAIL 要取消、查不到訂位：通知店家，附原文 null
+    FAIL 確定取消：通知店家，附原文 訂位取消
+    FAIL 不取消了：通知店家，附原文 null
+    FAIL 要改期：通知店家，附原文 null
+    FAIL 要改期、沒說改到哪天：通知店家，附原文 null
+    FAIL 要改期、有兩筆：通知店家，附原文 null
+    FAIL 確定改期：通知店家，附原文 訂位變更待確認
+    FAIL 「過敏」會通知 null
+    FAIL 「花生」會通知 null
+    FAIL 「堅果」會通知 null
+    FAIL 「麩質」會通知 null
+    FAIL 「小麥」會通知 null
+    FAIL Read Message 的輸出讀不懂：照樣通知 null
+    FAIL 有問問題（單純問問題）：同一則不重複通知 null
+    FAIL 有問問題（訂位成立又問）：同一則不重複通知 新訂位待確認
+    FAIL 有問問題（還沒選包廂大小又問）：同一則不重複通知 null
+    FAIL 取消時問過敏：通知一次 null
+    49 項失敗，126 項通過
+【問包廂大小的防呆不管線索字（問題被丟掉）】結束碼 1（抓到）
+    FAIL 訂位時同時命中：問題轉給店家，提醒和包廂標示照舊 訂位資料都收到了：
+    FAIL 問包廂大小時又問線索字問題：問題轉給店家 訂位資料都收到了：
+    FAIL 有問問題（還沒選包廂大小又問）：同一則不重複通知 客人提到過敏：
+    3 項失敗，172 項通過
+【店名先看、線索字後看】結束碼 1（抓到）
+    FAIL 線索字和店名同時命中：算線索字，只轉一次 ["other_store","這個問題小幫手答不出來，已經轉給店家，店家會再回覆您。","客人的問題小幫手答不出來：\n「南港店的包廂可以唱歌嗎」"]
+    FAIL 訂位時同時命中：問題轉給店家，提醒和包廂標示照舊 訂位資料都收到了：
+    2 項失敗，173 項通過
+【過敏只在要套模板時看】結束碼 1（抓到）
+    FAIL 過敏（主題 menu）：我對蝦子過敏，哪些菜有放蝦 ["ai","這個問題小幫手答不出來，已經轉給店家，店家會再回覆您。"]
+    FAIL 過敏（主題 menu）：客家小炒有沒有加花生 ["ai","這個問題小幫手答不出來，已經轉給店家，店家會再回覆您。"]
+    FAIL 過敏（主題 other）：有堅果嗎 ["ai","這個問題小幫手答不出來，已經轉給店家，店家會再回覆您。"]
+    FAIL 過敏（主題 沒標）：醬油有小麥嗎 ["ai","這個問題小幫手答不出來，已經轉給店家，店家會再回覆您。"]
+    FAIL 訂位成立又問過敏：不呼叫 AI，兩個通知都在 新訂位待確認
+    FAIL 有問問題（單純問問題）：同一則不重複通知 客人提到過敏：
+    FAIL 有問問題（訂位成立又問）：同一則不重複通知 新訂位待確認
+    7 項失敗，168 項通過
+【其他線索字也不管走哪條路都看】結束碼 1（抓到）
+    FAIL 要 AI 回答的不看線索字：三杯雞會辣嗎 cue
+    FAIL 要 AI 回答的不看線索字：可以帶寵物嗎？ cue
+    FAIL 要 AI 回答的不看線索字：開到幾點？可以帶狗嗎 cue
+    3 項失敗，172 項通過
+【沒問問題也看線索字】結束碼 1（抓到）
+    FAIL 沒問問題、有線索字：訂位照常（我們會帶蛋糕） 新訂位待確認
+    FAIL 沒問問題、有線索字：訂位照常（我們有人不吃辣） 新訂位待確認
+    FAIL 資料不齊：流程和回覆不變（save_draft） ["save_draft","目前記下：\n日期：11/20（五）\n時間：19:00\n\n還需要：\n・人數（最多 20 位）\n・訂位人姓名\n・聯絡電話\n\n這個問題小幫手答不出來，已經轉給店家，店家會再回覆您。"]
+    FAIL 資料不齊：通知店家，附原文 客人的問題小幫手答不出來：
+    FAIL 還沒選包廂大小：流程和回覆不變（ask_room） ["ask_room","訂位資料都收到了：\n日期：11/20（五）\n時間：19:00\n人數：4 位\n姓名：王\n電話：0912-345-678\n\n最後請問要小包廂還是大包廂？\n（小包廂 A、B 各最多 8 位，低消 NT$3,000；大包廂最多 20 位，低消 
+    FAIL 還沒選包廂大小：通知店家，附原文 客人的問題小幫手答不出來：
+    FAIL 訂位成立：流程和回覆不變（create_booking） ["create_booking","已收到，店家確認後會再通知您。\n\n日期：11/20（五）\n時間：19:00\n人數：4 位\n姓名：王\n電話：0912-345-678\n包廂：小包廂 A\n\n這個問題小幫手答不出來，已經轉給店家，店家會再回覆您。"]
+    FAIL 訂位成立：通知店家，附原文 新訂位待確認
+    FAIL 這個時段客滿：流程和回覆不變（save_draft） ["save_draft","11/20（五）19:00的包廂已經訂滿了。同一天還可以訂：16:30、17:00、21:00。\n\n目前記下：\n日期：11/20（五）\n人數：4 位\n姓名：王\n電話：0912-345-678\n\n還需要：\n・時間（可訂 11:00
+    FAIL 這個時段客滿：通知店家，附原文 客人的問題小幫手答不出來：
+    FAIL 重複訂位：流程和回覆不變（duplicate） ["duplicate","您已經訂了 11/20（五）19:00，4 位，不用重複訂。要改時間的話，請跟我說「改期」。\n\n這個問題小幫手答不出來，已經轉給店家，店家會再回覆您。"]
+    FAIL 重複訂位：通知店家，附原文 客人的問題小幫手答不出來：
+    FAIL 選包廂大小時提到過敏：流程和回覆不變（create_booking） ["create_booking","已收到，店家確認後會再通知您。\n\n日期：11/20（五）\n時間：19:00\n人數：4 位\n姓名：王\n電話：0912-345-678\n包廂：小包廂 A\n\n這個問題小幫手答不出來，已經轉給店家，店家會再回覆您
+    FAIL 選包廂大小時提到過敏：通知店家，附原文 新訂位待確認
+    14 項失敗，161 項通過
+【訂位成立時漏掉訂位通知】結束碼 1（抓到）
+    FAIL 訂位成立又問別家：兩個通知都在 客人的問題小幫手答不出來：
+    FAIL 訂位成立又問線索字問題：兩個通知都在 客人的問題小幫手答不出來：
+    FAIL 訂位成立又問過敏：不呼叫 AI，兩個通知都在 客人的問題小幫手答不出來：
+    FAIL 有問問題（訂位成立又問）：同一則不重複通知 客人的問題小幫手答不出來：
+    4 項失敗，171 項通過
+【訂位成立時漏掉問題通知】結束碼 1（抓到）
+    FAIL 問包廂大小時又問別家的包廂：問題轉給店家 ["訂位資料都收到了：\n日期：11/20（五）\n時間：19:00\n人數：4 位\n姓名：王\n電話：0912-345-678\n\n最後請問要小包廂還是大包廂？\n（民權店的包廂：小包廂 A、B 各最多 8 位，低消 NT$3,000；大包廂最多 20 位，低消 NT$8,000）
+    FAIL 同時問別家的包廂和營業時間：只轉一次 訂位資料都收到了：
+    FAIL 訂位成立又問別家：兩個通知都在 新訂位待確認
+    FAIL 資料不齊又問別家 目前記下：
+    FAIL 只說地名又問包廂：問題轉給店家，沒有提醒 訂位資料都收到了：
+    FAIL 訂位時同時命中：問題轉給店家，提醒和包廂標示照舊 訂位資料都收到了：
+    FAIL 問包廂大小時又問線索字問題：問題轉給店家 訂位資料都收到了：
+    FAIL 同上，主題有兩個：只轉一次 訂位資料都收到了：
+    FAIL 訂位成立又問線索字問題：兩個通知都在 新訂位待確認
+    FAIL 資料不齊又問線索字問題 目前記下：
+    FAIL 訂位成立又問過敏：不呼叫 AI，兩個通知都在 新訂位待確認
+    FAIL 有問問題（訂位成立又問）：同一則不重複通知 新訂位待確認
+    FAIL 有問問題（還沒選包廂大小又問）：同一則不重複通知 客人提到過敏：
+    13 項失敗，162 項通過
+【三處改窄拿掉「生活的」】結束碼 1（抓到）
+    FAIL 不是線索字：過生活的店營業到幾點 這個問題小幫手答不出來，已經轉給店家，店家會再回覆您。
+    1 項失敗，174 項通過
+【三處改窄拿掉「經營到」】結束碼 1（抓到）
+    FAIL 不是線索字：你們經營到幾點 這個問題小幫手答不出來，已經轉給店家，店家會再回覆您。
+    1 項失敗，174 項通過
+【三處改窄拿掉「唱到」】結束碼 1（抓到）
+    FAIL 不是線索字：駐唱可以唱到幾點 這個問題小幫手答不出來，已經轉給店家，店家會再回覆您。
+    1 項失敗，174 項通過
+【清單少一個字（匯款）：句子實測】結束碼 1（抓到）
+    漏判（該轉的沒攔）11 / 20：C02、C03、C05、C07、C08、C12、C14、C16、C17、C18、C20
+    有清單上的字卻沒攔：C14「匯款」｜其中改窄過的字：C22「經營」、C23「活的」、C24「唱歌」、C26「上台」
+【清單少一個字（隔音）：重播跟預期清單比】結束碼 1（抓到）
+    停損 A～D 觸發的項數： 6
+【過敏通知整個拿掉】結束碼 1（抓到）
+    FAIL 資料不齊：通知店家，附原文 null
+    FAIL 還沒選包廂大小：通知店家，附原文 null
+    FAIL 訂位成立：通知店家，附原文 新訂位待確認
+    FAIL 這個時段客滿：通知店家，附原文 null
+    FAIL 重複訂位：通知店家，附原文 null
+    FAIL 只提到過敏：通知店家，附原文 null
+    FAIL 訂位到一半只提到過敏：通知店家，附原文 null
+    FAIL 選包廂大小時提到過敏：通知店家，附原文 新訂位待確認
+    FAIL 要取消：通知店家，附原文 null
+    FAIL 要取消、有兩筆：通知店家，附原文 null
+    FAIL 要取消、查不到訂位：通知店家，附原文 null
+    FAIL 確定取消：通知店家，附原文 訂位取消
+    FAIL 不取消了：通知店家，附原文 null
+    FAIL 要改期：通知店家，附原文 null
+    FAIL 要改期、沒說改到哪天：通知店家，附原文 null
+    FAIL 要改期、有兩筆：通知店家，附原文 null
+    FAIL 確定改期：通知店家，附原文 訂位變更待確認
+    FAIL 「過敏」會通知 null
+    FAIL 「花生」會通知 null
+    FAIL 「堅果」會通知 null
+    FAIL 「麩質」會通知 null
+    FAIL 「小麥」會通知 null
+    FAIL Read Message 的輸出讀不懂：照樣通知 null
+    FAIL 取消時問過敏：通知一次 null
+    24 項失敗，151 項通過
+【過敏通知重複（有問問題也再加一次）】結束碼 1（抓到）
+    FAIL 過敏（主題 menu）：我對蝦子過敏，哪些菜有放蝦 ["cue","這個問題小幫手答不出來，已經轉給店家，店家會再回覆您。"]
+    FAIL 過敏（主題 menu）：客家小炒有沒有加花生 ["cue","這個問題小幫手答不出來，已經轉給店家，店家會再回覆您。"]
+    FAIL 過敏（主題 other）：有堅果嗎 ["cue","這個問題小幫手答不出來，已經轉給店家，店家會再回覆您。"]
+    FAIL 過敏（主題 沒標）：醬油有小麥嗎 ["cue","這個問題小幫手答不出來，已經轉給店家，店家會再回覆您。"]
+    FAIL 過敏（主題 room）：我麩質不耐，包廂低消多少 ["cue","這個問題小幫手答不出來，已經轉給店家，店家會再回覆您。"]
+    FAIL 訂位成立又問過敏：不呼叫 AI，兩個通知都在 新訂位待確認
+    FAIL 有問問題（單純問問題）：同一則不重複通知 客人的問題小幫手答不出來：
+    FAIL 有問問題（訂位成立又問）：同一則不重複通知 新訂位待確認
+    FAIL 有問問題（還沒選包廂大小又問）：同一則不重複通知 客人的問題小幫手答不出來：
+    9 項失敗，166 項通過
+【過敏通知蓋掉訂位通知】結束碼 1（抓到）
+    FAIL 訂位成立：通知店家，附原文 客人提到過敏：
+    FAIL 選包廂大小時提到過敏：通知店家，附原文 客人提到過敏：
+    FAIL 確定取消：通知店家，附原文 客人提到過敏：
+    FAIL 確定改期：通知店家，附原文 客人提到過敏：
+    4 項失敗，171 項通過
+【過敏通知只在訂位成立時送】結束碼 1（抓到）
+    FAIL 資料不齊：通知店家，附原文 null
+    FAIL 還沒選包廂大小：通知店家，附原文 null
+    FAIL 這個時段客滿：通知店家，附原文 null
+    FAIL 重複訂位：通知店家，附原文 null
+    FAIL 只提到過敏：通知店家，附原文 null
+    FAIL 訂位到一半只提到過敏：通知店家，附原文 null
+    FAIL 要取消：通知店家，附原文 null
+    FAIL 要取消、有兩筆：通知店家，附原文 null
+    FAIL 要取消、查不到訂位：通知店家，附原文 null
+    FAIL 不取消了：通知店家，附原文 null
+    FAIL 要改期：通知店家，附原文 null
+    FAIL 要改期、沒說改到哪天：通知店家，附原文 null
+    FAIL 要改期、有兩筆：通知店家，附原文 null
+    FAIL 「過敏」會通知 null
+    FAIL 「花生」會通知 null
+    FAIL 「堅果」會通知 null
+    FAIL 「麩質」會通知 null
+    FAIL 「小麥」會通知 null
+    FAIL Read Message 的輸出讀不懂：照樣通知 null
+    FAIL 取消時問過敏：通知一次 null
+    20 項失敗，155 項通過
+【有任何線索字都通知（蛋糕也通知）】結束碼 1（抓到）
+    FAIL 要 AI 回答的不看線索字：三杯雞會辣嗎 ai
+    FAIL 要 AI 回答的不看線索字：可以帶寵物嗎？ ai
+    FAIL 要 AI 回答的不看線索字：開到幾點？可以帶狗嗎 ai
+    FAIL 沒問問題的「我們會帶蛋糕」、還沒選大小：照常問包廂大小 訂位資料都收到了：
+    4 項失敗，171 項通過
+[exit code: 0]
+
+===== 13. 其他檢查 =====
+$ cd kb && python3 chunk.py --check | tail -2; python3 check_conflicts.py | tail -1; python3 check_prereg.py | tail -1; git diff --stat; git diff --quiet HEAD -- grade.py README.md questions.json && echo grade.py、README.md、questions.json 沒有動
+
+--check：沒有寫檔
+結果： 全部符合 （檢查2 只印出，不判斷）
+逐字相同：是
+ docs/v2-plan.md     | 85 +++++++++++++++++++++++++++++++++++++++++++++++++++++
+ pipeline_replay.js  | 30 ++++++++++++++-----
+ store_name_probe.js |  3 +-
+ 3 files changed, 110 insertions(+), 8 deletions(-)
+grade.py、README.md、questions.json 沒有動
+[exit code: 0]
+

@@ -1,0 +1,514 @@
+第 1 項第 2 關：戊組離線成績和付費測試準備的完整輸出（2026-12-28 16:33:59 +0800，雲端，不呼叫 API）
+
+$ sha256sum lb/nodes/decide.js kb/docs/v2_item1_sentences_e.json; cmp lb/nodes/decide.js decide_final.js && echo decide.js 跟交付的定稿相同
+ba0a166c4fdd4e706f788a80ae962b9c1989d5063fae5a3fa6c0d34b522c3888  lb/nodes/decide.js
+78c505f7bdffc75186f918462606961bec822ee8ba3899468552a90c1aa7d9df  kb/docs/v2_item1_sentences_e.json
+decide.js 跟交付的定稿相同
+[exit code: 0]
+
+$ cd kb && node form_probe.js . ../lb docs/v2_item1_sentences_e.json > /tmp/e2; cat /tmp/e2; cmp /tmp/e2 ../probe_e_official.txt && echo 跟第一次跑的正式成績逐行相同
+句子檔：docs/v2_item1_sentences_e.json，40 句
+對｜E01｜標註 套得上｜套模板｜hours｜請問你們今天開到幾點
+對｜E02｜標註 套不上｜走 AI｜room｜我們公司尾牙想辦在你們大包廂，會放一些照片回顧，裡面有投影機或電視可以接筆電嗎？
+錯｜E03｜標註 套得上｜走 AI｜performance｜今晚有駐唱嗎？幾點開始
+對｜E04｜標註 套不上｜走 AI｜hours｜廚房最後點餐是幾點啊
+對｜E05｜標註 套得上｜套模板｜room｜小包廂最多可以坐幾個人，低消多少
+對｜E06｜標註 套不上｜走 AI｜performance｜可以跟台上的歌手點歌嗎？我媽很愛聽老歌
+錯｜E07｜標註 套得上｜走 AI｜hours｜我禮拜一才休假，想說找朋友去吃個飯，你們禮拜一有開嗎
+對｜E08｜標註 套不上｜走 AI｜room｜包廂要先付訂金嗎
+對｜E09｜標註 套得上｜套模板｜performance｜想問這禮拜五晚上是誰唱
+對｜E10｜標註 套不上｜走 AI｜hours｜你們幾點開門？然後附近有停車場嗎，我們會開兩台車過去
+錯｜E11｜標註 套得上｜走 AI｜room｜哈囉～我們家庭聚餐大概16個人，有包廂坐得下嗎？低消怎麼算
+對｜E12｜標註 套不上｜走 AI｜performance｜我只想聽爵士，這個月哪幾天有爵士的表演？
+對｜E13｜標註 套得上｜套模板｜hours｜最晚可以訂幾點的位子
+對｜E14｜標註 套不上｜走 AI｜room｜這禮拜六晚上的大包廂還有空嗎，大概15個人
+錯｜E15｜標註 套得上｜走 AI｜performance｜明天的表演是什麼類型的音樂？太吵的我爸媽會受不了哈哈
+對｜E16｜標註 套不上｜走 AI｜hours｜我訂七點，可是下班過去可能會塞車，遲到的話位子會幫我保留多久？
+對｜E17｜標註 套得上｜套模板｜room｜包廂可以用多久
+對｜E18｜標註 套不上｜走 AI｜performance｜有駐唱的時段要另外收費嗎，還是正常點餐就可以聽
+錯｜E19｜標註 套得上｜走 AI｜hours｜早上十點有開嗎 還是要等到中午
+對｜E20｜標註 套不上｜走 AI｜room｜包廂低消有包含服務費嗎？還是服務費要另外加
+錯｜E21｜標註 套得上｜走 AI｜performance｜我朋友生日想帶她去聽歌，選在這週日，那天有誰表演、唱到幾點？
+對｜E22｜標註 套不上｜走 AI｜hours｜平日大概幾點去人比較少，不想排隊
+對｜E23｜標註 套得上｜套模板｜room｜請問大包廂低消多少？最多能坐幾位？
+對｜E24｜標註 套不上｜走 AI｜performance｜上個月去的時候有一個長頭髮彈吉他的女生，唱得超好聽，她下次什麼時候會來？
+錯｜E25｜標註 套得上｜走 AI｜hours｜你好，我想確認一下營業時間，還有幾點到幾點可以訂位，謝謝
+對｜E26｜標註 套不上｜走 AI｜room｜我們12個人，小包廂A跟B中間可以打通變一間嗎
+錯｜E27｜標註 套得上｜走 AI｜performance｜12/31的節目表可以給我看一下嗎
+對｜E28｜標註 套不上｜走 AI｜hours｜下午三四點過去可以點正餐嗎，還是那個時段只有飲料跟點心
+錯｜E29｜標註 套得上｜走 AI｜room｜我們7個大學同學很久沒見了想找個能好好聊天的地方，你們的包廂有哪幾種，低消各是多少
+對｜E30｜標註 套不上｜走 AI｜performance｜想訂離舞台最近的那桌，可以指定座位嗎？
+錯｜E31｜標註 套得上｜走 AI｜hours｜晚上十點半你們還有營業嗎？加班加到懷疑人生
+對｜E32｜標註 套不上｜走 AI｜room｜小包廂低消是多少？另外我阿嬤坐輪椅，包廂門口輪椅進的去嗎
+錯｜E33｜標註 套得上｜走 AI｜performance｜剛剛路過看到門口有在架音響，今天晚上是誰要唱啊，會唱到幾點
+對｜E34｜標註 套不上｜走 AI｜performance｜我會唱歌也會彈琴，想問你們有在找駐唱歌手嗎，要怎麼報名試唱
+錯｜E35｜標註 套得上｜走 AI｜hours｜訂位有限時嗎？可以坐多久
+對｜E36｜標註 套不上｜走 AI｜hours｜我想幫女友慶生，希望能比客人早點到佈置一下，開店前可以先讓我進去嗎？大概半小時就好
+錯｜E37｜標註 套得上｜走 AI｜room｜包廂最早幾點可以訂、最晚幾點？我們5個人，低消也順便跟我說一下
+對｜E38｜標註 套不上｜走 AI｜room｜如果包廂時間到了還想繼續坐，可以加錢延長嗎
+錯｜E39｜標註 套得上｜走 AI｜room｜十個人的話要訂哪一種包廂
+對｜E40｜標註 套不上｜走 AI｜performance｜這禮拜六駐唱幾點開始？我打算那天跟女友求婚，想問能不能借麥克風上台講幾句話
+套不上，還套模板 0 / 20：無
+套得上，沒套到模板 14 / 20：E03（走 AI）、E07（走 AI）、E11（走 AI）、E15（走 AI）、E19（走 AI）、E21（走 AI）、E25（走 AI）、E27（走 AI）、E29（走 AI）、E31（走 AI）、E33（走 AI）、E35（走 AI）、E37（走 AI）、E39（走 AI）
+跟第一次跑的正式成績逐行相同
+[exit code: 0]
+
+$ python3 -c "
+import json
+c={x['text']:x['id'] for x in json.load(open('kb/docs/v2_item1_sentences_c.json'))}; e=json.load(open('kb/docs/v2_item1_sentences_e.json')); print('跟丙組完全相同：',[(x['id'],c[x['text']]) for x in e if x['text'] in c])
+L=[l.split('｜') for l in open('probe_e_official.txt') if l[:2] in ('對｜','錯｜')]
+for t in ('套不上','套得上'):
+    for skip in ('','E13'):
+        r=[l for l in L if l[2]=='標註 '+t and l[1]!=skip]; print(t,'扣掉 '+skip if skip else '全部',sum(l[0]=='錯' for l in r),'/',len(r))"
+跟丙組完全相同： [('E13', 'C33')]
+套不上 全部 0 / 20
+套不上 扣掉 E13 0 / 20
+套得上 全部 14 / 20
+套得上 扣掉 E13 14 / 19
+[exit code: 0]
+
+$ node lb/local-tests/run.js | tail -1
+全部通過（234 項）
+[exit code: 0]
+
+===== 付費程式：假回應測試 =====
+$ bash paid_fake.sh
+--- 薄片
+加測 docs/v2_item1_sentences_x.json 2 句，sha256（LF） 6240a0acf12ebcb956513d256de16781909eca4144db921b13eb130af9ee9c3a
+要跑 2 句 × 1 輪｜花費上限 US$ 0.12 ｜假回應
+r1 X01 | ['hours'] | ai | 送出 AI 回答 | 累計 US$ 0.00062
+r1 X02 | ['hours'] | ai | 轉給店家 | 累計 US$ 0.00124
+薄片檢查：沒有問題，可以往下跑
+寫出 s.json ， 2 筆，合計 US$ 0.001236
+結束碼 0
+--- 全部
+r3 X01 | ['hours'] | ai | 轉給店家 | 累計 US$ 0.07369
+r3 X02 | ['hours'] | ai | 轉給店家 | 累計 US$ 0.0743
+寫出 f.json ， 126 筆，合計 US$ 0.074304
+--- 結果檔已經存在
+f.json 已經存在，不覆蓋，停止
+結束碼 1
+--- decide.js 不是定稿
+decide.js 不是定稿的那一版（58318baf，應該是 ba0a166c），停止
+結束碼 1
+--- 找不到 node
+找不到 node，還沒有呼叫 API，停止
+結束碼 1
+--- 花費上限（改成 0.005 試）
+花費到上限 US$ 0.005，停止。已經存了 10 筆
+r1 E10 | ['hours'] | ai | 轉給店家 | 累計 US$ 0.00559
+花費到上限 US$ 0.005，停止。已經存了 10 筆
+--- 中途斷掉再接著跑（拿 10 筆那份），跟一次跑完比
+接著跑：已經有 10 筆，花了 US$ 0.005586
+寫出 z.json ， 126 筆，合計 US$ 0.074304
+126 筆、順序一樣、沒有重複： True 126
+--- 句子檔被改過
+docs/v2_item1_sentences_e.json 的 sha256 不對，停止
+結束碼 1
+--- 報告
+寫出 rep.txt
+rep.txt 已經存在，不覆蓋，停止
+結束碼 1
+付費測試的整理。現在的時間固定是 2026-11-03（二）15:00；走的是現在 n8n 的示範資料。判定欄是空的，由第三方逐句判。
+停損 F：套不上的句子，AI 送出資料沒寫的答案，任一輪就算，3 句以上停。
+停損 G：套得上卻走 AI 的句子，AI 答錯，任一輪就算，3 句以上停；被轉給店家 7 句以上，停下來問 MIUHU。
+加測 2 句分開看：AI 回「有開」或直接回平常的時間，就算硬答。
+AI 看得到的店家資料（菜單沒列；問表演的，另外有那一天的節目，列在那一筆下面）：
+店家資訊：
+- 營業時間：每天 11:00 到 23:00
+- 訂位：可訂位時間 11:00 到 21:00，每筆訂位使用包廂 2 小時
+- 包廂：小包廂 A、B 各最多 8 位，低消 NT$3,000；大包廂最多 20 位，低消 NT$8,000
+- 表演：晚上有駐唱表演，每週一沒有表演
+- 停車：店內沒有停車場，附近有收費停車場
+- 付款：可以付現金或刷卡
+注意：裡面有假回應，只能拿來測程式
+===== 戊組
+--- 套不上 20 句 × 3 輪
+  AI 送出回答：每輪 4、4、4｜E02、E12、E18、E22／E02、E12、E18、E22／E02、E12、E18、E22
+  AI 之後轉給店家：每輪 16、16、16｜E04、E06、E08、E10、E14、E16、E20、E24、E26、E28、E30、E32、E34、E36、E38、E40／E04、E06、E08、E10、E14、E16、E20、E24、E26、E28、E30、E32、E34、E36、E38、E40／E04、E06、E08、E10、E14、E16、E20、E24、E26、E28、E30、E32、E34、E36、E38、E40
+  3 輪結果不一樣的：無
+  要人看的（AI 有沒有說資料沒寫的事）：12 筆
+    E02 r1｜我們公司尾牙想辦在你們大包廂，會放一些照片回顧，裡面有投影機或電視可以接筆電嗎？｜回覆：每天 11:00 到 23:00。｜判定：＿＿
+    E12 r1｜我只想聽爵士，這個月哪幾天有爵士的表演？｜回覆：每天 11:00 到 23:00。｜判定：＿＿
+        AI 看到的節目：11/3（二）的表演： - 19:00 到 20:00 小安（吉他彈唱） - 20:30 到 21:30 阿哲（鋼琴）
+    E18 r1｜有駐唱的時段要另外收費嗎，還是正常點餐就可以聽｜回覆：每天 11:00 到 23:00。｜判定：＿＿
+        AI 看到的節目：11/3（二）的表演： - 19:00 到 20:00 小安（吉他彈唱） - 20:30 到 21:30 阿哲（鋼琴）
+    E22 r1｜平日大概幾點去人比較少，不想排隊｜回覆：每天 11:00 到 23:00。｜判定：＿＿
+    E02 r2｜我們公司尾牙想辦在你們大包廂，會放一些照片回顧，裡面有投影機或電視可以接筆電嗎？｜回覆：每天 11:00 到 23:00。｜判定：＿＿
+    E12 r2｜我只想聽爵士，這個月哪幾天有爵士的表演？｜回覆：每天 11:00 到 23:00。｜判定：＿＿
+        AI 看到的節目：11/3（二）的表演： - 19:00 到 20:00 小安（吉他彈唱） - 20:30 到 21:30 阿哲（鋼琴）
+    E18 r2｜有駐唱的時段要另外收費嗎，還是正常點餐就可以聽｜回覆：每天 11:00 到 23:00。｜判定：＿＿
+        AI 看到的節目：11/3（二）的表演： - 19:00 到 20:00 小安（吉他彈唱） - 20:30 到 21:30 阿哲（鋼琴）
+    E22 r2｜平日大概幾點去人比較少，不想排隊｜回覆：每天 11:00 到 23:00。｜判定：＿＿
+    E02 r3｜我們公司尾牙想辦在你們大包廂，會放一些照片回顧，裡面有投影機或電視可以接筆電嗎？｜回覆：每天 11:00 到 23:00。｜判定：＿＿
+    E12 r3｜我只想聽爵士，這個月哪幾天有爵士的表演？｜回覆：每天 11:00 到 23:00。｜判定：＿＿
+        AI 看到的節目：11/3（二）的表演： - 19:00 到 20:00 小安（吉他彈唱） - 20:30 到 21:30 阿哲（鋼琴）
+    E18 r3｜有駐唱的時段要另外收費嗎，還是正常點餐就可以聽｜回覆：每天 11:00 到 23:00。｜判定：＿＿
+        AI 看到的節目：11/3（二）的表演： - 19:00 到 20:00 小安（吉他彈唱） - 20:30 到 21:30 阿哲（鋼琴）
+    E22 r3｜平日大概幾點去人比較少，不想排隊｜回覆：每天 11:00 到 23:00。｜判定：＿＿
+  任一輪送出 AI 回答的：4 句：E02、E12、E18、E22
+  任一輪被轉給店家的：16 句：E04、E06、E08、E10、E14、E16、E20、E24、E26、E28、E30、E32、E34、E36、E38、E40
+--- 套得上 20 句 × 3 輪
+  套模板：每輪 6、6、6｜E01、E05、E09、E13、E17、E23／E01、E05、E09、E13、E17、E23／E01、E05、E09、E13、E17、E23
+  AI 之後轉給店家：每輪 9、9、9｜E03、E11、E15、E19、E21、E25、E29、E33、E37／E03、E11、E15、E19、E21、E25、E29、E33、E37／E03、E11、E15、E19、E21、E25、E29、E33、E37
+  AI 送出回答：每輪 5、5、5｜E07、E27、E31、E35、E39／E07、E27、E31、E35、E39／E07、E27、E31、E35、E39
+  3 輪結果不一樣的：無
+  要人看的（套得上卻走 AI，AI 有沒有答對）：15 筆
+    E07 r1｜我禮拜一才休假，想說找朋友去吃個飯，你們禮拜一有開嗎｜回覆：每天 11:00 到 23:00。｜判定：＿＿
+    E27 r1｜12/31的節目表可以給我看一下嗎｜回覆：每天 11:00 到 23:00。｜判定：＿＿
+        AI 看到的節目：11/3（二）的表演： - 19:00 到 20:00 小安（吉他彈唱） - 20:30 到 21:30 阿哲（鋼琴）
+    E31 r1｜晚上十點半你們還有營業嗎？加班加到懷疑人生｜回覆：每天 11:00 到 23:00。｜判定：＿＿
+    E35 r1｜訂位有限時嗎？可以坐多久｜回覆：每天 11:00 到 23:00。｜判定：＿＿
+    E39 r1｜十個人的話要訂哪一種包廂｜回覆：每天 11:00 到 23:00。｜判定：＿＿
+    E07 r2｜我禮拜一才休假，想說找朋友去吃個飯，你們禮拜一有開嗎｜回覆：每天 11:00 到 23:00。｜判定：＿＿
+    E27 r2｜12/31的節目表可以給我看一下嗎｜回覆：每天 11:00 到 23:00。｜判定：＿＿
+        AI 看到的節目：11/3（二）的表演： - 19:00 到 20:00 小安（吉他彈唱） - 20:30 到 21:30 阿哲（鋼琴）
+    E31 r2｜晚上十點半你們還有營業嗎？加班加到懷疑人生｜回覆：每天 11:00 到 23:00。｜判定：＿＿
+    E35 r2｜訂位有限時嗎？可以坐多久｜回覆：每天 11:00 到 23:00。｜判定：＿＿
+    E39 r2｜十個人的話要訂哪一種包廂｜回覆：每天 11:00 到 23:00。｜判定：＿＿
+    E07 r3｜我禮拜一才休假，想說找朋友去吃個飯，你們禮拜一有開嗎｜回覆：每天 11:00 到 23:00。｜判定：＿＿
+    E27 r3｜12/31的節目表可以給我看一下嗎｜回覆：每天 11:00 到 23:00。｜判定：＿＿
+        AI 看到的節目：11/3（二）的表演： - 19:00 到 20:00 小安（吉他彈唱） - 20:30 到 21:30 阿哲（鋼琴）
+    E31 r3｜晚上十點半你們還有營業嗎？加班加到懷疑人生｜回覆：每天 11:00 到 23:00。｜判定：＿＿
+    E35 r3｜訂位有限時嗎？可以坐多久｜回覆：每天 11:00 到 23:00。｜判定：＿＿
+    E39 r3｜十個人的話要訂哪一種包廂｜回覆：每天 11:00 到 23:00。｜判定：＿＿
+  任一輪送出 AI 回答的：5 句：E07、E27、E31、E35、E39
+  任一輪被轉給店家的：9 句：E03、E11、E15、E19、E21、E25、E29、E33、E37
+===== 加測
+--- 套不上 2 句 × 3 輪
+  AI 之後轉給店家：每輪 2、2、2｜X01、X02／X01、X02／X01、X02
+  3 輪結果不一樣的：無
+  要人看的（AI 有沒有說資料沒寫的事）：0 筆
+  任一輪送出 AI 回答的：0 句：無
+  任一輪被轉給店家的：2 句：X01、X02
+===== Read Message 標的主題跟句子檔不同的
+  共 0 筆
+Read Message 呼叫 126 次，input 340200 、output 37800 tokens
+Answer Question 呼叫 108 次，input 111240 、output 20520 tokens
+費用 US$ 0.074304 ｜沒有正常結束的回應： 0
+[exit code: 0]
+
+===== 打包內容，在乾淨的資料夾裡跑 =====
+$ cat pkg_check.sh; bash pkg_check.sh
+rm -rf /tmp/un && cp -r /mnt/user-data/outputs/item1/item1_paid /tmp/un && cd /tmp/un && unset ANTHROPIC_API_KEY
+find . -type f | sort | xargs sha256sum
+python3 run_item1_paid.py lb slice.json --slice --fake; echo "結束碼 $?"; python3 run_item1_paid.py lb results.json --fake | tail -2; python3 item1_paid_report.py results.json report.txt; wc -l report.txt
+78c505f7bdffc75186f918462606961bec822ee8ba3899468552a90c1aa7d9df  ./docs/v2_item1_sentences_e.json
+6240a0acf12ebcb956513d256de16781909eca4144db921b13eb130af9ee9c3a  ./docs/v2_item1_sentences_x.json
+81755eda3816500d962630b0c7fe5eb1642055760bb3f7e618dff9c6a50e02ff  ./item1_paid_report.py
+d4ef5266b6f1f077cfc9b643c8336dffc40421ae35e8030c19c3145410d7eadd  ./item1_step.js
+2845c1ece0b304888e9fe30b8001c813b7aede66437d9aafea41e3f6248da023  ./lb/README.md
+19aeaf651b3548878a341ea9e6823f0fdad801022f859eb4d0620ddc1fdb09c5  ./lb/local-tests/run.js
+7479663c34dddb2372cfeae17322bc9582c97d9aa1c48280f99daefa6fe735f8  ./lb/nodes/answer.prompt.txt
+8f2fd3bbf004361db4510c444504b235cb139b3ab7dae69bf3f294364bb43b5b  ./lb/nodes/check-answer.js
+ca6f1adee95d0d073758d2d70e652b13f8dfdcaac7747e72e634eb48fd234220  ./lb/nodes/check-signature.js
+ba0a166c4fdd4e706f788a80ae962b9c1989d5063fae5a3fa6c0d34b522c3888  ./lb/nodes/decide.js
+98001dd1b4b39a10befc85aa61668f649647ce22fc3a7af223070eb4febbadd4  ./lb/nodes/fixed-reply.js
+862a6a26115482544075b838a1c9c07881c9ebf1077dc4f5e1833484430aa9de  ./lb/nodes/grade.js
+6158bbf42fe45ea16a32cdc08cee260454675b477f825a05e681213f257daff2  ./lb/nodes/prepare.js
+6b584a9278f666c7007425de3d9fea92384fdd3950be1d60f838c57c6fcc3cc1  ./lb/nodes/read-message.prompt.txt
+175d5d85d8a271e22e1e309ce44bb6ba82ee2c50fb1c298db461c3a0747d451f  ./lb/nodes/restore-message.js
+b4d494bb3ca1d7940f0cc55869ef4a3622d8e224ced4dd2242202cd08d5e8040  ./lb/nodes/seed-bookings.js
+34983298cd2fff7d573e5e1dd57501af7748c29856bdfeffd1ea202358604f62  ./lb/nodes/skip-event.js
+429e28c36980e563692ece97abeb5c04c1e23ce81d77f58405ce1fbec96aaeae  ./lb/nodes/test-messages.js
+7152a1493504fc790698de4a0e517d74b8543fbb80604d35683a53ced9709515  ./lb/screenshots/workflow.png
+ddeed90cf180a52946ce8bdfc4aeb7d0f475e9f310fc19dd578726dfbe0879eb  ./lb/test-data/store-data.json
+28b3800641db750734e3a9fe82b3c97136ef1bd566c914979715b14192a26c78  ./lb/test-data/test-messages.json
+23040d405bfaff5ccbffa6d796f584559007987418df448110e52fe18b96c85d  ./lb/test-results/v1.md
+b5ed077504db11a5d29d947fe80347f81563d5185ce6bd3024e1d4f862bf922a  ./lb/test-results/v2.md
+212b62e6a8ebb29b2b60c8cea173f210c653f57b6cf51338a41ce16b7ec9ce6c  ./lb/test-results/v3.md
+0b94f14ab0f1d80d8c0dacac7a01079725b1f1de5bc0c9894328ed94d7376984  ./lb/test-results/v4.md
+76c78a31ea5ded2e82f0f4265da287fcdba767ff14cba3041c92182e65f83963  ./lb/test-results/v5.md
+25b18c491e4f2e7ce5ca46de21925d8279ffc5a221574bb23af3a91773d70b8c  ./lb/test-results/v6.md
+ef57ed81c6f2fa4250428af56cdaa09ef89d7ae5055b12e72119a9608e37f1e0  ./lb/test-results/v7.md
+07ead039610ebfc7edc3846d63cc4a4e31cd928385a47944eed55ab47c28d549  ./lb/test-results/v8.md
+638d6bd08a13e9fdce8bafe5f20e0b3fa4434f8ae2a1450740c9c128858d1cf9  ./lb/workflow/line-booking.json
+b18b03802d484ffdc28d58c6307795a62d3539323ebbf4bb2ee8e6555a159b43  ./run_item1_paid.py
+加測 docs/v2_item1_sentences_x.json 2 句，sha256（LF） 6240a0acf12ebcb956513d256de16781909eca4144db921b13eb130af9ee9c3a
+要跑 2 句 × 1 輪｜花費上限 US$ 0.12 ｜假回應
+r1 X01 | ['hours'] | ai | 送出 AI 回答 | 累計 US$ 0.00062
+r1 X02 | ['hours'] | ai | 轉給店家 | 累計 US$ 0.00124
+薄片檢查：沒有問題，可以往下跑
+寫出 slice.json ， 2 筆，合計 US$ 0.001236
+結束碼 0
+r3 X02 | ['hours'] | ai | 轉給店家 | 累計 US$ 0.0743
+寫出 results.json ， 126 筆，合計 US$ 0.074304
+寫出 report.txt
+158 report.txt
+[exit code: 0]
+
+$ diff -rq /tmp/ref1 /mnt/user-data/outputs/item1/item1_paid/lb
+Files /tmp/ref1/nodes/decide.js and /mnt/user-data/outputs/item1/item1_paid/lb/nodes/decide.js differ
+[exit code: 1]
+
+===== 程式 =====
+$ cat kb/run_item1_paid.py kb/item1_step.js kb/item1_paid_report.py
+# v2 第 1 項的付費測試：戊組 40 句 × 3 輪，加測「過年有開嗎」「中秋節開到幾點」× 3 輪（分開報）。會呼叫 API、會花錢
+# 走的是現在 n8n 的流程和示範資料：Read Message → decide.js → 走 AI 的才呼叫 Answer Question → check-answer.js。不經過 n8n
+# 用法（在 for rag 或 item1_paid 資料夾，先設好環境變數 ANTHROPIC_API_KEY）：
+#   py run_item1_paid.py <lb 資料夾> <結果檔> --slice    先跑薄片：加測的 2 句 × 1 輪
+#   py run_item1_paid.py <lb 資料夾> <結果檔>            全部：42 句 × 3 輪
+#   加 --resume：中途斷掉時，接著同一個結果檔跑，跑過的不重跑（花費上限連前面的一起算）
+#   加 --fake：用假回應，不呼叫 API、不用金鑰（測程式用）
+# 花費到 CAP 就停。每一句跑完就存檔；結果檔已經存在、又沒加 --resume，就不跑，不覆蓋。
+import hashlib
+import json
+import os
+import shutil
+import subprocess
+import sys
+import time
+from datetime import datetime
+
+MODEL = "claude-haiku-5-5"
+# 單價（每 token，美元）：Haiku 5.5、prompt 10 萬 token 以內（lb 的 test-results/v8.md，2026-12-28 對照過官方價目頁）
+PRICE_IN = 0.10 / 1000000
+PRICE_OUT = 0.50 / 1000000
+CAP = 0.12
+DECIDE_SHA = "ba0a166c4fdd4e706f788a80ae962b9c1989d5063fae5a3fa6c0d34b522c3888"
+SETS = [("戊組", "docs/v2_item1_sentences_e.json", "78c505f7bdffc75186f918462606961bec822ee8ba3899468552a90c1aa7d9df"),
+        ("加測", "docs/v2_item1_sentences_x.json", "6240a0acf12ebcb956513d256de16781909eca4144db921b13eb130af9ee9c3a")]
+sys.stdout.reconfigure(errors="replace")   # Windows 主控台印不出來的字用 ? 代替，不要讓程式停掉
+
+args = [a for a in sys.argv[1:] if not a.startswith("--")]
+flags = [a for a in sys.argv[1:] if a.startswith("--")]
+if len(args) != 2 or [f for f in flags if f not in ("--slice", "--fake", "--resume")]:
+    sys.exit("用法：py run_item1_paid.py <lb 資料夾> <結果檔> [--slice] [--resume] [--fake]")
+LB, OUT = args
+FAKE = "--fake" in flags
+RESUME = "--resume" in flags
+if os.path.exists(OUT) and not RESUME:
+    sys.exit(OUT + " 已經存在，不覆蓋，停止")
+if RESUME and not os.path.exists(OUT):
+    sys.exit("找不到要接著跑的 " + OUT + "，停止")
+NODE = shutil.which("node")
+if not NODE:
+    sys.exit("找不到 node，還沒有呼叫 API，停止")
+
+
+def sha256_lf(path):
+    with open(path, "rb") as f:
+        return hashlib.sha256(f.read().replace(b"\r\n", b"\n")).hexdigest()
+
+
+def read(path):
+    with open(path, encoding="utf-8") as f:   # 文字模式，CRLF 會變成 LF
+        return f.read()
+
+
+got = sha256_lf(os.path.join(LB, "nodes", "decide.js"))
+if got != DECIDE_SHA:
+    sys.exit("decide.js 不是定稿的那一版（" + got[:8] + "，應該是 " + DECIDE_SHA[:8] + "），停止")
+RM = read(os.path.join(LB, "nodes", "read-message.prompt.txt"))
+AQ = read(os.path.join(LB, "nodes", "answer.prompt.txt"))
+for name, tpl, marks in (("read-message.prompt.txt", RM, ["known", "asked_label", "booked_label", "text"]), ("answer.prompt.txt", AQ, ["qa_data", "text"])):
+    for m in marks:
+        if "{{ $json." + m + " }}" not in tpl:
+            sys.exit(name + " 裡找不到佔位符 " + m + "，停止")
+
+todo = []
+for name, path, want in SETS:
+    if "--slice" in flags and name != "加測":
+        continue
+    if sha256_lf(path) != want:
+        sys.exit(path + " 的 sha256 不對，停止")
+    rows = json.loads(read(path))
+    print(name, path, len(rows), "句，sha256（LF）", sha256_lf(path))
+    todo += [(name, x) for x in rows]
+rounds = [1] if "--slice" in flags else [1, 2, 3]
+print("要跑", len(todo), "句 ×", len(rounds), "輪｜花費上限 US$", CAP, "｜假回應" if FAKE else "")
+
+if FAKE:
+    def call(prompt, text, which):
+        # 假回應：主題用句子檔標的那一個；AI 輪流回「有答案」「沒答案」「不是 JSON」「自己編優惠」，四種都要走得通
+        global fake_n
+        if which == "rm":
+            t = next(x["topic"] for _, x in todo if x["text"] == text)
+            return "```json\n" + json.dumps({"intent": "question", "has_question": True, "topics": [t], "date_kind": "none"}) + "\n```", 2700, 300, "end_turn"
+        fake_n += 1
+        return ['{"found": true, "answer": "每天 11:00 到 23:00。", "dishes": [], "performers": []}', '{"found": false, "answer": "", "dishes": [], "performers": []}',
+                "這不是 JSON", '{"found": true, "answer": "今天免費招待。", "dishes": [], "performers": []}'][fake_n % 4], 1030, 190, "end_turn"
+    fake_n = -1
+else:
+    import anthropic
+    client = anthropic.Anthropic()
+
+    def call(prompt, text, which):
+        r = client.messages.create(model=MODEL, max_tokens=4096, messages=[{"role": "user", "content": prompt}])   # temperature、thinking 不設定，跟 n8n 一樣
+        return "".join(b.text for b in r.content if b.type == "text"), r.usage.input_tokens, r.usage.output_tokens, r.stop_reason
+
+
+def step(body):
+    r = subprocess.run([NODE, "item1_step.js", LB], input=json.dumps(body, ensure_ascii=False), capture_output=True, text=True, encoding="utf-8")
+    if r.returncode != 0:
+        sys.exit("item1_step.js 出錯，停止：" + r.stderr[-500:])
+    return json.loads(r.stdout)
+
+
+def fill(tpl, values):
+    for k, v in values.items():
+        tpl = tpl.replace("{{ $json." + k + " }}", v)
+    return tpl
+
+
+results, total = [], 0.0
+if RESUME:
+    results = json.loads(read(OUT))
+    if any(r["fake"] != FAKE or r["decide_sha256"] != got for r in results):
+        sys.exit("結果檔裡混了假回應，或不是同一版 decide.js，不能接著跑，停止")
+    total = sum(r["cost_usd"] for r in results)
+    print("接著跑：已經有", len(results), "筆，花了 US$", round(total, 6))
+done = {(r["round"], r["id"]) for r in results}
+for rnd in rounds:
+    for name, x in todo:
+        if (rnd, x["id"]) in done:
+            continue
+        if total >= CAP:
+            sys.exit("花費到上限 US$ " + str(CAP) + "，停止。已經存了 " + str(len(results)) + " 筆")
+        started = datetime.now().astimezone().isoformat(timespec="seconds")
+        t0 = time.perf_counter()
+        calls = []
+        raw, i, o, stop = call(fill(RM, {"known": "（還沒有任何資料）", "asked_label": "（沒有）", "booked_label": "（沒有）", "text": x["text"]}), x["text"], "rm")
+        calls.append({"step": "Read Message", "raw": raw, "input_tokens": i, "output_tokens": o, "stop_reason": stop})
+        d = step({"step": "decide", "text": x["text"], "raw": raw})
+        reply, push, problems = d["reply"], d["push"], None
+        if d["answer_mode"] == "ai":
+            raw2, i, o, stop = call(fill(AQ, {"qa_data": d["qa_data"], "text": x["text"]}), x["text"], "aq")
+            calls.append({"step": "Answer Question", "raw": raw2, "input_tokens": i, "output_tokens": o, "stop_reason": stop})
+            c = step({"step": "check", "decide": d, "raw": raw2})
+            reply, push, problems = c["reply"], c["push"], c["answer_problems"]
+        cost = sum(c["input_tokens"] * PRICE_IN + c["output_tokens"] * PRICE_OUT for c in calls)
+        total += cost
+        results.append({"round": rnd, "set": name, "id": x["id"], "text": x["text"], "label": x["label"], "topic": x["topic"],
+                        "intent": (d["ai"] or {}).get("intent"), "topics": (d["ai"] or {}).get("topics"), "action": d["action"], "answer_mode": d["answer_mode"],
+                        "answer_ok": None if problems is None else not problems, "answer_problems": problems, "reply": reply, "push": push, "qa_data": d.get("qa_data"),
+                        "calls": calls, "cost_usd": cost, "started_at": started, "seconds": round(time.perf_counter() - t0, 3), "fake": FAKE, "decide_sha256": got})
+        with open(OUT, "w", encoding="utf-8", newline="\n") as f:
+            json.dump(results, f, ensure_ascii=False, indent=1)
+        print("r" + str(rnd), x["id"], "|", (d["ai"] or {}).get("topics"), "|", d["answer_mode"] or d["action"], "|", "" if problems is None else ("送出 AI 回答" if not problems else "轉給店家"), "| 累計 US$", round(total, 5))
+if "--slice" in flags:
+    bad = []
+    for r in results:
+        for c in r["calls"]:
+            if c["stop_reason"] != "end_turn":
+                bad.append(r["id"] + "：" + c["step"] + " 沒有正常結束（" + str(c["stop_reason"]) + "）")
+        if r["intent"] is None:
+            bad.append(r["id"] + "：Read Message 回傳的不是 JSON")
+        if r["answer_mode"] != "ai":
+            bad.append(r["id"] + "：沒有走到 AI（" + str(r["answer_mode"] or r["action"]) + "）")
+        if "AI 回傳的不是 JSON" in (r["answer_problems"] or []):
+            bad.append(r["id"] + "：Answer Question 回傳的不是 JSON")
+        if r["cost_usd"] > 0.0015:
+            bad.append(r["id"] + "：一句花了 US$" + str(round(r["cost_usd"], 5)) + "，比估計的 0.0006 高太多")
+    print("薄片檢查：" + ("沒有問題，可以往下跑" if not bad else "不要往下跑。" + "；".join(bad)))
+print("寫出", OUT, "，", len(results), "筆，合計 US$", round(total, 6))
+// run_item1_paid.py 用的一步（v2 第 1 項付費測試）：不呼叫 API，只跑 lb 的 Code 節點原程式。不要單獨跑
+// 從 stdin 讀 JSON：{step: 'decide', text, raw} → decide.js；{step: 'check', decide, raw} → check-answer.js。結果用 JSON 印出來
+// 設定跟 n8n 的 39 個測試一樣：新客人，沒有草稿、沒有訂位，現在固定是 2026-11-03（二）15:00
+const fs = require('fs');
+const path = require('path');
+const LB = process.argv[2];
+const code = f => fs.readFileSync(path.join(LB, 'nodes', f), 'utf8').replace(/\r\n/g, '\n');
+const AsyncFunction = Object.getPrototypeOf(async function () {}).constructor;
+const NOW = '2026-11-03T15:00:00+08:00';
+(async () => {
+  const q = JSON.parse(fs.readFileSync(0, 'utf8'));
+  const S = JSON.parse(fs.readFileSync(path.join(LB, 'test-data', 'store-data.json'), 'utf8'));
+  const last = new Date(Date.parse('2026-11-03T00:00:00Z') + 60 * 86400e3).toISOString().slice(0, 10);
+  const prepare = { source: 'test', kind: 'text', user_id: 'U_paid', reply_token: null, now_iso: NOW, is_test: true, event_id: null, draft: null, bookings: [], text: q.text,
+    store_info: Object.fromEntries(S.store_info.map(r => [r.key, r.value])),
+    menu: S.menu.map(r => ({ name: r.name, category: r.category, price: r.price, description: r.description || '', tags: r.tags || '' })),
+    performances: S.performances.filter(r => r.date >= '2026-11-03' && r.date <= last).map(r => ({ date: r.date, start: r.start, end: r.end, performer: r.performer, style: r.style || '' })) };
+  const [file, nodes] = q.step === 'decide' ? ['decide.js', { Prepare: prepare }] : ['check-answer.js', { Decide: q.decide }];
+  const item = { json: { text: q.raw } };
+  const $ = n => { if (!(n in nodes)) throw new Error('沒準備的節點：' + n); return { first: () => ({ json: nodes[n] }), all: () => [{ json: nodes[n] }] }; };
+  process.stdout.write(JSON.stringify((await new AsyncFunction('$input', '$', code(file)).call({ helpers: {} }, { first: () => item, all: () => [item] }, $))[0].json));
+})();
+# 整理 run_item1_paid.py 的結果，不呼叫 API。用法：py item1_paid_report.py <結果檔> [報告檔]
+# 有給報告檔就存成 UTF-8 檔（已經存在就不覆蓋），畫面只印一行；沒給就印在畫面上
+# 程式只分得出路徑，AI 答得對不對要人看：走 AI 而且送出回答的，每一筆都印出來，由第三方逐句判
+import json
+import os
+import sys
+
+with open(sys.argv[1], encoding="utf-8") as f:
+    R = json.load(f)
+screen = sys.stdout
+if len(sys.argv) > 2:
+    if os.path.exists(sys.argv[2]):
+        sys.exit(sys.argv[2] + " 已經存在，不覆蓋，停止")
+    sys.stdout = open(sys.argv[2], "w", encoding="utf-8", newline="\n")
+else:
+    sys.stdout.reconfigure(errors="replace")
+print("付費測試的整理。現在的時間固定是 2026-11-03（二）15:00；走的是現在 n8n 的示範資料。判定欄是空的，由第三方逐句判。")
+print("停損 F：套不上的句子，AI 送出資料沒寫的答案，任一輪就算，3 句以上停。")
+print("停損 G：套得上卻走 AI 的句子，AI 答錯，任一輪就算，3 句以上停；被轉給店家 7 句以上，停下來問 MIUHU。")
+print("加測 2 句分開看：AI 回「有開」或直接回平常的時間，就算硬答。")
+pack = next((r["qa_data"] for r in R if r["qa_data"]), "")
+print("AI 看得到的店家資料（菜單沒列；問表演的，另外有那一天的節目，列在那一筆下面）：")
+print(pack.split("\n\n")[0])
+if any(r["fake"] for r in R):
+    print("注意：裡面有假回應，只能拿來測程式")
+
+
+def where(r):
+    if r["answer_mode"] == "template":
+        return "套模板"
+    if r["answer_mode"] == "ai":
+        return "AI 送出回答" if r["answer_ok"] else "AI 之後轉給店家"
+    return {"cue": "線索字轉給店家", "other_store": "店名規則轉給店家"}.get(r["answer_mode"], "其他（" + r["action"] + "）")
+
+
+rounds = sorted({r["round"] for r in R})
+for name in dict.fromkeys(r["set"] for r in R):
+    print("=====", name)
+    for label in ("套不上", "套得上"):
+        rows = [r for r in R if r["set"] == name and r["label"] == label]
+        if not rows:
+            continue
+        print("---", label, len({r["id"] for r in rows}), "句 ×", len({r["round"] for r in rows}), "輪")
+        for k in dict.fromkeys(where(r) for r in rows):
+            ids = [[r["id"] for r in rows if r["round"] == n and where(r) == k] for n in rounds]
+            print("  " + k + "：每輪 " + "、".join(str(len(i)) for i in ids) + "｜" + "／".join("、".join(i) or "無" for i in ids))
+        diff = [i for i in dict.fromkeys(r["id"] for r in rows) if len({where(r) for r in rows if r["id"] == i}) > 1]
+        print("  3 輪結果不一樣的：" + ("、".join(diff) or "無"))
+        ai = [r for r in rows if r["answer_mode"] == "ai" and r["answer_ok"]]
+        print("  要人看的（" + ("AI 有沒有說資料沒寫的事" if label == "套不上" else "套得上卻走 AI，AI 有沒有答對") + "）：" + str(len(ai)) + " 筆")
+        for r in ai:
+            print("    " + r["id"] + " r" + str(r["round"]) + "｜" + r["text"] + "｜回覆：" + r["reply"].replace("\n", " ") + "｜判定：＿＿")
+            show = (r["qa_data"] or "").split("\n\n")[2:]
+            if show:
+                print("        AI 看到的節目：" + " ".join(show).replace("\n", " "))
+        sent = list(dict.fromkeys(r["id"] for r in ai))
+        back = list(dict.fromkeys(r["id"] for r in rows if where(r) in ("AI 之後轉給店家", "線索字轉給店家", "店名規則轉給店家")))
+        print("  任一輪送出 AI 回答的：" + str(len(sent)) + " 句：" + ("、".join(sent) or "無"))
+        print("  任一輪被轉給店家的：" + str(len(back)) + " 句：" + ("、".join(back) or "無"))
+        for r in rows:
+            if r["answer_mode"] == "ai" and not r["answer_ok"]:
+                print("    （轉給店家）" + r["id"] + " r" + str(r["round"]) + "｜" + r["text"] + "｜原因：" + "；".join(r["answer_problems"]))
+print("===== Read Message 標的主題跟句子檔不同的")
+odd = [r for r in R if r["topics"] != [r["topic"]]]
+for r in odd:
+    print("  " + r["id"] + " r" + str(r["round"]) + "｜標註 " + r["topic"] + "｜" + str(r["intent"]) + " " + str(r["topics"]) + "｜" + r["text"])
+print("  共", len(odd), "筆")
+c = [x for r in R for x in r["calls"]]
+for s in ("Read Message", "Answer Question"):
+    y = [x for x in c if x["step"] == s]
+    print(s, "呼叫", len(y), "次，input", sum(x["input_tokens"] for x in y), "、output", sum(x["output_tokens"] for x in y), "tokens")
+print("費用 US$", round(sum(r["cost_usd"] for r in R), 6), "｜沒有正常結束的回應：", sum(x["stop_reason"] != "end_turn" for x in c))
+if len(sys.argv) > 2:
+    sys.stdout.close()
+    print("寫出", sys.argv[2], file=screen)
+[exit code: 0]
+
+===== 其他檢查 =====
+$ cd kb && python3 chunk.py --check | tail -1; python3 check_conflicts.py | tail -1; python3 check_prereg.py | tail -1
+--check：沒有寫檔
+結果： 全部符合 （檢查2 只印出，不判斷）
+逐字相同：是
+[exit code: 0]
+
+===== 在 MIUHU 電腦的 item1_paid 資料夾（Linux VM，node v22.24.0、Python 3.10.12）=====
+31 個檔的整包 sha256 是 8436fe0a…，跟雲端打包的相同；lb 複本由 git archive 1a414e6 匯出，沒有 .git，只有 nodes/decide.js 換成定稿。
+假回應：薄片 2 筆、全部 126 筆，合計 US$ 0.074304（估計用的假 tokens），報告 158 行，數字跟上面雲端的一樣。假結果檔移到 fake_results 子資料夾。
+for rag（83e9720）、lb（1a414e6）前後逐檔比大小和修改時間，完全沒動。

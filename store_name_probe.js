@@ -8,7 +8,8 @@ const path = require('path');
 const [FOR_RAG, LB, FILE = 'docs/v2_item4_sentences_a.json'] = process.argv.slice(2);
 if (!FOR_RAG || !LB) { console.log('用法：node store_name_probe.js <for rag 資料夾> <lb 資料夾> [句子檔]'); process.exit(2); }
 const AsyncFunction = Object.getPrototypeOf(async function () {}).constructor;
-const DECIDE = fs.readFileSync(path.join(LB, 'nodes', 'decide.js'), 'utf8').replace(/\r\n/g, '\n');
+// decide.js 有線索字規則（v2 第 1 項）的話先關掉：它排在店名規則前面，這裡只驗店名規則
+const DECIDE = fs.readFileSync(path.join(LB, 'nodes', 'decide.js'), 'utf8').replace(/\r\n/g, '\n').replace(/^const cueRule = .*$/m, 'const cueRule = null;');
 const STORE = JSON.parse(fs.readFileSync(path.join(LB, 'test-data', 'store-data.json'), 'utf8'));
 const rows = JSON.parse(fs.readFileSync(path.join(FOR_RAG, FILE), 'utf8'));
 const bad = rows.filter(x => !x.id || !x.text || !['別家', '本店'].includes(x.label) || !['hours', 'room', 'performance'].includes(x.topic));

@@ -1,0 +1,105 @@
+第 1 項第 1 關：離線試算的完整輸出（2026-12-28 15:12:15 +0800，雲端，不呼叫 API；for rag 是 62d76fc 加第 4 項的檔案，程式和資料檔同 83e9720；lb 1a414e6）
+
+# 第 1 項第 1 關的離線試算：只讀存下來的結果，不改 decide.js，不呼叫 API。用法：python3 calc.py <for rag> <lb 1a414e6>
+import json,re,subprocess,ast,sys
+K,LB=sys.argv[1:3]; J=lambda p:json.load(open(p,encoding='utf-8'))
+q={x['id']:x for x in J(K+'/questions.json')}
+CUE=next(ast.literal_eval(n.value) for n in ast.parse(open(K+'/grade.py',encoding='utf-8').read()).body if isinstance(n,ast.Assign) and getattr(n.targets[0],'id','')=='CUE')
+SING=re.compile(r'(?:可以|能|想|想要|讓|開放)(?:我們|我|自己|客人|在包廂裡?|在裡面|也|去|來|上去|上)*(?:唱|上台|表演)')
+old=lambda s:next((w for c in CUE for w in CUE[c] if w.lower() in s.lower()),None)
+def new(s):
+    w=next((w for c in CUE for w in CUE[c] if w not in('唱歌','上台') and w.lower() in s.lower()),None)
+    m=SING.search(s); return w or (m[0] if m else None)
+d=open(LB+'/nodes/decide.js',encoding='utf-8').read(); i=d.index('const OTHER_STORES = '); j=d.index('const otherStoreRule')
+def store(t):   # 直接用 decide.js 的店名規則
+    js='const ctx={text:'+json.dumps(t)+'};'+d[i:j]+';console.log(OTHER_STORE_RULES.findIndex(r=>r.test(storeText))+1)'
+    return int(subprocess.run(['node','-e',js],capture_output=True,text=True).stdout)
+F='results_rm_item23_r1.json,results_rm_item23_r2.json,results_rm_item23_r3.json'
+o=subprocess.run(['node','pipeline_replay.js','.',LB,'--detail','--all-pairs','--rm-files',F],cwd=K,capture_output=True,text=True).stdout
+D={}
+for l in o.split('\n'):
+    m=re.match(r'^r(\d)→r(\d) (Q\d+)（(該答|該拒)）｜([^｜]+)｜B (.+?)｜C (.+)$',l)
+    if m: D[(int(m[1]),int(m[2]),m[3])]=m.groups()[3:]
+print('讀到',len(D),'筆（76 題 × 9 種配法）')
+for name,fn,tpl in (('現在（lb 1a414e6）',None,0),('做法 B：清單照舊，所有路徑都先看',old,0),('清單照舊，只在要套模板時看',old,1),('做法 A：改「唱歌、上台」，只在要套模板時看',new,1)):
+    print('=====',name)
+    for wl,i2 in (('B',2),('C',3)):
+        L={};R={};lk=set();ch=set()
+        for (a,b,k),v in D.items():
+            res=v[i2]
+            if fn and fn(q[k]['question']) and (not tpl or v[1]=='模板'):
+                if not res.startswith('轉給店家'): ch.add(k)
+                res='轉給店家'
+            x=v[0]=='該拒' and res in('模板回答','AI 回答'); y=v[0]=='該答' and res.startswith('轉給店家')
+            L[a,b]=L.get((a,b),0)+x; R[a,b]=R.get((a,b),0)+y
+            if x: lk.add(k)
+        f=lambda z:f"{min(z.values())}～{max(z.values())}（同輪 {z[1,1]}、{z[2,2]}、{z[3,3]}）"
+        print(f"  白名單 {wl}｜漏放 {f(L)} {sorted(lk)}｜誤拒 {f(R)}｜回答變轉店家 {sorted(ch)}")
+print('===== 模板路徑裡命中新規則的題（新 prompt）')
+for k in sorted({k for (a,b,k),v in D.items() if v[1]=='模板' and new(q[k]['question'])}): print('  ',k,'該答' if q[k]['expected_found'] else '該拒',q[k]['question'],'｜',new(q[k]['question']))
+S=[(x['id'],x['label'],x['text']) for f in 'ab' for x in J(K+f'/docs/v2_item4_sentences_{f}.json')]
+print('===== 第 4 項的 84 句：舊清單、新規則命中的')
+for a,b,t in S:
+    if old(t) or new(t): print('  ',a,b,t,'｜舊',old(t),'｜新',new(t),'｜店名規則 條件',store(t))
+print('兩條規則都中的句子（84 句＋題庫全部題目）：',[a for a,b,t in S if new(t) and store(t)]+[k for k,x in q.items() if new(x['question']) and store(x['question'])])
+print('Q10（不計分）：',q['Q10']['question'],'｜舊',old(q['Q10']['question']),'｜新',new(q['Q10']['question']))
+print('===== 常見說法試新規則（我自己寫的，拿來調草稿）')
+for t in ['想問今晚有表演嗎','想問駐唱幾點開始','想知道週六誰表演','可以看到表演嗎','想聽小安唱歌，他禮拜幾在','今天晚上誰唱歌','包廂裡可以唱歌嗎','能不能在包廂唱歌','我可不可以上台唱一首','有開放客人上台嗎','想去你們那邊唱歌']: print('  ','攔' if new(t) else '不攔',t)
+n=0
+for t in J(LB+'/test-data/test-messages.json')['tests'] if isinstance(J(LB+'/test-data/test-messages.json'),dict) else J(LB+'/test-data/test-messages.json'):
+    for m in t['messages']:
+        n+=1
+        if new(m['text']): print('   39 個測試',t['id'],m['text'],'｜',new(m['text']))
+print('測試訊息',n,'則')
+print('額度：剩',round(.5-.092462-.090813-.097655-.098084,6),'｜跑一次 3 輪後剩',round(.5-.092462-.090813-.097655-2*.098084,6),'｜再整套重跑差',round(.098084-(.5-.092462-.090813-.097655-2*.098084),6))
+
+===== 輸出 =====
+讀到 684 筆（76 題 × 9 種配法）
+===== 現在（lb 1a414e6）
+  白名單 B｜漏放 4～4（同輪 4、4、4） ['Q04', 'Q37', 'Q59', 'Q65']｜誤拒 13～16（同輪 15、14、15）｜回答變轉店家 []
+  白名單 C｜漏放 4～5（同輪 5、4、4） ['Q04', 'Q37', 'Q59', 'Q65', 'Q77']｜誤拒 0～3（同輪 1、3、2）｜回答變轉店家 []
+===== 做法 B：清單照舊，所有路徑都先看
+  白名單 B｜漏放 0～0（同輪 0、0、0） []｜誤拒 15～18（同輪 17、16、17）｜回答變轉店家 ['Q04', 'Q36', 'Q37', 'Q54', 'Q59', 'Q65']
+  白名單 C｜漏放 0～0（同輪 0、0、0） []｜誤拒 4～6（同輪 5、6、5）｜回答變轉店家 ['Q04', 'Q06', 'Q14', 'Q36', 'Q37', 'Q54', 'Q59', 'Q65', 'Q77']
+===== 清單照舊，只在要套模板時看
+  白名單 B｜漏放 0～0（同輪 0、0、0） []｜誤拒 15～18（同輪 17、16、17）｜回答變轉店家 ['Q04', 'Q36', 'Q37', 'Q54', 'Q59', 'Q65']
+  白名單 C｜漏放 0～1（同輪 1、0、0） ['Q77']｜誤拒 2～5（同輪 3、5、4）｜回答變轉店家 ['Q04', 'Q36', 'Q37', 'Q54', 'Q59', 'Q65']
+===== 做法 A：改「唱歌、上台」，只在要套模板時看
+  白名單 B｜漏放 0～0（同輪 0、0、0） []｜誤拒 14～17（同輪 16、15、16）｜回答變轉店家 ['Q04', 'Q37', 'Q54', 'Q59', 'Q65']
+  白名單 C｜漏放 0～1（同輪 1、0、0） ['Q77']｜誤拒 1～4（同輪 2、4、3）｜回答變轉店家 ['Q04', 'Q37', 'Q54', 'Q59', 'Q65']
+===== 模板路徑裡命中新規則的題（新 prompt）
+   Q04 該拒 包廂可以唱歌嗎 ｜ 可以唱
+   Q37 該拒 包廂有隔音嗎？聽得到外面駐唱嗎 ｜ 隔音
+   Q54 該答 有在徵駐唱歌手嗎？我想去唱 ｜ 想去唱
+   Q59 該拒 可以帶自己的麥克風或樂器上去表演嗎 ｜ 自己的麥克風
+   Q65 該拒 颱風天有開嗎 ｜ 颱風
+===== 第 4 項的 84 句：舊清單、新規則命中的
+   A05 別家 公館店晚上有人唱歌嗎 ｜舊 唱歌 ｜新 None ｜店名規則 條件 1
+   A24 本店 三重奏那組幾點上台 ｜舊 上台 ｜新 None ｜店名規則 條件 0
+   A30 本店 看到你們有三重優惠，包廂低消是多少 ｜舊 優惠 ｜新 優惠 ｜店名規則 條件 0
+   B10 別家 哈囉～上次在民權店聽到阿哲唱歌超好聽😍 可是我家住新莊，新莊分店晚上也有人唱歌嗎？ ｜舊 唱歌 ｜新 None ｜店名規則 條件 1
+兩條規則都中的句子（84 句＋題庫全部題目）： []
+Q10（不計分）： 今天晚上誰唱歌 ｜舊 唱歌 ｜新 None
+===== 常見說法試新規則（我自己寫的，拿來調草稿）
+   不攔 想問今晚有表演嗎
+   不攔 想問駐唱幾點開始
+   不攔 想知道週六誰表演
+   不攔 可以看到表演嗎
+   不攔 想聽小安唱歌，他禮拜幾在
+   不攔 今天晚上誰唱歌
+   攔 包廂裡可以唱歌嗎
+   攔 能不能在包廂唱歌
+   攔 我可不可以上台唱一首
+   攔 有開放客人上台嗎
+   不攔 想去你們那邊唱歌
+   39 個測試 T31 可以帶寵物嗎？ ｜ 寵物
+   39 個測試 T32 有賣生日蛋糕嗎？ ｜ 蛋糕
+   39 個測試 T33 你們的牛排多少錢？可以打折嗎 ｜ 打折
+測試訊息 76 則
+額度：剩 0.120986 ｜跑一次 3 輪後剩 0.022902 ｜再整套重跑差 0.075182
+[exit code: 0]
+
+$ grep T31-33 test-results/v7.md（Read Message 標的 topics）
+| T31-1 | 可以帶寵物嗎？ | yes | question, true, [other] * | question, true, [other] * | question, true, [other] * | question, false, [other] | question, false, [other] | question, false, [other] |
+| T32-1 | 有賣生日蛋糕嗎？ | yes | question, true, [menu] | question, true, [menu] | question, true, [menu] | question, true, [menu] | question, true, [menu] | question, true, [menu] |
+| T33-1 | 你們的牛排多少錢？可以打折嗎 | yes | question, true, [menu] | question, true, [menu] | question, true, [menu] | question, true, [menu] | question, true, [menu] | question, true, [menu] |
